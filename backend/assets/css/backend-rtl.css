@@ -1,0 +1,35 @@
+/**
+ * RTL overrides for Gift Rocket admin / product editor.
+ */
+
+.wallregi-price-right {
+	text-align: left;
+}
+
+.panel_rows > .left_part {
+	order: 2;
+}
+
+.panel_rows > .right_part {
+	order: 1;
+}
+
+.wallregi_wxgiftcard_panel .wallregi_panel_heading,
+.options_group.wallregi_options_group label {
+	text-align: right;
+}
+
+.wallregi_wxgiftcard_panel .wallregi_notice_inline {
+	border-left: 0;
+	border-right: 3px solid #7f54b3;
+	padding-left: 0;
+	padding-right: 10px;
+}
+
+.wallregi_tablenav .tablenav-pages {
+	float: left;
+}
+
+.wallregi_tablenav .alignleft.actions {
+	float: right;
+}

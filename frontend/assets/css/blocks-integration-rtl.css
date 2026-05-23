@@ -1,0 +1,20 @@
+/**
+ * RTL overrides for WooCommerce Blocks cart/checkout integration.
+ */
+
+.wallregi-block-giftcard-panel,
+.wallregi-block-giftcard-form {
+	direction: rtl;
+	text-align: right;
+}
+
+.wallregi-block-giftcard-form label,
+.wallregi-block-giftcard-panel .wallregi-block-field label {
+	text-align: right;
+}
+
+.wc-block-components-product-details__wallregi-edit-gift-card,
+.wallregi-block-cart-item-edit-button {
+	margin-inline-start: 0.5em;
+	margin-inline-end: 0;
+}

@@ -1,0 +1,25 @@
+/**
+ * RTL overrides for responsive frontend rules.
+ */
+
+@media (max-width: 768px) {
+	.wallregi_left__contents {
+		padding-left: 0;
+	}
+
+	.wallregi_giftcard__column.wallregi_right__contents {
+		margin-left: 0;
+		margin-right: 0;
+	}
+
+	.wallregi_giftcard_form .wallregi_form_row .wallregi_form_label {
+		text-align: right;
+	}
+}
+
+@media (max-width: 480px) {
+	.wallregi_giftcard_product .wallregi_custom_price_options {
+		margin-left: 0;
+		margin-right: calc(-100% + 60%);
+	}
+}

@@ -1,0 +1,33 @@
+/**
+ * RTL overrides for Gift Rocket dashboard screens.
+ */
+
+.wallregi_tablenav_right_side {
+	margin-right: 0;
+	margin-left: 10px;
+}
+
+.wallregi_premium_flex_row > .left_column {
+	order: 2;
+}
+
+.wallregi_premium_flex_row > .right_column {
+	order: 1;
+}
+
+.wallregi_dashboard_wrap .wallregi_settings_table th,
+.wallregi_dashboard_wrap .wallregi_settings_table td,
+.wallregi_manual_giftcard_form label,
+.wallregi_manual_giftcard_form .wallregi_field_help {
+	text-align: right;
+}
+
+.wallregi_dashboard_wrap .input_item_box.item_left {
+	padding-right: 0;
+	padding-left: 10px;
+}
+
+.wallregi_giftcard_list_table th,
+.wallregi_giftcard_list_table td {
+	text-align: right;
+}

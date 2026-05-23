@@ -1,0 +1,995 @@
+/* CSS Predefine Variables  */
+:root {
+    /* Colors */
+    --wallregi-primary-color: rgba(51, 51, 51, 1);
+    --wallregi-secondary-color: rgba(255, 255, 255, 1);
+    --wallregi-accent-color: rgba(126, 96, 169, 1);
+
+    /* Backgrounds */
+    --wallregi-background-primary: rgba(255, 255, 255, 1); 
+    --wallregi-background-secondary: rgba(234, 238, 246, 1); 
+    --wallregi-background-light: rgba(248, 250, 251, 1); 
+    --wallregi-background-dark: rgba(125, 96, 169, 1); 
+
+    /* Border */
+    --wallregi-border-light: rgba(224, 229, 239, 1);
+    /* --wallregi-border-dark: rgba(125, 96, 169, 1);  */
+    --wallregi-border-dark: rgba(127, 84, 179, 1); 
+
+    /* Border Radius */
+    --wallregi-radius-sm: 2px;
+    --wallregi-radius-md: 5px;
+    --wallregi-radius-lg: 10px;
+    --wallregi-radius-xl: 16px;
+    --wallregi-radius-xxl: 25px;
+    --wallregi-radius-2xl: 50px;
+
+    /* Font Families  */
+
+
+    /* Font Sizes */
+    --wallregi-size-extra-base: 13px;
+    --wallregi-size-base: 16px;
+    --wallregi-size-extra-sm: 20px;
+    --wallregi-size-sm: 24px;
+    --wallregi-size-md: 32px;
+    --wallregi-size-lg: 36px;
+    --wallregi-size-xl: 42px;
+    --wallregi-size-2xl: 48px;
+    --wallregi-size-3xl: 60px;
+
+
+    /* Padding & Margin Sizes */
+    --wallregi-spacing-base: 5px;
+    --wallregi-spacing-exta-sm: 10px;
+    --wallregi-spacing-sm: 15px;
+    --wallregi-spacing-md: 20px;
+    --wallregi-spacing-lg: 25px;
+    --wallregi-spacing-xl: 30px;
+    --wallregi-spacing-2xl: 36px;
+    --wallregi-spacing-3xl: 48px;
+    --wallregi-spacing-3xx: 60px;
+
+     /* Outer shadow */
+    --wallregi-shadow-outer: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px; 
+
+    /* Inner shadow */
+    --wallregi-shadow-inner: inset rgba(0, 0, 0, 0.2) 0px 1px 5px, inset rgba(0, 0, 0, 0.3) 0px -1px 5px; 
+    
+    /* Text Shadow Variables */
+    --wallregi-text-shadow-light: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    --wallregi-text-shadow-dark: 3px 3px 6px rgba(0, 0, 0, 0.3);
+    --wallregi-text-shadow-strong: 4px 4px 8px rgba(0, 0, 0, 0.5);
+
+}
+
+
+*{
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+.wallregi_giftcard_section{
+    position: relative;
+    margin: var(--wallregi-spacing-3xx) auto;
+    max-width: 1340px;
+}
+.wallregi_section_container{
+    position: relative;
+    border-radius: var(--wallregi-radius-md);
+}
+.wallregi_section_container > .wallregi_single__giftcard_form{
+    margin-bottom: var(--wallregi-spacing-2xl);
+}
+.wallregi_section_container .ui-widget-content,
+.wallregi_section_container .ui-accordion .ui-accordion-header{
+    margin: 0;
+    border: none;
+}
+.wallregi_section_container .wallregi_heading .ui-accordion-header-icon{
+    display: none;
+}
+.wallregi_section_container .wallregi_giftcard_contents {
+    padding: 0 !important;
+}
+.wallregi_section_container .ui-widget-content{
+    border: none;
+}
+
+
+.wallregi_giftcard__footer{
+    border-top: 2px solid var(--wallregi-border-light);
+}
+.wallregi_giftcard__footer > p{
+    margin: 0;
+    padding: var(--wallregi-spacing-sm);
+    text-align: center;
+}
+.wallregi_site_logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  
+}
+
+.wallregi_giftcard__header .wallregi_entry-title{
+    font-size: var(--wallregi-size-md);
+    font-weight: 500;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    word-spacing: -8px;
+    color: var(--wallregi-secondary-color);
+}
+
+.wallregi_giftcard__body{
+    padding: var(--wallregi-spacing-sm);
+    padding-bottom: var(--wallregi-spacing-3xl);
+}
+.wallregi_giftcard__body .wallregi_title{
+    line-height: 1.5;
+    display: block;
+}
+.wallregi_right__contents .wallregi_heading{
+    line-height: 1.5;
+    margin: 0px;
+}
+.wallregi_right__contents .wallregi_heading.highlight{
+    font-size: var(--wallregi-size-sm);
+}
+
+.wallregi_giftcard__row{
+    display: flex;
+    column-gap: var(--wallregi-spacing-sm);
+    justify-content: space-between;
+    align-items: flex-start;
+}
+.wallregi_giftcard__card {
+    overflow: hidden;
+}
+.wallregi_giftcard__column {
+ flex-basis: 49%;
+}
+/* ==========================================
+GIFT CARD BASIC TYPOGRAPHY IN CSS STYLES END  
+=======================================*/
+
+
+/* ==================================
+LEFT COLUMN GIFT CARD STYLES START  
+=======================================*/
+
+
+figure.wallregi_card__header.image_box > .wallregi_image_thumb {
+    width: 100%;
+}
+.wallregi_left__contents {
+    padding-right: var(--wallregi-spacing-sm);
+}
+
+.wallregi_card__body,
+.wallregi_giftcard_footer {
+    text-align: center;
+    padding: var(--wallregi-spacing-exta-sm) var(--wallregi-spacing-sm);
+}
+
+.wallregi_card__body .wallregi_price {
+    display: inline-block;
+}
+.wallregi_card__body #wallregi_preview__mgs {
+    min-height: 50px;
+}
+/* ==================================
+LEFT COLUMN GIFT CARD STYLES END  
+=======================================*/
+
+/* ==================================
+RIGHT COLUMN GIFT CARD STYLES START  
+=======================================*/
+
+/* GIFT CARD CUSTOM PRICES STYLES HERRE */
+.wallregi_custom_price_options {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    list-style: none;
+    margin: 15px 0;
+}
+
+.wallregi_custom_price_options .wallregi_item > .price_btn{
+    display: inline-block;
+    padding: 7px;
+    outline: none;
+    border: none;
+    transition: all .3s ease-in;
+    border-radius: 4px
+}
+
+.wallregi_custom_price_box .wallregi_custom_price_wraper {
+   margin-top: var(--wallregi-spacing-md);
+}
+
+/* GIFT CARD IMAGE STYLES HERRE */
+.wallregi_images__gallery{
+    display: flex;
+    align-items: center;
+    gap: var(--wallregi-spacing-exta-sm) var(--wallregi-spacing-base);
+    list-style: none;
+    flex-wrap: wrap;
+    margin: 0px;
+}
+.wallregi_images__gallery .wallregi_item{
+    flex-basis: 23.5%;
+    height: 100%;
+    border-radius: var(--wallregi-radius-sm);
+    transition: all 0.3s ease;
+}
+.wallregi_custom_price_options .wallregi_item > .price_btn:hover,
+.wallregi_images__gallery .wallregi_item:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+}
+
+.wallregi_images__gallery .wallregi_image_item{
+    width: 100%;
+    height: 110px;
+}
+
+
+.wallregi_images__gallery .wallregi_image_item > img{
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+.wallregi_gallery_preview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wallregi-spacing-sm);
+}
+#edit_giftcard_image_preview{
+    width: 120px;
+    height: auto;
+}
+
+/* GIFT CARD FORM STYLES HERRE  */
+.wallregi_form_wrap > .wallregi_form_heading {
+    margin-bottom: 0;
+}
+.wallregi_form_items {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wallregi-spacing-sm);
+    flex-wrap: wrap;
+    margin-bottom: 0;
+}
+.wallregi_form__item {
+    position: relative;
+    flex-basis: 47%;
+}
+.wallregi_form_items .wallregi_input_box,
+.wallregi_form_items .wallregi_text_box{
+    position: relative;
+
+}
+.wallregi_sender_item,
+.wallregi_button__item{
+    margin-bottom: 0;
+}
+.wallregi_textarea__item{
+    flex-basis: 100%;
+}
+.wallregi_custom_price_wraper .wallregi_cprice_input_field,
+.wallregi_form_items .wallregi_input__field,
+.wallregi_form_items .wallregi_datetime__field,
+.wallregi_form_items .wallregi_textarea__field {
+    display: block;
+    width: 100%;
+    line-height: 1.5;
+    outline: none;
+    position: relative;    
+    transition: all .3s ease-in-out;
+}
+.wallregi_textarea__item .wallregi_charcter_count{
+    font-size: 13px;
+    margin-top: 7px;
+}
+.wallregi_custom_price_wraper .wallregi_cprice_input_field{
+    width: 60%;
+}
+  
+.wallregi_form_wrap .wallregi_placeholder__text {
+    position: relative;
+    bottom: -36px;
+    z-index: 1;
+    transition: all 0.3s ease;
+    pointer-events: none;
+    display: inline-block;
+    left: 15px;
+}
+
+.wallregi_form_wrap .wallregi_placeholder__text > span{
+    color: red;
+    position: relative;
+    left: -7px;
+    top: -5px;
+}
+.wallregi_form_wrap .wallregi_item_wrap {
+    display: flex;
+    gap: var(--wallregi-spacing-lg);
+    width: 100%;
+}
+
+.wallregi_form_wrap .wallregi_form__item.wallregi_sender_item, 
+.wallregi_form_wrap .wallregi_form__item.wallregi_email_shedule {
+    flex-basis: 100%;
+}
+
+span.wallregi_error_mgs {
+    color: red;
+    display: inline-block;
+    margin-top: 5px;
+    font-weight: 500;
+}
+
+/* Apply Giftcard coupon  styles  */
+.wallregi_input_group > input.input-text,
+.wallregi_input_group > button.apply_coupon_btn {
+    display: block;
+    padding: var(--wallregi-spacing-exta-sm) var(--wallregi-spacing-sm);
+    border-radius: 4px;
+    font-size: 16px;
+    outline: none;
+    position: relative;
+    resize: vertical;
+    transition: all .3s ease-in-out;
+}
+
+/* ==================================
+RIGHT COLUMN GIFT CARD STYLES END  
+=======================================*/
+
+.giftcard_pdf_download {
+    clear: both;
+    display: inline-block;
+    background: var(--wallregi-background-dark);
+    color: var(--wallregi-secondary-color);
+    padding: var(--wallregi-spacing-base) var(--wallregi-spacing-sm);
+    text-decoration: none;
+    border-radius: 3px;
+    margin-bottom: var(--wallregi-spacing-md);
+    text-decoration: none !important;
+}
+.giftcard_pdf_download .admin_dash{
+    background: var(--wallregi-background-light);
+    color: var(--wallregi-primary-color);
+
+}
+
+
+
+.wallregi_gift_card_submit_btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(0, 0, 0, 0.2);
+    border-top: 3px solid #000;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+
+
+/* ========================
+* ACCORDION STYLES HERE
+=========================== */
+
+.wallregi_form__item.wallregi_button__item {
+    display: flex;
+    gap: 10px;
+    margin-top: 30px;
+}
+.wallregi_button__items,
+.wallregi_qty_btn_groups {
+    display: flex;
+    gap: 7px;
+}
+.wallregi_button__items {
+    gap: 20px;
+}
+
+input#wallregi_giftcard_quantity {
+    width: 75px;
+    height: 53px;
+    display: inline-block;
+    font-size: 18px;
+}
+
+.wallregi_giftcard_accordion .ui-state-active {
+    background: var(--wallregi-background-dark);
+}
+
+.wallregi_form__item.wallregi_email_shedule {
+    margin-bottom: 0;
+}
+
+/* Chrome, Safari, Edge, Opera */
+input#wallregi_giftcard_quantity::-webkit-outer-spin-button,
+input#wallregi_giftcard_quantity::-webkit-inner-spin-button,
+.wallregi_custom_price_wraper > input.wallregi_cprice_input_field::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input#wallregi_giftcard_quantity[type=number],
+.wallregi_custom_price_wraper > input.wallregi_cprice_input_field {
+  -moz-appearance: textfield;
+}
+
+/*============================
+* SUBMIT BUTTON STYLES START
+*======================= */
+
+.wallregi_edit_cart_modal .button,
+.wodg_edit_cart_item_button_box .wodg_cart_item_edit_button,
+.wallregi_giftcard_section .wallregi_button__items .button{
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    line-height: 1.5;
+    transition: all .3s;
+}
+/* .wallregi_edit_cart_modal .wallregi_custom_price_options .wallregi_item > .price_btn{
+    border: 2px solid var(--wallregi-border-light);
+    box-shadow: none !important;
+}
+.wodg_edit_cart_item_button_box .wodg_cart_item_edit_button{
+    padding: 5px 15px !important;
+    margin-left: 10px !important;
+}
+li.wc-block-components-product-details__edit-gift-card {
+    display: inline-flex !important;
+}
+.wallregi_edit_cart_modal .wallregi_title .edit_heading_btn{
+    display: inline-block !important;
+    margin-left: 10px;
+    padding: 2px 15px;
+    font-size: 13px;
+} */
+
+
+
+
+
+
+.wallregi_edit_cart_modal .wallregi_title .edit_heading_btn:active,
+.wallregi_edit_cart_modal .wallregi_custom_price_options .wallregi_item > .price_btn:active,
+.wallregi_giftcard_section .wallregi_custom_price_options .wallregi_item > .price_btn:active,
+.wallregi_giftcard_section .wallregi_button__items .wallregi_qty_btn_groups > .button:active,
+.wallregi_giftcard_section .wallregi_button__items .wallregi_qty_btn_groups > input[type=number]:active,
+.wallregi_giftcard_section .wallregi_button__items button.wallregi_gift_card_submit_btn:active {
+  transform: scale(0.95);
+}
+
+/*============================
+* SUBMIT BUTTON STYLES END
+*======================= */
+
+
+/*=================================
+WOOCOMMERCE CART PAGE MODAL STYLES 
+==========================*/
+.wallregi_edit_cart_modal_wrapper{
+    position: relative;
+}
+.wallregi_edit_cart_modal {
+    display: none;
+    position: fixed;
+    top: 7%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    /* max-width: 400px;
+    width: 100%; */
+    width: calc(100vw - 100px); 
+    max-width: 700px;            
+    height: 90vh;
+    overflow-y: scroll;
+}
+
+/* Firefox scrollbar styling */
+.wallregi_edit_cart_modal::-webkit-scrollbar {
+    width: 5px;
+}
+
+.wallregi_edit_cart_modal::-webkit-scrollbar-track {
+    background: #e4e2e2;
+    border-radius: 10px;
+}
+
+.wallregi_edit_cart_modal::-webkit-scrollbar-thumb {
+    background: #e4e2e2;
+    border-radius: 10px;
+}
+
+.wallregi_edit_cart_modal::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+.wallregi_edit_cart_modal {
+    scrollbar-width: thin;
+    scrollbar-color: #7f54b3 #e4e2e2;
+}
+/* Firefox scrollbar styling end */
+.wallregi_edit_cart_modal .wallregi_edit_modal_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+}
+
+
+.wallregi_edit_modal_header > .wallregi_edit_modal_close {
+    display: inline-flex;
+    align-items: center;
+    align-content: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    font-size: 24px;
+    font-weight: 600;
+    text-align: center;
+    text-transform: uppercase;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    border-radius: 50px;
+    transition: all .3s ease-in-out;
+
+}
+.wallregi_edit_modal_header > .wallregi_edit_modal_close:hover {
+    border: 2px solid var(--wallregi-border-dark);
+    background-color: var(--wallregi-background-dark);
+    color: #fff;
+}
+.wallregi_edit_cart_modal .wallregi_form_button_items {
+    display: flex;
+    align-items: center;
+    gap: 2%;
+}
+.wallregi_price_item_wrap > .wallregi_custom_price_options{
+    flex-basis: 60%;
+}
+.wallregi_price_item_wrap > .wallregi_manual_price_item{
+    flex: 1;
+}
+.gift-card-edit-price {
+    display: flex;
+    gap: 5px;
+}
+.gift-card-edit-price .wallregi_price_text {
+    font-size: 1.5rem;
+}
+.wallregi_form_price_edit_item {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-weight: 600;
+}
+.wallregi_price_edit_heading {
+    margin: 0px;
+    margin-bottom: 0px !important;
+}
+.wallregi_edit_cart_modal .wallregi_modal_form_group{
+    display: flex;
+    align-items: center;
+    gap: 2%;
+}
+.wallregi_edit_cart_modal .wallregi_form_item{
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.wallregi_edit_cart_modal .edit_giftcard_heading .edit_giftcard_heading_input,
+.wallregi_edit_cart_modal .wallregi_form_item .wallregi_edit_input,
+.wallregi_edit_cart_modal .wallregi_form_item .wallregi_edit_textarea{
+    display: block;
+    width: 100%;
+    padding: var(--wallregi-spacing-exta-sm) var(--wallregi-spacing-sm);
+    border-radius: 4px;
+    font-size: 16px;
+    line-height: 1.5;
+    outline: none;
+    position: relative;
+    resize: vertical;
+    transition: all .3s ease-in-out;
+}
+.wallregi_edit_cart_modal .wallregi_form_item label {
+    line-height: 1.5;
+    display: inline-block;
+}
+
+.wallregi_edit_cart_modal .wallregi_title.edit_giftcard_heading {
+    flex-basis: 90%;
+    margin: 0;
+}
+.wallregi_edit_cart_modal .edit_giftcard_heading .edit_giftcard_heading_input{
+    padding: 8px 15px;
+    outline: none;
+    border-radius: var(--wallregi-radius-md);
+    max-width: 350px;
+    width: 100%;
+    font-size: 16px;
+    display: inline-block;
+}
+
+
+/*===============================================
+* CLASSIC OR BLOCK THEME APPLY GIFT CARD STYLES
+================================*/
+.wallregi_apply_coupon_sec{
+    position: relative;
+    max-width: 450px !important;
+    margin: 30px 0px !important;
+}
+.wallregi_coupon_container {
+    position: relative;
+    padding: 0px;
+}
+
+.wallregi_cart_accordion_heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0px;
+    cursor: pointer;
+}
+.wallregi_cart_accordion_heading h3{
+    color: var(--wallregi-secondary-color);
+    margin: 0;
+}
+.wallregi_coupon_container .wallregi_usage_coupon_list {
+    list-style: none;
+    padding: 0px;
+    margin: 0;
+}
+.wallregi_usage_coupon_list .wallregi_coupon_item {
+    padding: 10px;
+    border: 1px solid var(--wallregi-border-dark);
+    border-radius: 5px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+}
+.wallregi_usage_coupon_list .wallregi_coupon_item:last-child {
+    margin-bottom: 0px;
+}
+.wallregi_usage_coupon_list .coupon_item_left {
+    flex-basis: 90%;
+    display: flex;
+    align-items: center;
+    margin-right: 10px;
+
+}
+.coupon_item_left > .coupon_code{
+    flex-basis: 70%;
+    margin-right: 5px;
+}
+.coupon_item_left > .coupon_amount{
+    flex: 1;
+}
+.wallregi_usage_coupon_list .coupon_item_right {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+.wallregi_usage_coupon_list .remove_coupon_code {
+    display: inline-block;
+    padding: 10px;
+    line-height: 1;
+    border-radius: 50px;
+    text-decoration: none !important;
+    transition: all .3s ease-in-out;
+}
+.wallregi_usage_coupon_list .remove_coupon_code:hover {
+    background: red;
+    color: var(--wallregi-secondary-color);
+}
+.wallregi_usage_coupon_list .remove_coupon_code:hover > span {
+    transform: rotate(180deg);
+}
+
+.wallregi_coupon_container .dashicons {
+    transition: transform 0.2s ease-in-out;
+}
+
+.wallregi_coupon_container .dashicons-minus {
+    transform: rotate(180deg);
+}
+
+
+/* BLOCK THEME APPLIED GIFTCARD COUPON  */
+
+/* Shop page block theme view gift card button styles  */
+.wc-block-product.product-type-wxgiftcard a.button.giftcard-view-btn {
+    text-decoration: none;
+    background: #000;
+    color: #fff;
+    padding: 15px 30px;
+    border-radius: 50px;
+    font-size: 14px;
+    text-align: center;
+    display: block;
+    max-width: 150px;
+    margin: 0px auto;
+}
+
+/* ================
+icons styles  
+=================*/
+.wallregi_apply_coupon_sec .wallregi_icon,
+.wallregi_qty_btn_groups .wallregi_icon {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.4s ease; /* Rotation animation */
+}
+
+/* Icon Lines */
+.wallregi_apply_coupon_sec .wallregi_icon::before,
+.wallregi_apply_coupon_sec .wallregi_icon::after,
+.wallregi_qty_btn_groups .wallregi_icon::before,
+.wallregi_qty_btn_groups .wallregi_icon::after {
+    content: '';
+    position: absolute;
+    background-color: currentColor;
+    transition: all 0.4s ease;
+}
+
+/* Plus Icon */
+.wallregi_apply_coupon_sec .wallregi_icon_plus::before,
+.wallregi_qty_btn_groups .wallregi_icon_plus::before {
+    width: 100%;
+    height: 2px;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+}
+.wallregi_apply_coupon_sec .wallregi_icon_plus::after,
+.wallregi_qty_btn_groups .wallregi_icon_plus::after {
+    width: 2px;
+    height: 100%;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+/* Minus Icon */
+.wallregi_apply_coupon_sec .wallregi_icon_minus::after,
+.wallregi_qty_btn_groups .wallregi_icon_minus::before {
+    width: 100%;
+    height: 2px;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+}
+
+
+
+/* close icon styles  */
+.remove_coupon_code .wallregi_icon_close::before,
+.remove_coupon_code .wallregi_icon_close::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 2px;
+    border-radius: 2px;
+    transform-origin: center;
+}
+
+.remove_coupon_code .wallregi_icon_close::before {
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.remove_coupon_code .wallregi_icon_close::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* Optional: Hover effect */
+.remove_coupon_code:hover .wallregi_icon_close {
+    transform: scale(1.2) rotate(90deg);
+}
+
+
+/* validation error messaage show  */
+
+.wallregi_validation_error_box {
+  display: none;
+}
+.wallregi_validation_error_box .wallregi_error_alert {
+  background: #ffe5e5;
+  border: 1px solid #ff4d4d;
+  padding: 15px;
+  margin-top: 20px;
+  color: #d8000c;
+  border-radius: 5px;
+}
+.wallregi_validation_error_box .wallregi_error_alert ul {
+  margin: 10px 0 0 20px;
+  padding-left: 0;
+}
+
+/* Buyer-chosen gift card redeem amount modal (shared shell; classic starts hidden via #id below) */
+.wallregi-redeem-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  isolation: isolate;
+}
+
+/* Classic cart/checkout only — block checkout injects a second modal without this id */
+#wallregi_redeem_amount_modal.wallregi-redeem-modal {
+  display: none;
+}
+
+.wallregi-redeem-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: rgba(15, 23, 42, 0.45);
+  cursor: pointer;
+}
+
+.wallregi-redeem-modal__panel {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+  width: 100%;
+  max-width: 420px;
+  padding: 22px 24px 24px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+  border: 1px solid #e2e8f0;
+}
+
+.wallregi-redeem-modal__title {
+  margin: 0 0 14px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #0f172a;
+}
+
+.wallregi-redeem-modal__meta {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 14px;
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #334155;
+}
+
+.wallregi-redeem-modal__meta dt {
+  margin: 0;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.wallregi-redeem-modal__meta dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.wallregi-redeem-modal__label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.wallregi-redeem-modal__input {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 16px;
+}
+
+.wallregi-redeem-modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+body.wallregi-redeem-modal-open {
+  overflow: hidden;
+}
+
+/* My Account → Gift cards: PDF + wallet under card number */
+.wallregi-my-account-gc-number-cell .wallregi-my-account-gc-code {
+  display: block;
+  font-weight: 600;
+}
+
+.wallregi-my-account-gc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.wallregi-my-account-gc-pdf-link,
+.wallregi-my-account-gc-actions .wallregi-epass-wallet-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  line-height: 1;
+  text-decoration: none;
+  border-radius: 4px;
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.wallregi-my-account-gc-pdf-link:hover,
+.wallregi-my-account-gc-actions .wallregi-epass-wallet-link:hover {
+  color: #fff;
+  background: #b91c1c;
+  border-color: #991b1b;
+}
+
+.wallregi-my-account-gc-pdf-link .dashicons,
+.wallregi-my-account-gc-actions .wallregi-epass-wallet-link .dashicons {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.wallregi-my-account-gc-actions .wallregi-epass-wallet-wrap--my-account {
+  display: inline-flex;
+}
+
+.wallregi-my-account-gc-actions .wallregi-epass-wallet-link--my-account {
+  color: #0f766e;
+  background: #ecfdf5;
+  border-color: #99f6e4;
+}
+
+.wallregi-my-account-gc-actions .wallregi-epass-wallet-link--my-account:hover {
+  color: #fff;
+  background: #0d9488;
+  border-color: #0f766e;
+}

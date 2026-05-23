@@ -1,0 +1,4541 @@
+# Copyright (C) 2026 WebCartisan
+# This file is distributed under the GPL v3 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Wallet Ready Gift Cards for WooCommerce 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wallet-ready-gift-cards-for-woocommerce\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: sw\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"POT-Creation-Date: 2026-05-15T13:12:47+00:00\n"
+"PO-Revision-Date: 2026-05-15 13:31+0000\n"
+"Language: sw\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: wallet-ready-gift-cards-for-woocommerce\n"
+
+#. Plugin Name of the plugin
+#: wallet-ready-gift-cards-for-woocommerce.php
+msgid "Wallet Ready Gift Cards for WooCommerce"
+msgstr ""
+
+#. Description of the plugin
+#: wallet-ready-gift-cards-for-woocommerce.php
+msgid "A powerful and fully customizable solution for creating, selling, and managing WooCommerce gift cards with features like PDF delivery, personalized messages, image uploads, scheduled emails, and more. Designed, developed, and supported by WebCartisan."
+msgstr ""
+
+#. Author of the plugin
+#: wallet-ready-gift-cards-for-woocommerce.php
+msgid "WebCartisan"
+msgstr ""
+
+#. Author URI of the plugin
+#: wallet-ready-gift-cards-for-woocommerce.php
+msgid "https://webcartisan.com/"
+msgstr ""
+
+#: backend/backend.php:102
+msgid "Gift Card"
+msgstr ""
+
+#: backend/backend.php:203
+msgid "Enable Variation Price"
+msgstr ""
+
+#. translators: %s: currency symbol
+#: backend/backend.php:214
+#, php-format
+msgid "Enable Manual Price (%s):"
+msgstr ""
+
+#: backend/backend.php:223
+msgid "Custom Gift Card Price"
+msgstr ""
+
+#: backend/backend.php:228
+msgid "Add Price"
+msgstr ""
+
+#: backend/backend.php:255
+msgid "Gift Card Expiry Date"
+msgstr ""
+
+#: backend/backend.php:257
+msgid "1 Month"
+msgstr ""
+
+#: backend/backend.php:258
+msgid "3 Months"
+msgstr ""
+
+#: backend/backend.php:259
+msgid "6 Months"
+msgstr ""
+
+#: backend/backend.php:260
+msgid "1 Year"
+msgstr ""
+
+#: backend/backend.php:268
+msgid "Enable Custom Expiry Date"
+msgstr ""
+
+#: backend/backend.php:276
+msgid "Custom Expiry Date Options"
+msgstr ""
+
+#: backend/backend.php:285
+msgid "Expiry Value"
+msgstr ""
+
+#: backend/backend.php:296
+msgid "Expiry Duration"
+msgstr ""
+
+#: backend/backend.php:299
+msgid "Days"
+msgstr ""
+
+#: backend/backend.php:300
+msgid "Weeks"
+msgstr ""
+
+#: backend/backend.php:301
+msgid "Months"
+msgstr ""
+
+#: backend/backend.php:302
+msgid "Years"
+msgstr ""
+
+#: backend/backend.php:310
+msgid "OR"
+msgstr ""
+
+#: backend/backend.php:313
+msgid "Manual Expiry Date"
+msgstr ""
+
+#: backend/backend.php:324
+#: backend/templates/dashboard/manual-giftcards/manual-giftcards.php:256
+msgid "Clear"
+msgstr ""
+
+#: backend/backend.php:344
+msgid "Enable Email Schedule"
+msgstr ""
+
+#: backend/backend.php:363
+msgid "Recipient details on product page"
+msgstr ""
+
+#: backend/backend.php:365
+msgid "When set to billing or shipping, the recipient form is hidden on the product page and details are taken from the customer’s checkout address when the order is placed."
+msgstr ""
+
+#: backend/backend.php:367
+msgid "Show recipient form (default)"
+msgstr ""
+
+#: backend/backend.php:368
+msgid "Hide form — use billing address at checkout"
+msgstr ""
+
+#: backend/backend.php:369
+msgid "Hide form — use shipping address at checkout"
+msgstr ""
+
+#: backend/backend.php:526
+#: backend/backend.php:540
+msgid "🖼️ Recommended Gift Card PDF Image Size: 923×400 px"
+msgstr ""
+
+#: backend/backend.php:710
+msgid "Gift Rocket"
+msgstr ""
+
+#: backend/backend.php:726
+#: backend/backend.php:727
+#: backend/templates/sidebar/sidebar-menu.php:82
+msgid "Gift Cards"
+msgstr ""
+
+#: backend/backend.php:789
+#: backend/backend.php:974
+msgid "Settings saved."
+msgstr ""
+
+#: backend/backend.php:790
+msgid "Could not save settings. Please try again."
+msgstr ""
+
+#: backend/backend.php:791
+msgid "Saving…"
+msgstr ""
+
+#: backend/backend.php:792
+msgid "Network error. Check your connection and try again."
+msgstr ""
+
+#: backend/backend.php:793
+msgid "Enter your API key to connect."
+msgstr ""
+
+#: backend/backend.php:794
+msgid "Connecting…"
+msgstr ""
+
+#: backend/backend.php:795
+msgid "API key refresh time (UTC): "
+msgstr ""
+
+#: backend/backend.php:842
+#: includes/class-wallregi-wallet-epass-product-admin.php:344
+msgid "Loading templates…"
+msgstr ""
+
+#: backend/backend.php:843
+#: includes/class-wallregi-wallet-epass-product-admin.php:345
+msgid "Loading pass fields…"
+msgstr ""
+
+#: backend/backend.php:844
+#: includes/class-wallregi-wallet-epass-product-admin.php:346
+msgid "Could not load data from ePasscard."
+msgstr ""
+
+#: backend/backend.php:845
+#: includes/class-wallregi-wallet-epass-product-admin.php:347
+msgid "— Not mapped —"
+msgstr ""
+
+#: backend/backend.php:846
+#: backend/templates/settings/partials/template-parts/content-wallet-global-pass.php:46
+#: includes/class-wallregi-wallet-epass-product-admin.php:98
+#: includes/class-wallregi-wallet-epass-product-admin.php:348
+msgid "— Select —"
+msgstr ""
+
+#: backend/backend.php:847
+#: backend/templates/settings/partials/template-parts/content-wallet-global-pass.php:83
+msgid "Select image"
+msgstr ""
+
+#: backend/backend.php:848
+msgid "Wallet pass stripe image"
+msgstr ""
+
+#: backend/backend.php:849
+msgid "Use this image"
+msgstr ""
+
+#. translators: %s: the copied placeholder value (e.g. gift card code)
+#: backend/backend.php:866
+#, php-format
+msgid "Placeholder copied: %s"
+msgstr ""
+
+#: backend/backend.php:867
+msgid "Creating wallet pass…"
+msgstr ""
+
+#: backend/backend.php:868
+msgid "Wallet pass created."
+msgstr ""
+
+#: backend/backend.php:869
+msgid "Could not create wallet pass."
+msgstr ""
+
+#: backend/backend.php:870
+msgid "Network error. Try again."
+msgstr ""
+
+#: backend/backend.php:879
+msgid "Coupon Code is required."
+msgstr ""
+
+#: backend/backend.php:880
+msgid "Coupon code must be between 5 and 19 characters long."
+msgstr ""
+
+#: backend/backend.php:881
+msgid "Coupon code must be 5–19 characters, include both letters and numbers required, (hyphens (-) or underscores (_) optional)."
+msgstr ""
+
+#: backend/backend.php:882
+msgid "Please enter a valid initial coupon amount."
+msgstr ""
+
+#: backend/backend.php:883
+msgid "Please enter a valid current coupon balance."
+msgstr ""
+
+#: backend/backend.php:884
+msgid "Please select a valid expiry date"
+msgstr ""
+
+#: backend/backend.php:885
+msgid "Please enter a valid email address."
+msgstr ""
+
+#: backend/backend.php:886
+#: includes/wallregi-manual-giftcard-create.php:227
+msgid "Recipient name is required."
+msgstr ""
+
+#: backend/backend.php:887
+#: includes/wallregi-manual-giftcard-create.php:233
+msgid "Sender name is required."
+msgstr ""
+
+#: backend/backend.php:888
+#: backend/backend.php:889
+#: frontend/my-account-gift-cards.php:379
+#: frontend/my-account-gift-cards.php:398
+#: includes/class-wallregi-wallet-epass-product-admin.php:41
+msgid "Gift card number"
+msgstr ""
+
+#: backend/backend.php:888
+msgid "is available."
+msgstr ""
+
+#: backend/backend.php:889
+msgid "already exists. Please choose another number."
+msgstr ""
+
+#: backend/backend.php:890
+msgid "Generating..."
+msgstr ""
+
+#: backend/backend.php:891
+#: backend/templates/dashboard/manual-giftcards/manual-giftcards.php:106
+msgid "Generate Code"
+msgstr ""
+
+#: backend/backend.php:923
+msgid "You do not have permission to save these settings."
+msgstr ""
+
+#: backend/backend.php:936
+#: backend/templates/settings/unified-settings-hub.php:30
+msgid "Invalid settings section."
+msgstr ""
+
+#: backend/backend.php:958
+#: backend/templates/settings/unified-settings-hub.php:48
+#: includes/class-wallregi-admin-settings-persistence.php:127
+msgid "Invalid settings definition."
+msgstr ""
+
+#: backend/backend.php:988
+#: backend/backend.php:1099
+#: backend/backend.php:1327
+#: backend/backend.php:1369
+#: backend/backend.php:1498
+#: backend/backend.php:1653
+#: backend/backend.php:1712
+#: backend/backend.php:1735
+#: backend/backend.php:1837
+msgid "You do not have permission to perform this action."
+msgstr ""
+
+#: backend/backend.php:1021
+#: backend/templates/settings/partials/template-parts/content-wallet.php:70
+msgid "Connected successfully."
+msgstr ""
+
+#: backend/backend.php:1024
+msgid "Key expiry (your site time)"
+msgstr ""
+
+#: backend/backend.php:1036
+#: backend/backend.php:1070
+#: includes/class-wallregi-wallet-epass-product-admin.php:238
+#: includes/class-wallregi-wallet-epass-product-admin.php:263
+msgid "Permission denied."
+msgstr ""
+
+#: backend/backend.php:1047
+#: backend/backend.php:1081
+#: includes/class-wallregi-wallet-epass-public-api.php:66
+#: includes/class-wallregi-wallet-epass-public-api.php:121
+#: includes/class-wallregi-wallet-epass-public-api.php:179
+msgid "Wallet API key is not configured."
+msgstr ""
+
+#: backend/backend.php:1197
+msgid "The gift card has been successfully created."
+msgstr ""
+
+#. translators: %s is the original gift card number
+#: backend/backend.php:1222
+#, php-format
+msgid "Gift card number cannot be edited. The original number is \"%s\"."
+msgstr ""
+
+#: backend/backend.php:1265
+msgid "Failed to update giftcard table."
+msgstr ""
+
+#: backend/backend.php:1289
+msgid "Failed to update transaction table."
+msgstr ""
+
+#: backend/backend.php:1312
+msgid "The gift card has been successfully updated."
+msgstr ""
+
+#: backend/backend.php:1317
+msgid "Failed to update the gift card. Please try again."
+msgstr ""
+
+#: backend/backend.php:1342
+msgid "Gift card number is required."
+msgstr ""
+
+#: backend/backend.php:1357
+msgid "This gift card number already exists. Please choose another number."
+msgstr ""
+
+#: backend/backend.php:1359
+msgid "Gift card number is available."
+msgstr ""
+
+#: backend/backend.php:1381
+#: backend/backend.php:1744
+msgid "Invalid gift card ID."
+msgstr ""
+
+#: backend/backend.php:1464
+#: backend/templates/dashboard/dashboard.php:361
+msgid "You don’t have any gift card codes yet. Once a user purchases a gift card, the code will appear here. Alternatively, you can create one manually."
+msgstr ""
+
+#: backend/backend.php:1467
+#: backend/templates/dashboard/dashboard.php:79
+#: backend/templates/dashboard/dashboard.php:365
+msgid "Create Giftcard"
+msgstr ""
+
+#: backend/backend.php:1478
+msgid "Gift Card coupon code deleted successfully!"
+msgstr ""
+
+#: backend/backend.php:1486
+msgid "Database error. Could not delete record."
+msgstr ""
+
+#: backend/backend.php:1555
+#: backend/templates/dashboard/dashboard.php:174
+msgid "Copied!"
+msgstr ""
+
+#: backend/backend.php:1636
+msgid "No gift cards found."
+msgstr ""
+
+#: backend/backend.php:1660
+msgid "Gift card IDs not provided."
+msgstr ""
+
+#: backend/backend.php:1669
+msgid "Invalid gift card IDs."
+msgstr ""
+
+#: backend/backend.php:1677
+msgid "No valid gift card IDs provided."
+msgstr ""
+
+#: backend/backend.php:1699
+msgid "Gift cards deleted successfully."
+msgstr ""
+
+#: backend/backend.php:1756
+msgid "Wallet pass features are not available."
+msgstr ""
+
+#: backend/backend.php:1777
+msgid "Could not create a wallet pass. Check that ePasscard is configured, a pass template is mapped (per product or globally), this card does not already have a pass, and that a stripe image is available (PDF thumbnail, product wallet image, global fallback, or the default packaged image)."
+msgstr ""
+
+#: backend/backend.php:1804
+msgid "Pass was created but the store did not receive a pass link. Please refresh and try again."
+msgstr ""
+
+#: backend/templates/all_features/features.php:9
+msgid "Dedicated Gift Card product type for WooCommerce (catalog, product page, cart, orders, and PDFs)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:10
+msgid "Gift Rocket admin: gift card dashboard, search and filters, manual issuance, and balance history tied to orders"
+msgstr ""
+
+#: backend/templates/all_features/features.php:11
+msgid "PDF footer text (product short description)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:12
+msgid "Barcode, PDF417 & QR on downloadable PDFs (gift card number or apply-at-checkout link)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:13
+msgid "Optional Google & Apple Wallet passes via ePasscard (your API key; issuance, order & email links, dashboard tools, purchaser My Account when a pass exists)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:14
+msgid "Optional full product description on the gift card product page"
+msgstr ""
+
+#: backend/templates/all_features/features.php:15
+msgid "Live character counter for the gift message field"
+msgstr ""
+
+#: backend/templates/all_features/features.php:16
+msgid "Custom label above the card design gallery"
+msgstr ""
+
+#: backend/templates/all_features/features.php:17
+msgid "Gift card code display mask/pattern"
+msgstr ""
+
+#: backend/templates/all_features/features.php:18
+msgid "Let buyers edit gift card details from the cart (classic cart and WooCommerce Cart block when enabled)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:19
+msgid "Apply / redeem gift card codes from cart & checkout"
+msgstr ""
+
+#: backend/templates/all_features/features.php:20
+msgid "WooCommerce Cart & Checkout Blocks: wallet apply/redeem, Store API cart line data for gift cards, and block cart line editing when cart editing is enabled (classic shortcode pages supported too)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:21
+msgid "Purchaser My Account “Gift cards” tab: list purchased cards with PDF download and wallet pass link when a pass exists"
+msgstr ""
+
+#: backend/templates/all_features/features.php:22
+msgid "Two-column layout: illustrated card vs. price & options (page & PDF)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:23
+msgid "Solid, gradient, image, or no background behind the card preview"
+msgstr ""
+
+#: backend/templates/all_features/features.php:24
+msgid "Card layout borders and divider colors"
+msgstr ""
+
+#: backend/templates/all_features/features.php:25
+msgid "Flexible and custom gift card amounts"
+msgstr ""
+
+#: backend/templates/all_features/features.php:26
+msgid "Accordion / tab hover and active states"
+msgstr ""
+
+#: backend/templates/all_features/features.php:27
+msgid "Custom form title and field labels"
+msgstr ""
+
+#: backend/templates/all_features/features.php:28
+msgid "Recipient name field label"
+msgstr ""
+
+#: backend/templates/all_features/features.php:29
+msgid "Recipient email field label"
+msgstr ""
+
+#: backend/templates/all_features/features.php:30
+msgid "Personal message field label"
+msgstr ""
+
+#: backend/templates/all_features/features.php:31
+msgid "Maximum length for the personal message"
+msgstr ""
+
+#: backend/templates/all_features/features.php:32
+msgid "Sender name field label"
+msgstr ""
+
+#: backend/templates/all_features/features.php:33
+msgid "Optional per-product checkout: hide recipient fields on the product page and take recipient name & email from billing or shipping instead"
+msgstr ""
+
+#: backend/templates/all_features/features.php:34
+msgid "Custom add to cart button text"
+msgstr ""
+
+#: backend/templates/all_features/features.php:35
+msgid "Archive / shop loop button text for gift cards"
+msgstr ""
+
+#: backend/templates/all_features/features.php:36
+msgid "Minimum and maximum custom amount limits"
+msgstr ""
+
+#: backend/templates/all_features/features.php:37
+msgid "Cap on quantity added in a single add-to-cart"
+msgstr ""
+
+#: backend/templates/all_features/features.php:38
+msgid "Fraud & abuse safeguards (rate limits, security audit log)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:39
+msgid "Separator between product title and card code in headings"
+msgstr ""
+
+#: backend/templates/all_features/features.php:40
+msgid "Add multiple different gift cards from the product page"
+msgstr ""
+
+#: backend/templates/all_features/features.php:41
+msgid "Schedule email delivery with date & time"
+msgstr ""
+
+#: backend/templates/all_features/features.php:42
+msgid "Preset amounts plus enter-your-own pricing"
+msgstr ""
+
+#: backend/templates/all_features/features.php:43
+msgid "Per-product expiry options for issued gift cards"
+msgstr ""
+
+#: backend/templates/all_features/features.php:52
+msgid "Edit gift card details during checkout (shortcode checkout and WooCommerce Checkout block when enabled)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:53
+msgid "Buyer-uploaded custom images on the card (with cleanup of unused uploads)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:54
+msgid "Expiry reminder emails & scheduling"
+msgstr ""
+
+#: backend/templates/all_features/features.php:55
+msgid "Preset greeting message snippets / quick-pick chips"
+msgstr ""
+
+#: backend/templates/all_features/features.php:56
+msgid "Buyer partial-redemption UX: amount entry, preview, checkout & Blocks flows"
+msgstr ""
+
+#: backend/templates/all_features/features.php:57
+msgid "Order rules: max gift cards per order and redemption amount caps (where configured)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:58
+msgid "Bulk issuance & CSV import for gift card codes"
+msgstr ""
+
+#: backend/templates/all_features/features.php:59
+msgid "Outstanding balance / liability CSV export"
+msgstr ""
+
+#: backend/templates/all_features/features.php:60
+msgid "WooCommerce REST API: gift card lookup & transactions (wc/v3/wallregi-giftcards/…)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:69
+msgid "Extended PDF & email designer polish (beyond current styling controls)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:70
+msgid "Curated card & PDF theme packs (pick a look without full CSS tweaking)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:71
+msgid "Admin: preview recipient email & PDF with sample merge data"
+msgstr ""
+
+#: backend/templates/all_features/features.php:72
+msgid "Marketing automation events (received, redeemed, balance low)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:73
+msgid "Deeper WooCommerce Store API & headless/mobile patterns (beyond wc/v3 REST)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:74
+msgid "Role-based purchase limits & B2B-style rules (beyond current caps)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:75
+msgid "Gift card bundles & composite product patterns"
+msgstr ""
+
+#: backend/templates/all_features/features.php:76
+msgid "POS / gateway companion patterns (documented integration paths)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:77
+msgid "Category-based design image sets"
+msgstr ""
+
+#: backend/templates/all_features/features.php:78
+msgid "More notification channels (SMS, WhatsApp where supported)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:79
+msgid "Balance top-up and hybrid redeem flows"
+msgstr ""
+
+#: backend/templates/all_features/features.php:80
+msgid "Additional flexible redemption modes"
+msgstr ""
+
+#: backend/templates/all_features/features.php:81
+msgid "Stronger multilingual, multi-currency & RTL PDF/email polish"
+msgstr ""
+
+#: backend/templates/all_features/features.php:82
+msgid "High-volume email queue & deliverability hardening"
+msgstr ""
+
+#: backend/templates/all_features/features.php:83
+msgid "Formal accessibility audit (WCAG-minded forms, modals, PDF text)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:84
+msgid "AI: draft or refine greeting text (tone, length, occasion) — shopper approves before send"
+msgstr ""
+
+#: backend/templates/all_features/features.php:85
+msgid "AI: generate custom card imagery from prompts or brand color palette"
+msgstr ""
+
+#: backend/templates/all_features/features.php:86
+msgid "AI: suggest email subject lines & short body copy for gift delivery"
+msgstr ""
+
+#: backend/templates/all_features/features.php:87
+msgid "AI: translate the personal message for the recipient locale (optional)"
+msgstr ""
+
+#: backend/templates/all_features/features.php:88
+msgid "AI: suggest amounts or contextual upsell hints on the gift card product"
+msgstr ""
+
+#: backend/templates/all_features/features.php:89
+msgid "AI: seasonal or campaign-matched imagery & copy variants"
+msgstr ""
+
+#: backend/templates/all_features/features.php:90
+msgid "AI optional: light moderation flags on buyer-submitted message text"
+msgstr ""
+
+#: backend/templates/all_features/features.php:102
+msgid "Free plugin: what is included"
+msgstr ""
+
+#: backend/templates/all_features/features.php:104
+msgid "These capabilities ship with Wallet Ready Gift Cards for WooCommerce. Configure them from the WordPress admin under Gift Rocket → Gift Cards (tabs for General, gift card form, PDF & email design, email delivery, extensions, and more)."
+msgstr ""
+
+#: backend/templates/all_features/features.php:114
+#: backend/templates/all_features/features.php:138
+msgid "Included"
+msgstr ""
+
+#: backend/templates/all_features/features.php:123
+msgid "Pro edition"
+msgstr ""
+
+#: backend/templates/all_features/features.php:126
+msgid "The Pro add-on is active on this site — the features below are available."
+msgstr ""
+
+#: backend/templates/all_features/features.php:128
+msgid "Install and activate Wallet Ready Gift Cards Pro to unlock the following."
+msgstr ""
+
+#: backend/templates/all_features/features.php:140
+msgid "Pro"
+msgstr ""
+
+#: backend/templates/all_features/features.php:150
+msgid "Roadmap & upcoming ideas"
+msgstr ""
+
+#: backend/templates/all_features/features.php:152
+msgid "Potential extensions, integrations, and research ideas (including optional AI-assisted tools). Availability and privacy terms will vary; not commitments for any release."
+msgstr ""
+
+#: backend/templates/all_features/features.php:160
+msgid "Roadmap"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:77
+msgid "All Gift Cards"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:82
+msgid "View and manage all generated gift card codes from your store in one centralized table. Quickly create, view, or organize gift cards with ease."
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:103
+msgid "Bulk actions"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:104
+msgid "Delete"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:106
+#: frontend/blocks/class-wallregi-blocks-integration.php:91
+#: frontend/coupon-integration.php:101
+#: frontend/assets/js/blocks/blocks-integration.js:429
+msgid "Apply"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:110
+msgid "All"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:111
+#: backend/templates/dashboard/dashboard.php:240
+#: backend/templates/dashboard/dashboard.php:252
+msgid "Active"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:112
+#: backend/templates/dashboard/dashboard.php:243
+msgid "Used"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:113
+#: backend/templates/dashboard/dashboard.php:246
+msgid "Expired"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:114
+#: backend/templates/dashboard/dashboard.php:249
+msgid "Cancelled"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:121
+#: backend/templates/security/audit-log.php:130
+msgid "Search"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:125
+msgid " items"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:144
+msgid "Code"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:145
+#: frontend/my-account-gift-cards.php:544
+#: frontend/my-account-gift-cards.php:576
+msgid "Order"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:146
+#: frontend/my-account-gift-cards.php:381
+msgid "Balance"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:147
+msgid "Redeem"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:148
+msgid "Expire On"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:149
+msgid "Email"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:150
+msgid "Status"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:151
+#: frontend/my-account-gift-cards.php:432
+msgid "Actions"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:184
+msgid "Manual"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:293
+msgid "Wallet pass not generated — click to create Google / Apple Wallet pass"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:294
+msgid "Wallet pass not generated. Generate Google / Apple Wallet pass"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:324
+msgid "Previous"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:348
+msgid "Next"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:377
+msgid "Confirm delete"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:382
+msgid " Are you sure you want to delete this gift card?"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:383
+msgid " This action cannot be undone and you will be not able to recover this data."
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:386
+msgid "no"
+msgstr ""
+
+#: backend/templates/dashboard/dashboard.php:388
+msgid "yes delete"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/manual-giftcards.php:23
+msgid "Back to \"All Gift Cards\""
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/manual-giftcards.php:29
+msgid "Edit Gift Card Details"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/manual-giftcards.php:31
+msgid "Add New Gift Card"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/manual-giftcards.php:40
+msgid "Edit the gift card details, including balance and recipient information, to keep it up to date for customer use."
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/manual-giftcards.php:42
+msgid "Create a gift card that customers can redeem or reload with additional balance for future purchases."
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/manual-giftcards.php:121
+msgid "Disable coupon code field and generate automatically on form submit."
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/manual-giftcards.php:164
+msgid "Change / Upload Image"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/manual-giftcards.php:277
+msgid "Update Gift Card"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/manual-giftcards.php:279
+msgid "Save Gift Card"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:51
+msgid "— Select a Gift Card Product —"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:65
+msgid "Gift Card Code"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:68
+msgid "Enter a unique code that the customer will use to redeem this gift card."
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:71
+msgid "Enter gift card code"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:74
+msgid "Select Gift Card Product"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:78
+msgid "Select the WooCommerce product that represents the gift card."
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:80
+msgid "Select a product"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:83
+msgid "Initial Amount"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:86
+msgid "Set the original balance of the gift card."
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:89
+msgid "Enter initial amount"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:92
+msgid "Current Balance"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:95
+msgid "The remaining balance on this gift card."
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:98
+msgid "Enter current balance"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:101
+msgid "Expire Date"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:104
+msgid "Set how long this gift card remains valid."
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:106
+msgid "Select expiry date"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:109
+msgid "Recipient's Email"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:112
+msgid "Enter the email address where the gift card will be sent."
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:114
+msgid "Enter recipient email"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:117
+msgid "Recipient's Name"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:120
+msgid "Name of the person who will receive the gift card."
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:122
+msgid "Enter recipient name"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:125
+#: backend/templates/settings/partials/settings-data/form-data.php:74
+#: frontend/frontend.php:353
+msgid "Sender Name"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:128
+msgid "Name of the person sending the gift card."
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:130
+msgid "Enter sender name"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:133
+msgid "Message"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:136
+msgid "Optional message to be sent with the gift card."
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:138
+msgid "Enter your message here..."
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:141
+msgid "PDF Thumbnail"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:144
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:151
+msgid "Choose the preferred date to send the gift card email to the recipient."
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:148
+msgid "Preferred date time"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:153
+msgid "Select preferred send date/time"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:157
+msgid "Send Gift Card Email"
+msgstr ""
+
+#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:160
+msgid "Enable or disable sending the gift card email to the recipient automatically."
+msgstr ""
+
+#: backend/templates/security/audit-log.php:13
+msgid "You do not have permission to access this page."
+msgstr ""
+
+#: backend/templates/security/audit-log.php:114
+msgid "Security audit log"
+msgstr ""
+
+#: backend/templates/security/audit-log.php:116
+msgid "Rate-limit blocks and selected admin actions are recorded when “Fraud & abuse safeguards” is enabled under General settings. Retention is configured there; old rows are pruned on the daily expiry check job."
+msgstr ""
+
+#: backend/templates/security/audit-log.php:127
+msgid "Search log"
+msgstr ""
+
+#: backend/templates/security/audit-log.php:128
+msgid "Action, IP, result, detail…"
+msgstr ""
+
+#. translators: 1: number of rows shown, 2: total matching rows
+#: backend/templates/security/audit-log.php:138
+#, php-format
+msgid "Showing %1$d of %2$d entries."
+msgstr ""
+
+#: backend/templates/security/audit-log.php:154
+msgid "Time"
+msgstr ""
+
+#: backend/templates/security/audit-log.php:155
+msgid "Action"
+msgstr ""
+
+#: backend/templates/security/audit-log.php:156
+msgid "Result"
+msgstr ""
+
+#: backend/templates/security/audit-log.php:157
+msgid "IP"
+msgstr ""
+
+#: backend/templates/security/audit-log.php:158
+msgid "User"
+msgstr ""
+
+#: backend/templates/security/audit-log.php:159
+msgid "Identifier / detail"
+msgstr ""
+
+#: backend/templates/security/audit-log.php:165
+msgid "No log entries yet."
+msgstr ""
+
+#: backend/templates/security/audit-log.php:185
+msgid "ID:"
+msgstr ""
+
+#: backend/templates/security/audit-log.php:188
+msgid "Detail:"
+msgstr ""
+
+#: backend/templates/settings/email-settings.php:21
+#: backend/templates/settings/settings-helper.php:23
+#: backend/templates/settings/unified-settings-hub.php:25
+msgid "Security check failed"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/email-data.php:14
+msgid "Placeholders (drag, drop, or copy into subject, heading, or body)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/email-data.php:15
+msgid "Insert placeholder tags like [giftcard_code] into the subject, heading, or email body fields."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/email-data.php:25
+msgid "Email Subject"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/email-data.php:26
+msgid "Customize the subject line for the gift card email. You can drag and drop placeholders like [giftcard_code] to automatically insert gift card details."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/email-data.php:32
+msgid "Email Heading"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/email-data.php:33
+msgid "Set the heading that appears at the top of the gift card email. Use drag and drop to insert placeholders such as [giftcard_code] for dynamic personalization."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/email-data.php:39
+msgid "Email body (HTML)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/email-data.php:40
+msgid "Main message shown in the email. Drag or paste placeholders such as [giftcard_code] into the editor."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/email-data.php:46
+msgid "Attach Gift Card PDF to Email"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/email-data.php:47
+msgid "Enable this option to automatically attach the gift card as a PDF file in the recipient's email."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/email-data.php:54
+msgid "Emails per batch"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/email-data.php:55
+msgid "How many gift card emails are processed per batch when sending large volumes (helps avoid timeouts). Default is 5."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:14
+#: backend/templates/settings/partials/settings-data/form-data.php:25
+#: backend/templates/settings/partials/settings-data/form-data.php:36
+#: backend/templates/settings/partials/settings-data/form-data.php:47
+#: backend/templates/settings/partials/settings-data/form-data.php:58
+#: backend/templates/settings/partials/settings-data/form-data.php:69
+#: backend/templates/settings/partials/settings-data/form-data.php:80
+#: backend/templates/settings/partials/settings-data/form-data.php:91
+#: backend/templates/settings/partials/settings-data/form-data.php:102
+#: backend/templates/settings/partials/settings-data/form-data.php:113
+#: backend/templates/settings/partials/settings-data/form-data.php:124
+#: backend/templates/settings/partials/settings-data/form-data.php:135
+#: backend/templates/settings/partials/settings-data/form-data.php:146
+msgid "Gift card form text & validation"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:16
+msgid "Form heading"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:17
+msgid "Main title above the recipient / message fields on the gift card product page."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:19
+msgid "Send a Gift Card"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:27
+msgid "Recipient name — field label"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:28
+msgid "Label shown for the person receiving the gift (who gets the email)."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:30
+msgid "Recipient name"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:38
+msgid "Recipient email — field label"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:39
+msgid "Label shown for the delivery email address."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:41
+msgid "Recipient email"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:49
+msgid "Personal message — field label"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:50
+msgid "Shown above the longer message the buyer writes for the recipient."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:52
+#: frontend/frontend.php:352
+msgid "Greeting/Message"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:60
+msgid "Maximum message length (characters)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:61
+msgid "Hard character limit for the personal message. Optional live counter is under General settings."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:71
+msgid "Buyer / sender name — field label"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:72
+msgid "Shown for the person purchasing or sending the gift."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:82
+msgid "Scheduled delivery label"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:83
+msgid "Label for when the gift card email should be sent (date/time picker)."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:85
+msgid "Send at"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:93
+msgid "Add to cart button text"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:94
+msgid "Primary button on the gift card product form (usually Add to cart)."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:96
+msgid "Add to Cart"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:104
+msgid "Recipient name — empty error"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:105
+msgid "Shown when the recipient name is empty."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:107
+msgid "Please enter the recipient's name."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:115
+msgid "Recipient email — missing/invalid error"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:116
+msgid "Shown when the recipient email is missing or invalid."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:118
+msgid "Please enter the recipient's email."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:126
+msgid "Invalid email error message"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:127
+msgid "Message shown when the email address format is invalid."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:129
+msgid "Invalid email format."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:137
+msgid "Sender name — empty error"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:138
+msgid "Shown when the buyer/sender name is required but missing."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:140
+msgid "Please enter sender name."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:148
+msgid "After add to cart — success message"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:149
+msgid "Short confirmation after the gift card line is added to the cart."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:151
+msgid "Gift card added to cart successfully!"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:159
+#: backend/templates/settings/partials/settings-data/form-data.php:232
+#: backend/templates/settings/partials/settings-data/form-data.php:305
+#: backend/templates/settings/partials/settings-data/form-data.php:434
+#: backend/templates/settings/partials/settings-data/form-data.php:475
+#: backend/templates/settings/partials/settings-data/form-data.php:552
+#: backend/templates/settings/partials/settings-data/form-data.php:611
+#: backend/templates/settings/partials/settings-data/form-data.php:678
+msgid "Form fields & buttons appearance"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:161
+msgid "Section heading typography inside the form"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:162
+msgid "Control the style of form section headings such as font color, size, weight, and text transform."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:170
+#: backend/templates/settings/partials/settings-data/form-data.php:243
+#: backend/templates/settings/partials/settings-data/form-data.php:794
+#: backend/templates/settings/partials/settings-data/general-data.php:173
+#: backend/templates/settings/partials/settings-data/general-data.php:434
+#: backend/templates/settings/partials/settings-data/general-data.php:829
+#: backend/templates/settings/partials/settings-data/general-data.php:1201
+#: backend/templates/settings/partials/settings-data/general-data.php:1459
+#: backend/templates/settings/partials/settings-data/general-data.php:1870
+#: backend/templates/settings/partials/settings-data/general-data.php:2023
+#: backend/templates/settings/partials/settings-data/pdf-data.php:479
+#: backend/templates/settings/partials/settings-data/pdf-data.php:611
+#: backend/templates/settings/partials/settings-data/pdf-data.php:780
+#: backend/templates/settings/partials/settings-data/pdf-data.php:964
+msgid "Text color"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:178
+#: backend/templates/settings/partials/settings-data/form-data.php:251
+#: backend/templates/settings/partials/settings-data/form-data.php:455
+#: backend/templates/settings/partials/settings-data/form-data.php:496
+#: backend/templates/settings/partials/settings-data/form-data.php:623
+#: backend/templates/settings/partials/settings-data/form-data.php:698
+#: backend/templates/settings/partials/settings-data/form-data.php:802
+#: backend/templates/settings/partials/settings-data/general-data.php:181
+#: backend/templates/settings/partials/settings-data/general-data.php:442
+#: backend/templates/settings/partials/settings-data/general-data.php:837
+#: backend/templates/settings/partials/settings-data/general-data.php:1209
+#: backend/templates/settings/partials/settings-data/general-data.php:1467
+#: backend/templates/settings/partials/settings-data/general-data.php:1887
+#: backend/templates/settings/partials/settings-data/general-data.php:2032
+#: backend/templates/settings/partials/settings-data/pdf-data.php:487
+#: backend/templates/settings/partials/settings-data/pdf-data.php:619
+msgid "Font Size (px)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:186
+#: backend/templates/settings/partials/settings-data/form-data.php:259
+#: backend/templates/settings/partials/settings-data/form-data.php:505
+#: backend/templates/settings/partials/settings-data/form-data.php:631
+#: backend/templates/settings/partials/settings-data/form-data.php:706
+#: backend/templates/settings/partials/settings-data/form-data.php:810
+#: backend/templates/settings/partials/settings-data/general-data.php:189
+#: backend/templates/settings/partials/settings-data/general-data.php:450
+#: backend/templates/settings/partials/settings-data/general-data.php:845
+#: backend/templates/settings/partials/settings-data/general-data.php:1217
+#: backend/templates/settings/partials/settings-data/general-data.php:1475
+#: backend/templates/settings/partials/settings-data/general-data.php:1895
+#: backend/templates/settings/partials/settings-data/general-data.php:2040
+#: backend/templates/settings/partials/settings-data/pdf-data.php:495
+#: backend/templates/settings/partials/settings-data/pdf-data.php:627
+msgid "Font Weight"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:189
+#: backend/templates/settings/partials/settings-data/form-data.php:262
+#: backend/templates/settings/partials/settings-data/form-data.php:508
+#: backend/templates/settings/partials/settings-data/form-data.php:634
+#: backend/templates/settings/partials/settings-data/form-data.php:709
+#: backend/templates/settings/partials/settings-data/form-data.php:813
+#: backend/templates/settings/partials/settings-data/general-data.php:192
+#: backend/templates/settings/partials/settings-data/general-data.php:453
+#: backend/templates/settings/partials/settings-data/general-data.php:848
+#: backend/templates/settings/partials/settings-data/general-data.php:1220
+#: backend/templates/settings/partials/settings-data/general-data.php:1478
+#: backend/templates/settings/partials/settings-data/general-data.php:1898
+#: backend/templates/settings/partials/settings-data/general-data.php:2043
+#: backend/templates/settings/partials/settings-data/pdf-data.php:498
+#: backend/templates/settings/partials/settings-data/pdf-data.php:630
+#: backend/templates/settings/partials/settings-data/pdf-data.php:799
+#: backend/templates/settings/partials/settings-data/pdf-data.php:983
+msgid "Normal"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:190
+#: backend/templates/settings/partials/settings-data/form-data.php:263
+#: backend/templates/settings/partials/settings-data/form-data.php:509
+#: backend/templates/settings/partials/settings-data/form-data.php:635
+#: backend/templates/settings/partials/settings-data/form-data.php:710
+#: backend/templates/settings/partials/settings-data/form-data.php:814
+#: backend/templates/settings/partials/settings-data/general-data.php:193
+#: backend/templates/settings/partials/settings-data/general-data.php:454
+#: backend/templates/settings/partials/settings-data/general-data.php:849
+#: backend/templates/settings/partials/settings-data/general-data.php:1221
+#: backend/templates/settings/partials/settings-data/general-data.php:1479
+#: backend/templates/settings/partials/settings-data/general-data.php:1899
+#: backend/templates/settings/partials/settings-data/general-data.php:2044
+#: backend/templates/settings/partials/settings-data/pdf-data.php:499
+#: backend/templates/settings/partials/settings-data/pdf-data.php:631
+#: backend/templates/settings/partials/settings-data/pdf-data.php:800
+#: backend/templates/settings/partials/settings-data/pdf-data.php:984
+msgid "Bold"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:191
+#: backend/templates/settings/partials/settings-data/form-data.php:264
+#: backend/templates/settings/partials/settings-data/form-data.php:510
+#: backend/templates/settings/partials/settings-data/form-data.php:636
+#: backend/templates/settings/partials/settings-data/form-data.php:711
+#: backend/templates/settings/partials/settings-data/form-data.php:815
+#: backend/templates/settings/partials/settings-data/general-data.php:194
+#: backend/templates/settings/partials/settings-data/general-data.php:455
+#: backend/templates/settings/partials/settings-data/general-data.php:850
+#: backend/templates/settings/partials/settings-data/general-data.php:1222
+#: backend/templates/settings/partials/settings-data/general-data.php:1480
+#: backend/templates/settings/partials/settings-data/general-data.php:1900
+#: backend/templates/settings/partials/settings-data/general-data.php:2045
+#: backend/templates/settings/partials/settings-data/pdf-data.php:500
+#: backend/templates/settings/partials/settings-data/pdf-data.php:632
+#: backend/templates/settings/partials/settings-data/pdf-data.php:801
+#: backend/templates/settings/partials/settings-data/pdf-data.php:985
+msgid "Lighter"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:192
+#: backend/templates/settings/partials/settings-data/form-data.php:265
+#: backend/templates/settings/partials/settings-data/form-data.php:511
+#: backend/templates/settings/partials/settings-data/form-data.php:637
+#: backend/templates/settings/partials/settings-data/form-data.php:712
+#: backend/templates/settings/partials/settings-data/form-data.php:816
+#: backend/templates/settings/partials/settings-data/general-data.php:195
+#: backend/templates/settings/partials/settings-data/general-data.php:456
+#: backend/templates/settings/partials/settings-data/general-data.php:851
+#: backend/templates/settings/partials/settings-data/general-data.php:1223
+#: backend/templates/settings/partials/settings-data/general-data.php:1481
+#: backend/templates/settings/partials/settings-data/general-data.php:1901
+#: backend/templates/settings/partials/settings-data/general-data.php:2046
+#: backend/templates/settings/partials/settings-data/pdf-data.php:501
+#: backend/templates/settings/partials/settings-data/pdf-data.php:633
+#: backend/templates/settings/partials/settings-data/pdf-data.php:802
+#: backend/templates/settings/partials/settings-data/pdf-data.php:986
+msgid "Bolder"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:200
+#: backend/templates/settings/partials/settings-data/form-data.php:273
+#: backend/templates/settings/partials/settings-data/form-data.php:520
+#: backend/templates/settings/partials/settings-data/form-data.php:645
+#: backend/templates/settings/partials/settings-data/form-data.php:720
+#: backend/templates/settings/partials/settings-data/form-data.php:824
+#: backend/templates/settings/partials/settings-data/general-data.php:203
+#: backend/templates/settings/partials/settings-data/general-data.php:464
+#: backend/templates/settings/partials/settings-data/general-data.php:859
+#: backend/templates/settings/partials/settings-data/pdf-data.php:509
+#: backend/templates/settings/partials/settings-data/pdf-data.php:641
+#: backend/templates/settings/partials/settings-data/pdf-data.php:810
+#: backend/templates/settings/partials/settings-data/pdf-data.php:994
+msgid "Text alignment"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:203
+#: backend/templates/settings/partials/settings-data/form-data.php:276
+#: backend/templates/settings/partials/settings-data/form-data.php:360
+#: backend/templates/settings/partials/settings-data/form-data.php:418
+#: backend/templates/settings/partials/settings-data/form-data.php:523
+#: backend/templates/settings/partials/settings-data/form-data.php:648
+#: backend/templates/settings/partials/settings-data/form-data.php:723
+#: backend/templates/settings/partials/settings-data/form-data.php:766
+#: backend/templates/settings/partials/settings-data/form-data.php:827
+#: backend/templates/settings/partials/settings-data/form-data.php:910
+#: backend/templates/settings/partials/settings-data/form-data.php:959
+#: backend/templates/settings/partials/settings-data/general-data.php:206
+#: backend/templates/settings/partials/settings-data/general-data.php:298
+#: backend/templates/settings/partials/settings-data/general-data.php:338
+#: backend/templates/settings/partials/settings-data/general-data.php:467
+#: backend/templates/settings/partials/settings-data/general-data.php:559
+#: backend/templates/settings/partials/settings-data/general-data.php:599
+#: backend/templates/settings/partials/settings-data/general-data.php:740
+#: backend/templates/settings/partials/settings-data/general-data.php:798
+#: backend/templates/settings/partials/settings-data/general-data.php:862
+#: backend/templates/settings/partials/settings-data/general-data.php:932
+#: backend/templates/settings/partials/settings-data/general-data.php:990
+#: backend/templates/settings/partials/settings-data/general-data.php:1018
+#: backend/templates/settings/partials/settings-data/general-data.php:1088
+#: backend/templates/settings/partials/settings-data/general-data.php:1146
+#: backend/templates/settings/partials/settings-data/general-data.php:1174
+#: backend/templates/settings/partials/settings-data/general-data.php:1234
+#: backend/templates/settings/partials/settings-data/general-data.php:1277
+#: backend/templates/settings/partials/settings-data/general-data.php:1346
+#: backend/templates/settings/partials/settings-data/general-data.php:1404
+#: backend/templates/settings/partials/settings-data/general-data.php:1432
+#: backend/templates/settings/partials/settings-data/general-data.php:1492
+#: backend/templates/settings/partials/settings-data/general-data.php:1535
+#: backend/templates/settings/partials/settings-data/general-data.php:1603
+#: backend/templates/settings/partials/settings-data/general-data.php:1815
+#: backend/templates/settings/partials/settings-data/general-data.php:1913
+#: backend/templates/settings/partials/settings-data/general-data.php:1956
+#: backend/templates/settings/partials/settings-data/general-data.php:1998
+#: backend/templates/settings/partials/settings-data/general-data.php:2058
+#: backend/templates/settings/partials/settings-data/general-data.php:2087
+#: backend/templates/settings/partials/settings-data/general-data.php:2115
+#: backend/templates/settings/partials/settings-data/general-data.php:2170
+#: backend/templates/settings/partials/settings-data/pdf-data.php:68
+#: backend/templates/settings/partials/settings-data/pdf-data.php:126
+#: backend/templates/settings/partials/settings-data/pdf-data.php:196
+#: backend/templates/settings/partials/settings-data/pdf-data.php:224
+#: backend/templates/settings/partials/settings-data/pdf-data.php:252
+#: backend/templates/settings/partials/settings-data/pdf-data.php:395
+#: backend/templates/settings/partials/settings-data/pdf-data.php:423
+#: backend/templates/settings/partials/settings-data/pdf-data.php:451
+#: backend/templates/settings/partials/settings-data/pdf-data.php:512
+#: backend/templates/settings/partials/settings-data/pdf-data.php:583
+#: backend/templates/settings/partials/settings-data/pdf-data.php:644
+#: backend/templates/settings/partials/settings-data/pdf-data.php:697
+#: backend/templates/settings/partials/settings-data/pdf-data.php:725
+#: backend/templates/settings/partials/settings-data/pdf-data.php:753
+#: backend/templates/settings/partials/settings-data/pdf-data.php:813
+#: backend/templates/settings/partials/settings-data/pdf-data.php:880
+#: backend/templates/settings/partials/settings-data/pdf-data.php:908
+#: backend/templates/settings/partials/settings-data/pdf-data.php:936
+#: backend/templates/settings/partials/settings-data/pdf-data.php:997
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1078
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1118
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1144
+msgid "Left"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:204
+#: backend/templates/settings/partials/settings-data/form-data.php:277
+#: backend/templates/settings/partials/settings-data/form-data.php:524
+#: backend/templates/settings/partials/settings-data/form-data.php:649
+#: backend/templates/settings/partials/settings-data/form-data.php:724
+#: backend/templates/settings/partials/settings-data/form-data.php:828
+#: backend/templates/settings/partials/settings-data/general-data.php:207
+#: backend/templates/settings/partials/settings-data/general-data.php:468
+#: backend/templates/settings/partials/settings-data/general-data.php:863
+#: backend/templates/settings/partials/settings-data/general-data.php:1235
+#: backend/templates/settings/partials/settings-data/general-data.php:1493
+#: backend/templates/settings/partials/settings-data/general-data.php:1914
+#: backend/templates/settings/partials/settings-data/general-data.php:2059
+#: backend/templates/settings/partials/settings-data/pdf-data.php:513
+#: backend/templates/settings/partials/settings-data/pdf-data.php:645
+#: backend/templates/settings/partials/settings-data/pdf-data.php:814
+#: backend/templates/settings/partials/settings-data/pdf-data.php:998
+msgid "Center"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:205
+#: backend/templates/settings/partials/settings-data/form-data.php:278
+#: backend/templates/settings/partials/settings-data/form-data.php:358
+#: backend/templates/settings/partials/settings-data/form-data.php:416
+#: backend/templates/settings/partials/settings-data/form-data.php:525
+#: backend/templates/settings/partials/settings-data/form-data.php:650
+#: backend/templates/settings/partials/settings-data/form-data.php:725
+#: backend/templates/settings/partials/settings-data/form-data.php:764
+#: backend/templates/settings/partials/settings-data/form-data.php:829
+#: backend/templates/settings/partials/settings-data/form-data.php:908
+#: backend/templates/settings/partials/settings-data/form-data.php:957
+#: backend/templates/settings/partials/settings-data/general-data.php:208
+#: backend/templates/settings/partials/settings-data/general-data.php:296
+#: backend/templates/settings/partials/settings-data/general-data.php:336
+#: backend/templates/settings/partials/settings-data/general-data.php:469
+#: backend/templates/settings/partials/settings-data/general-data.php:557
+#: backend/templates/settings/partials/settings-data/general-data.php:597
+#: backend/templates/settings/partials/settings-data/general-data.php:738
+#: backend/templates/settings/partials/settings-data/general-data.php:796
+#: backend/templates/settings/partials/settings-data/general-data.php:864
+#: backend/templates/settings/partials/settings-data/general-data.php:930
+#: backend/templates/settings/partials/settings-data/general-data.php:988
+#: backend/templates/settings/partials/settings-data/general-data.php:1016
+#: backend/templates/settings/partials/settings-data/general-data.php:1086
+#: backend/templates/settings/partials/settings-data/general-data.php:1144
+#: backend/templates/settings/partials/settings-data/general-data.php:1172
+#: backend/templates/settings/partials/settings-data/general-data.php:1236
+#: backend/templates/settings/partials/settings-data/general-data.php:1275
+#: backend/templates/settings/partials/settings-data/general-data.php:1344
+#: backend/templates/settings/partials/settings-data/general-data.php:1402
+#: backend/templates/settings/partials/settings-data/general-data.php:1430
+#: backend/templates/settings/partials/settings-data/general-data.php:1494
+#: backend/templates/settings/partials/settings-data/general-data.php:1533
+#: backend/templates/settings/partials/settings-data/general-data.php:1601
+#: backend/templates/settings/partials/settings-data/general-data.php:1813
+#: backend/templates/settings/partials/settings-data/general-data.php:1915
+#: backend/templates/settings/partials/settings-data/general-data.php:1954
+#: backend/templates/settings/partials/settings-data/general-data.php:1996
+#: backend/templates/settings/partials/settings-data/general-data.php:2060
+#: backend/templates/settings/partials/settings-data/general-data.php:2085
+#: backend/templates/settings/partials/settings-data/general-data.php:2113
+#: backend/templates/settings/partials/settings-data/general-data.php:2168
+#: backend/templates/settings/partials/settings-data/pdf-data.php:66
+#: backend/templates/settings/partials/settings-data/pdf-data.php:124
+#: backend/templates/settings/partials/settings-data/pdf-data.php:194
+#: backend/templates/settings/partials/settings-data/pdf-data.php:222
+#: backend/templates/settings/partials/settings-data/pdf-data.php:250
+#: backend/templates/settings/partials/settings-data/pdf-data.php:393
+#: backend/templates/settings/partials/settings-data/pdf-data.php:421
+#: backend/templates/settings/partials/settings-data/pdf-data.php:449
+#: backend/templates/settings/partials/settings-data/pdf-data.php:514
+#: backend/templates/settings/partials/settings-data/pdf-data.php:581
+#: backend/templates/settings/partials/settings-data/pdf-data.php:646
+#: backend/templates/settings/partials/settings-data/pdf-data.php:695
+#: backend/templates/settings/partials/settings-data/pdf-data.php:723
+#: backend/templates/settings/partials/settings-data/pdf-data.php:751
+#: backend/templates/settings/partials/settings-data/pdf-data.php:815
+#: backend/templates/settings/partials/settings-data/pdf-data.php:878
+#: backend/templates/settings/partials/settings-data/pdf-data.php:906
+#: backend/templates/settings/partials/settings-data/pdf-data.php:934
+#: backend/templates/settings/partials/settings-data/pdf-data.php:999
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1076
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1116
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1142
+msgid "Right"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:206
+#: backend/templates/settings/partials/settings-data/form-data.php:279
+#: backend/templates/settings/partials/settings-data/form-data.php:526
+#: backend/templates/settings/partials/settings-data/form-data.php:651
+#: backend/templates/settings/partials/settings-data/form-data.php:726
+#: backend/templates/settings/partials/settings-data/form-data.php:830
+#: backend/templates/settings/partials/settings-data/general-data.php:209
+#: backend/templates/settings/partials/settings-data/general-data.php:470
+#: backend/templates/settings/partials/settings-data/general-data.php:865
+#: backend/templates/settings/partials/settings-data/general-data.php:1237
+#: backend/templates/settings/partials/settings-data/general-data.php:1495
+#: backend/templates/settings/partials/settings-data/general-data.php:1916
+#: backend/templates/settings/partials/settings-data/general-data.php:2061
+#: backend/templates/settings/partials/settings-data/pdf-data.php:515
+#: backend/templates/settings/partials/settings-data/pdf-data.php:816
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1000
+msgid "Justify"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:215
+#: backend/templates/settings/partials/settings-data/form-data.php:288
+#: backend/templates/settings/partials/settings-data/form-data.php:535
+#: backend/templates/settings/partials/settings-data/form-data.php:660
+#: backend/templates/settings/partials/settings-data/form-data.php:735
+#: backend/templates/settings/partials/settings-data/form-data.php:839
+#: backend/templates/settings/partials/settings-data/general-data.php:218
+#: backend/templates/settings/partials/settings-data/general-data.php:479
+#: backend/templates/settings/partials/settings-data/general-data.php:874
+#: backend/templates/settings/partials/settings-data/pdf-data.php:524
+#: backend/templates/settings/partials/settings-data/pdf-data.php:825
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1009
+msgid "Text transform"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:218
+#: backend/templates/settings/partials/settings-data/form-data.php:291
+#: backend/templates/settings/partials/settings-data/form-data.php:335
+#: backend/templates/settings/partials/settings-data/form-data.php:363
+#: backend/templates/settings/partials/settings-data/form-data.php:393
+#: backend/templates/settings/partials/settings-data/form-data.php:421
+#: backend/templates/settings/partials/settings-data/form-data.php:538
+#: backend/templates/settings/partials/settings-data/form-data.php:600
+#: backend/templates/settings/partials/settings-data/form-data.php:663
+#: backend/templates/settings/partials/settings-data/form-data.php:738
+#: backend/templates/settings/partials/settings-data/form-data.php:769
+#: backend/templates/settings/partials/settings-data/form-data.php:842
+#: backend/templates/settings/partials/settings-data/form-data.php:885
+#: backend/templates/settings/partials/settings-data/form-data.php:913
+#: backend/templates/settings/partials/settings-data/form-data.php:962
+#: backend/templates/settings/partials/settings-data/form-data.php:992
+#: backend/templates/settings/partials/settings-data/form-data.php:1052
+#: backend/templates/settings/partials/settings-data/general-data.php:221
+#: backend/templates/settings/partials/settings-data/general-data.php:264
+#: backend/templates/settings/partials/settings-data/general-data.php:301
+#: backend/templates/settings/partials/settings-data/general-data.php:341
+#: backend/templates/settings/partials/settings-data/general-data.php:371
+#: backend/templates/settings/partials/settings-data/general-data.php:482
+#: backend/templates/settings/partials/settings-data/general-data.php:525
+#: backend/templates/settings/partials/settings-data/general-data.php:562
+#: backend/templates/settings/partials/settings-data/general-data.php:602
+#: backend/templates/settings/partials/settings-data/general-data.php:632
+#: backend/templates/settings/partials/settings-data/general-data.php:715
+#: backend/templates/settings/partials/settings-data/general-data.php:743
+#: backend/templates/settings/partials/settings-data/general-data.php:773
+#: backend/templates/settings/partials/settings-data/general-data.php:801
+#: backend/templates/settings/partials/settings-data/general-data.php:877
+#: backend/templates/settings/partials/settings-data/general-data.php:907
+#: backend/templates/settings/partials/settings-data/general-data.php:935
+#: backend/templates/settings/partials/settings-data/general-data.php:965
+#: backend/templates/settings/partials/settings-data/general-data.php:993
+#: backend/templates/settings/partials/settings-data/general-data.php:1021
+#: backend/templates/settings/partials/settings-data/general-data.php:1063
+#: backend/templates/settings/partials/settings-data/general-data.php:1091
+#: backend/templates/settings/partials/settings-data/general-data.php:1121
+#: backend/templates/settings/partials/settings-data/general-data.php:1149
+#: backend/templates/settings/partials/settings-data/general-data.php:1177
+#: backend/templates/settings/partials/settings-data/general-data.php:1249
+#: backend/templates/settings/partials/settings-data/general-data.php:1280
+#: backend/templates/settings/partials/settings-data/general-data.php:1321
+#: backend/templates/settings/partials/settings-data/general-data.php:1349
+#: backend/templates/settings/partials/settings-data/general-data.php:1379
+#: backend/templates/settings/partials/settings-data/general-data.php:1407
+#: backend/templates/settings/partials/settings-data/general-data.php:1435
+#: backend/templates/settings/partials/settings-data/general-data.php:1507
+#: backend/templates/settings/partials/settings-data/general-data.php:1538
+#: backend/templates/settings/partials/settings-data/general-data.php:1578
+#: backend/templates/settings/partials/settings-data/general-data.php:1606
+#: backend/templates/settings/partials/settings-data/general-data.php:1636
+#: backend/templates/settings/partials/settings-data/general-data.php:1662
+#: backend/templates/settings/partials/settings-data/general-data.php:1728
+#: backend/templates/settings/partials/settings-data/general-data.php:1790
+#: backend/templates/settings/partials/settings-data/general-data.php:1818
+#: backend/templates/settings/partials/settings-data/general-data.php:1848
+#: backend/templates/settings/partials/settings-data/general-data.php:1928
+#: backend/templates/settings/partials/settings-data/general-data.php:1959
+#: backend/templates/settings/partials/settings-data/general-data.php:2001
+#: backend/templates/settings/partials/settings-data/general-data.php:2090
+#: backend/templates/settings/partials/settings-data/general-data.php:2118
+#: backend/templates/settings/partials/settings-data/general-data.php:2145
+#: backend/templates/settings/partials/settings-data/general-data.php:2173
+#: backend/templates/settings/partials/settings-data/general-data.php:2203
+#: backend/templates/settings/partials/settings-data/general-data.php:2263
+#: backend/templates/settings/partials/settings-data/pdf-data.php:43
+#: backend/templates/settings/partials/settings-data/pdf-data.php:71
+#: backend/templates/settings/partials/settings-data/pdf-data.php:101
+#: backend/templates/settings/partials/settings-data/pdf-data.php:129
+#: backend/templates/settings/partials/settings-data/pdf-data.php:171
+#: backend/templates/settings/partials/settings-data/pdf-data.php:199
+#: backend/templates/settings/partials/settings-data/pdf-data.php:227
+#: backend/templates/settings/partials/settings-data/pdf-data.php:255
+#: backend/templates/settings/partials/settings-data/pdf-data.php:283
+#: backend/templates/settings/partials/settings-data/pdf-data.php:370
+#: backend/templates/settings/partials/settings-data/pdf-data.php:398
+#: backend/templates/settings/partials/settings-data/pdf-data.php:426
+#: backend/templates/settings/partials/settings-data/pdf-data.php:454
+#: backend/templates/settings/partials/settings-data/pdf-data.php:527
+#: backend/templates/settings/partials/settings-data/pdf-data.php:586
+#: backend/templates/settings/partials/settings-data/pdf-data.php:672
+#: backend/templates/settings/partials/settings-data/pdf-data.php:700
+#: backend/templates/settings/partials/settings-data/pdf-data.php:728
+#: backend/templates/settings/partials/settings-data/pdf-data.php:756
+#: backend/templates/settings/partials/settings-data/pdf-data.php:828
+#: backend/templates/settings/partials/settings-data/pdf-data.php:857
+#: backend/templates/settings/partials/settings-data/pdf-data.php:883
+#: backend/templates/settings/partials/settings-data/pdf-data.php:911
+#: backend/templates/settings/partials/settings-data/pdf-data.php:939
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1012
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1055
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1081
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1121
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1147
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1169
+msgid "None"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:219
+#: backend/templates/settings/partials/settings-data/form-data.php:292
+#: backend/templates/settings/partials/settings-data/form-data.php:541
+#: backend/templates/settings/partials/settings-data/form-data.php:664
+#: backend/templates/settings/partials/settings-data/form-data.php:739
+#: backend/templates/settings/partials/settings-data/form-data.php:843
+#: backend/templates/settings/partials/settings-data/general-data.php:222
+#: backend/templates/settings/partials/settings-data/general-data.php:483
+#: backend/templates/settings/partials/settings-data/general-data.php:878
+#: backend/templates/settings/partials/settings-data/general-data.php:1250
+#: backend/templates/settings/partials/settings-data/general-data.php:1508
+#: backend/templates/settings/partials/settings-data/general-data.php:1929
+#: backend/templates/settings/partials/settings-data/pdf-data.php:528
+#: backend/templates/settings/partials/settings-data/pdf-data.php:829
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1015
+msgid "Capitalize"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:220
+#: backend/templates/settings/partials/settings-data/form-data.php:293
+#: backend/templates/settings/partials/settings-data/form-data.php:539
+#: backend/templates/settings/partials/settings-data/form-data.php:665
+#: backend/templates/settings/partials/settings-data/form-data.php:740
+#: backend/templates/settings/partials/settings-data/form-data.php:844
+#: backend/templates/settings/partials/settings-data/general-data.php:223
+#: backend/templates/settings/partials/settings-data/general-data.php:484
+#: backend/templates/settings/partials/settings-data/general-data.php:879
+#: backend/templates/settings/partials/settings-data/general-data.php:1251
+#: backend/templates/settings/partials/settings-data/general-data.php:1509
+#: backend/templates/settings/partials/settings-data/general-data.php:1930
+#: backend/templates/settings/partials/settings-data/pdf-data.php:529
+#: backend/templates/settings/partials/settings-data/pdf-data.php:830
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1013
+msgid "Uppercase"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:221
+#: backend/templates/settings/partials/settings-data/form-data.php:294
+#: backend/templates/settings/partials/settings-data/form-data.php:540
+#: backend/templates/settings/partials/settings-data/form-data.php:666
+#: backend/templates/settings/partials/settings-data/form-data.php:741
+#: backend/templates/settings/partials/settings-data/form-data.php:845
+#: backend/templates/settings/partials/settings-data/general-data.php:224
+#: backend/templates/settings/partials/settings-data/general-data.php:485
+#: backend/templates/settings/partials/settings-data/general-data.php:880
+#: backend/templates/settings/partials/settings-data/general-data.php:1252
+#: backend/templates/settings/partials/settings-data/general-data.php:1510
+#: backend/templates/settings/partials/settings-data/general-data.php:1931
+#: backend/templates/settings/partials/settings-data/pdf-data.php:530
+#: backend/templates/settings/partials/settings-data/pdf-data.php:831
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1014
+msgid "Lowercase"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:234
+msgid "Field labels — typography"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:235
+msgid "Font styling for the small captions above each input."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:307
+msgid "Inputs — border, radius & padding"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:308
+msgid "Box around text fields and the message area (not the overall product page card)."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:317
+#: backend/templates/settings/partials/settings-data/general-data.php:246
+#: backend/templates/settings/partials/settings-data/general-data.php:507
+#: backend/templates/settings/partials/settings-data/general-data.php:697
+#: backend/templates/settings/partials/settings-data/general-data.php:889
+#: backend/templates/settings/partials/settings-data/general-data.php:1045
+#: backend/templates/settings/partials/settings-data/general-data.php:1303
+#: backend/templates/settings/partials/settings-data/general-data.php:1560
+#: backend/templates/settings/partials/settings-data/general-data.php:1772
+#: backend/templates/settings/partials/settings-data/general-data.php:2127
+#: backend/templates/settings/partials/settings-data/pdf-data.php:26
+#: backend/templates/settings/partials/settings-data/pdf-data.php:154
+#: backend/templates/settings/partials/settings-data/pdf-data.php:353
+#: backend/templates/settings/partials/settings-data/pdf-data.php:655
+msgid "Border Width (px)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:326
+#: backend/templates/settings/partials/settings-data/form-data.php:591
+#: backend/templates/settings/partials/settings-data/form-data.php:876
+#: backend/templates/settings/partials/settings-data/form-data.php:1043
+msgid "Border style"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:329
+#: backend/templates/settings/partials/settings-data/form-data.php:594
+#: backend/templates/settings/partials/settings-data/form-data.php:879
+#: backend/templates/settings/partials/settings-data/form-data.php:1046
+#: backend/templates/settings/partials/settings-data/general-data.php:258
+#: backend/templates/settings/partials/settings-data/general-data.php:519
+#: backend/templates/settings/partials/settings-data/general-data.php:709
+#: backend/templates/settings/partials/settings-data/general-data.php:901
+#: backend/templates/settings/partials/settings-data/general-data.php:1057
+#: backend/templates/settings/partials/settings-data/general-data.php:1315
+#: backend/templates/settings/partials/settings-data/general-data.php:1572
+#: backend/templates/settings/partials/settings-data/general-data.php:1722
+#: backend/templates/settings/partials/settings-data/general-data.php:1784
+#: backend/templates/settings/partials/settings-data/general-data.php:2139
+#: backend/templates/settings/partials/settings-data/pdf-data.php:37
+#: backend/templates/settings/partials/settings-data/pdf-data.php:165
+#: backend/templates/settings/partials/settings-data/pdf-data.php:364
+#: backend/templates/settings/partials/settings-data/pdf-data.php:666
+#: backend/templates/settings/partials/settings-data/pdf-data.php:851
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1049
+msgid "Solid"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:330
+#: backend/templates/settings/partials/settings-data/form-data.php:595
+#: backend/templates/settings/partials/settings-data/form-data.php:880
+#: backend/templates/settings/partials/settings-data/form-data.php:1047
+#: backend/templates/settings/partials/settings-data/general-data.php:259
+#: backend/templates/settings/partials/settings-data/general-data.php:520
+#: backend/templates/settings/partials/settings-data/general-data.php:710
+#: backend/templates/settings/partials/settings-data/general-data.php:902
+#: backend/templates/settings/partials/settings-data/general-data.php:1058
+#: backend/templates/settings/partials/settings-data/general-data.php:1316
+#: backend/templates/settings/partials/settings-data/general-data.php:1573
+#: backend/templates/settings/partials/settings-data/general-data.php:1723
+#: backend/templates/settings/partials/settings-data/general-data.php:1785
+#: backend/templates/settings/partials/settings-data/general-data.php:2140
+#: backend/templates/settings/partials/settings-data/pdf-data.php:38
+#: backend/templates/settings/partials/settings-data/pdf-data.php:166
+#: backend/templates/settings/partials/settings-data/pdf-data.php:365
+#: backend/templates/settings/partials/settings-data/pdf-data.php:667
+#: backend/templates/settings/partials/settings-data/pdf-data.php:852
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1050
+msgid "Dashed"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:331
+#: backend/templates/settings/partials/settings-data/form-data.php:596
+#: backend/templates/settings/partials/settings-data/form-data.php:881
+#: backend/templates/settings/partials/settings-data/form-data.php:1048
+#: backend/templates/settings/partials/settings-data/general-data.php:260
+#: backend/templates/settings/partials/settings-data/general-data.php:521
+#: backend/templates/settings/partials/settings-data/general-data.php:711
+#: backend/templates/settings/partials/settings-data/general-data.php:903
+#: backend/templates/settings/partials/settings-data/general-data.php:1059
+#: backend/templates/settings/partials/settings-data/general-data.php:1317
+#: backend/templates/settings/partials/settings-data/general-data.php:1574
+#: backend/templates/settings/partials/settings-data/general-data.php:1724
+#: backend/templates/settings/partials/settings-data/general-data.php:1786
+#: backend/templates/settings/partials/settings-data/general-data.php:2141
+#: backend/templates/settings/partials/settings-data/pdf-data.php:39
+#: backend/templates/settings/partials/settings-data/pdf-data.php:167
+#: backend/templates/settings/partials/settings-data/pdf-data.php:366
+#: backend/templates/settings/partials/settings-data/pdf-data.php:668
+#: backend/templates/settings/partials/settings-data/pdf-data.php:853
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1051
+msgid "Dotted"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:332
+#: backend/templates/settings/partials/settings-data/form-data.php:597
+#: backend/templates/settings/partials/settings-data/form-data.php:882
+#: backend/templates/settings/partials/settings-data/form-data.php:1049
+#: backend/templates/settings/partials/settings-data/general-data.php:261
+#: backend/templates/settings/partials/settings-data/general-data.php:522
+#: backend/templates/settings/partials/settings-data/general-data.php:712
+#: backend/templates/settings/partials/settings-data/general-data.php:904
+#: backend/templates/settings/partials/settings-data/general-data.php:1060
+#: backend/templates/settings/partials/settings-data/general-data.php:1318
+#: backend/templates/settings/partials/settings-data/general-data.php:1575
+#: backend/templates/settings/partials/settings-data/general-data.php:1725
+#: backend/templates/settings/partials/settings-data/general-data.php:1787
+#: backend/templates/settings/partials/settings-data/general-data.php:2142
+#: backend/templates/settings/partials/settings-data/pdf-data.php:40
+#: backend/templates/settings/partials/settings-data/pdf-data.php:168
+#: backend/templates/settings/partials/settings-data/pdf-data.php:367
+#: backend/templates/settings/partials/settings-data/pdf-data.php:669
+#: backend/templates/settings/partials/settings-data/pdf-data.php:854
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1052
+msgid "Double"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:333
+#: backend/templates/settings/partials/settings-data/form-data.php:598
+#: backend/templates/settings/partials/settings-data/form-data.php:883
+#: backend/templates/settings/partials/settings-data/form-data.php:1050
+#: backend/templates/settings/partials/settings-data/general-data.php:262
+#: backend/templates/settings/partials/settings-data/general-data.php:523
+#: backend/templates/settings/partials/settings-data/general-data.php:713
+#: backend/templates/settings/partials/settings-data/general-data.php:905
+#: backend/templates/settings/partials/settings-data/general-data.php:1061
+#: backend/templates/settings/partials/settings-data/general-data.php:1319
+#: backend/templates/settings/partials/settings-data/general-data.php:1576
+#: backend/templates/settings/partials/settings-data/general-data.php:1726
+#: backend/templates/settings/partials/settings-data/general-data.php:1788
+#: backend/templates/settings/partials/settings-data/general-data.php:2143
+#: backend/templates/settings/partials/settings-data/pdf-data.php:41
+#: backend/templates/settings/partials/settings-data/pdf-data.php:169
+#: backend/templates/settings/partials/settings-data/pdf-data.php:368
+#: backend/templates/settings/partials/settings-data/pdf-data.php:670
+#: backend/templates/settings/partials/settings-data/pdf-data.php:855
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1053
+msgid "Groove"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:334
+#: backend/templates/settings/partials/settings-data/form-data.php:599
+#: backend/templates/settings/partials/settings-data/form-data.php:884
+#: backend/templates/settings/partials/settings-data/form-data.php:1051
+#: backend/templates/settings/partials/settings-data/general-data.php:263
+#: backend/templates/settings/partials/settings-data/general-data.php:524
+#: backend/templates/settings/partials/settings-data/general-data.php:714
+#: backend/templates/settings/partials/settings-data/general-data.php:906
+#: backend/templates/settings/partials/settings-data/general-data.php:1062
+#: backend/templates/settings/partials/settings-data/general-data.php:1320
+#: backend/templates/settings/partials/settings-data/general-data.php:1577
+#: backend/templates/settings/partials/settings-data/general-data.php:1727
+#: backend/templates/settings/partials/settings-data/general-data.php:1789
+#: backend/templates/settings/partials/settings-data/general-data.php:2144
+#: backend/templates/settings/partials/settings-data/pdf-data.php:42
+#: backend/templates/settings/partials/settings-data/pdf-data.php:170
+#: backend/templates/settings/partials/settings-data/pdf-data.php:369
+#: backend/templates/settings/partials/settings-data/pdf-data.php:671
+#: backend/templates/settings/partials/settings-data/pdf-data.php:856
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1054
+msgid "Ridge"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:344
+#: backend/templates/settings/partials/settings-data/form-data.php:582
+#: backend/templates/settings/partials/settings-data/form-data.php:894
+#: backend/templates/settings/partials/settings-data/form-data.php:1034
+#: backend/templates/settings/partials/settings-data/general-data.php:273
+#: backend/templates/settings/partials/settings-data/general-data.php:413
+#: backend/templates/settings/partials/settings-data/general-data.php:534
+#: backend/templates/settings/partials/settings-data/general-data.php:674
+#: backend/templates/settings/partials/settings-data/general-data.php:724
+#: backend/templates/settings/partials/settings-data/general-data.php:916
+#: backend/templates/settings/partials/settings-data/general-data.php:1072
+#: backend/templates/settings/partials/settings-data/general-data.php:1330
+#: backend/templates/settings/partials/settings-data/general-data.php:1587
+#: backend/templates/settings/partials/settings-data/general-data.php:1737
+#: backend/templates/settings/partials/settings-data/general-data.php:1799
+#: backend/templates/settings/partials/settings-data/general-data.php:2154
+#: backend/templates/settings/partials/settings-data/pdf-data.php:52
+#: backend/templates/settings/partials/settings-data/pdf-data.php:180
+#: backend/templates/settings/partials/settings-data/pdf-data.php:379
+#: backend/templates/settings/partials/settings-data/pdf-data.php:681
+msgid "Border Color"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:353
+#: backend/templates/settings/partials/settings-data/general-data.php:291
+#: backend/templates/settings/partials/settings-data/general-data.php:552
+#: backend/templates/settings/partials/settings-data/general-data.php:733
+#: backend/templates/settings/partials/settings-data/general-data.php:925
+#: backend/templates/settings/partials/settings-data/general-data.php:1081
+#: backend/templates/settings/partials/settings-data/general-data.php:1339
+#: backend/templates/settings/partials/settings-data/general-data.php:1596
+#: backend/templates/settings/partials/settings-data/general-data.php:1808
+#: backend/templates/settings/partials/settings-data/general-data.php:2163
+#: backend/templates/settings/partials/settings-data/pdf-data.php:61
+#: backend/templates/settings/partials/settings-data/pdf-data.php:189
+#: backend/templates/settings/partials/settings-data/pdf-data.php:690
+msgid "Border Position"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:356
+#: backend/templates/settings/partials/settings-data/form-data.php:414
+#: backend/templates/settings/partials/settings-data/form-data.php:762
+#: backend/templates/settings/partials/settings-data/form-data.php:906
+#: backend/templates/settings/partials/settings-data/form-data.php:955
+#: backend/templates/settings/partials/settings-data/general-data.php:294
+#: backend/templates/settings/partials/settings-data/general-data.php:334
+#: backend/templates/settings/partials/settings-data/general-data.php:555
+#: backend/templates/settings/partials/settings-data/general-data.php:595
+#: backend/templates/settings/partials/settings-data/general-data.php:736
+#: backend/templates/settings/partials/settings-data/general-data.php:794
+#: backend/templates/settings/partials/settings-data/general-data.php:928
+#: backend/templates/settings/partials/settings-data/general-data.php:986
+#: backend/templates/settings/partials/settings-data/general-data.php:1014
+#: backend/templates/settings/partials/settings-data/general-data.php:1084
+#: backend/templates/settings/partials/settings-data/general-data.php:1142
+#: backend/templates/settings/partials/settings-data/general-data.php:1170
+#: backend/templates/settings/partials/settings-data/general-data.php:1273
+#: backend/templates/settings/partials/settings-data/general-data.php:1342
+#: backend/templates/settings/partials/settings-data/general-data.php:1400
+#: backend/templates/settings/partials/settings-data/general-data.php:1428
+#: backend/templates/settings/partials/settings-data/general-data.php:1531
+#: backend/templates/settings/partials/settings-data/general-data.php:1599
+#: backend/templates/settings/partials/settings-data/general-data.php:1811
+#: backend/templates/settings/partials/settings-data/general-data.php:1952
+#: backend/templates/settings/partials/settings-data/general-data.php:1994
+#: backend/templates/settings/partials/settings-data/general-data.php:2083
+#: backend/templates/settings/partials/settings-data/general-data.php:2111
+#: backend/templates/settings/partials/settings-data/general-data.php:2166
+#: backend/templates/settings/partials/settings-data/pdf-data.php:64
+#: backend/templates/settings/partials/settings-data/pdf-data.php:122
+#: backend/templates/settings/partials/settings-data/pdf-data.php:192
+#: backend/templates/settings/partials/settings-data/pdf-data.php:220
+#: backend/templates/settings/partials/settings-data/pdf-data.php:248
+#: backend/templates/settings/partials/settings-data/pdf-data.php:391
+#: backend/templates/settings/partials/settings-data/pdf-data.php:419
+#: backend/templates/settings/partials/settings-data/pdf-data.php:447
+#: backend/templates/settings/partials/settings-data/pdf-data.php:579
+#: backend/templates/settings/partials/settings-data/pdf-data.php:693
+#: backend/templates/settings/partials/settings-data/pdf-data.php:721
+#: backend/templates/settings/partials/settings-data/pdf-data.php:749
+#: backend/templates/settings/partials/settings-data/pdf-data.php:876
+#: backend/templates/settings/partials/settings-data/pdf-data.php:904
+#: backend/templates/settings/partials/settings-data/pdf-data.php:932
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1074
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1114
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1140
+msgid "All Sides"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:357
+#: backend/templates/settings/partials/settings-data/form-data.php:415
+#: backend/templates/settings/partials/settings-data/form-data.php:763
+#: backend/templates/settings/partials/settings-data/form-data.php:907
+#: backend/templates/settings/partials/settings-data/form-data.php:956
+#: backend/templates/settings/partials/settings-data/general-data.php:295
+#: backend/templates/settings/partials/settings-data/general-data.php:335
+#: backend/templates/settings/partials/settings-data/general-data.php:556
+#: backend/templates/settings/partials/settings-data/general-data.php:596
+#: backend/templates/settings/partials/settings-data/general-data.php:737
+#: backend/templates/settings/partials/settings-data/general-data.php:795
+#: backend/templates/settings/partials/settings-data/general-data.php:929
+#: backend/templates/settings/partials/settings-data/general-data.php:987
+#: backend/templates/settings/partials/settings-data/general-data.php:1015
+#: backend/templates/settings/partials/settings-data/general-data.php:1085
+#: backend/templates/settings/partials/settings-data/general-data.php:1143
+#: backend/templates/settings/partials/settings-data/general-data.php:1171
+#: backend/templates/settings/partials/settings-data/general-data.php:1274
+#: backend/templates/settings/partials/settings-data/general-data.php:1343
+#: backend/templates/settings/partials/settings-data/general-data.php:1401
+#: backend/templates/settings/partials/settings-data/general-data.php:1429
+#: backend/templates/settings/partials/settings-data/general-data.php:1532
+#: backend/templates/settings/partials/settings-data/general-data.php:1600
+#: backend/templates/settings/partials/settings-data/general-data.php:1812
+#: backend/templates/settings/partials/settings-data/general-data.php:1953
+#: backend/templates/settings/partials/settings-data/general-data.php:1995
+#: backend/templates/settings/partials/settings-data/general-data.php:2084
+#: backend/templates/settings/partials/settings-data/general-data.php:2112
+#: backend/templates/settings/partials/settings-data/general-data.php:2167
+#: backend/templates/settings/partials/settings-data/pdf-data.php:65
+#: backend/templates/settings/partials/settings-data/pdf-data.php:123
+#: backend/templates/settings/partials/settings-data/pdf-data.php:193
+#: backend/templates/settings/partials/settings-data/pdf-data.php:221
+#: backend/templates/settings/partials/settings-data/pdf-data.php:249
+#: backend/templates/settings/partials/settings-data/pdf-data.php:392
+#: backend/templates/settings/partials/settings-data/pdf-data.php:420
+#: backend/templates/settings/partials/settings-data/pdf-data.php:448
+#: backend/templates/settings/partials/settings-data/pdf-data.php:580
+#: backend/templates/settings/partials/settings-data/pdf-data.php:694
+#: backend/templates/settings/partials/settings-data/pdf-data.php:722
+#: backend/templates/settings/partials/settings-data/pdf-data.php:750
+#: backend/templates/settings/partials/settings-data/pdf-data.php:877
+#: backend/templates/settings/partials/settings-data/pdf-data.php:905
+#: backend/templates/settings/partials/settings-data/pdf-data.php:933
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1075
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1115
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1141
+msgid "Top"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:359
+#: backend/templates/settings/partials/settings-data/form-data.php:417
+#: backend/templates/settings/partials/settings-data/form-data.php:765
+#: backend/templates/settings/partials/settings-data/form-data.php:909
+#: backend/templates/settings/partials/settings-data/form-data.php:958
+#: backend/templates/settings/partials/settings-data/general-data.php:297
+#: backend/templates/settings/partials/settings-data/general-data.php:337
+#: backend/templates/settings/partials/settings-data/general-data.php:558
+#: backend/templates/settings/partials/settings-data/general-data.php:598
+#: backend/templates/settings/partials/settings-data/general-data.php:739
+#: backend/templates/settings/partials/settings-data/general-data.php:797
+#: backend/templates/settings/partials/settings-data/general-data.php:931
+#: backend/templates/settings/partials/settings-data/general-data.php:989
+#: backend/templates/settings/partials/settings-data/general-data.php:1017
+#: backend/templates/settings/partials/settings-data/general-data.php:1087
+#: backend/templates/settings/partials/settings-data/general-data.php:1145
+#: backend/templates/settings/partials/settings-data/general-data.php:1173
+#: backend/templates/settings/partials/settings-data/general-data.php:1276
+#: backend/templates/settings/partials/settings-data/general-data.php:1345
+#: backend/templates/settings/partials/settings-data/general-data.php:1403
+#: backend/templates/settings/partials/settings-data/general-data.php:1431
+#: backend/templates/settings/partials/settings-data/general-data.php:1534
+#: backend/templates/settings/partials/settings-data/general-data.php:1602
+#: backend/templates/settings/partials/settings-data/general-data.php:1814
+#: backend/templates/settings/partials/settings-data/general-data.php:1955
+#: backend/templates/settings/partials/settings-data/general-data.php:1997
+#: backend/templates/settings/partials/settings-data/general-data.php:2086
+#: backend/templates/settings/partials/settings-data/general-data.php:2114
+#: backend/templates/settings/partials/settings-data/general-data.php:2169
+#: backend/templates/settings/partials/settings-data/pdf-data.php:67
+#: backend/templates/settings/partials/settings-data/pdf-data.php:125
+#: backend/templates/settings/partials/settings-data/pdf-data.php:195
+#: backend/templates/settings/partials/settings-data/pdf-data.php:223
+#: backend/templates/settings/partials/settings-data/pdf-data.php:251
+#: backend/templates/settings/partials/settings-data/pdf-data.php:394
+#: backend/templates/settings/partials/settings-data/pdf-data.php:422
+#: backend/templates/settings/partials/settings-data/pdf-data.php:450
+#: backend/templates/settings/partials/settings-data/pdf-data.php:582
+#: backend/templates/settings/partials/settings-data/pdf-data.php:696
+#: backend/templates/settings/partials/settings-data/pdf-data.php:724
+#: backend/templates/settings/partials/settings-data/pdf-data.php:752
+#: backend/templates/settings/partials/settings-data/pdf-data.php:879
+#: backend/templates/settings/partials/settings-data/pdf-data.php:907
+#: backend/templates/settings/partials/settings-data/pdf-data.php:935
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1077
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1117
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1143
+msgid "Bottom"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:361
+#: backend/templates/settings/partials/settings-data/form-data.php:911
+#: backend/templates/settings/partials/settings-data/general-data.php:299
+#: backend/templates/settings/partials/settings-data/general-data.php:560
+#: backend/templates/settings/partials/settings-data/general-data.php:741
+#: backend/templates/settings/partials/settings-data/general-data.php:933
+#: backend/templates/settings/partials/settings-data/general-data.php:1089
+#: backend/templates/settings/partials/settings-data/general-data.php:1347
+#: backend/templates/settings/partials/settings-data/general-data.php:1604
+#: backend/templates/settings/partials/settings-data/general-data.php:1816
+#: backend/templates/settings/partials/settings-data/general-data.php:2171
+#: backend/templates/settings/partials/settings-data/pdf-data.php:69
+#: backend/templates/settings/partials/settings-data/pdf-data.php:197
+#: backend/templates/settings/partials/settings-data/pdf-data.php:396
+#: backend/templates/settings/partials/settings-data/pdf-data.php:424
+#: backend/templates/settings/partials/settings-data/pdf-data.php:452
+#: backend/templates/settings/partials/settings-data/pdf-data.php:584
+#: backend/templates/settings/partials/settings-data/pdf-data.php:698
+msgid "Top Bottom"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:362
+#: backend/templates/settings/partials/settings-data/form-data.php:912
+#: backend/templates/settings/partials/settings-data/general-data.php:300
+#: backend/templates/settings/partials/settings-data/general-data.php:561
+#: backend/templates/settings/partials/settings-data/general-data.php:742
+#: backend/templates/settings/partials/settings-data/general-data.php:934
+#: backend/templates/settings/partials/settings-data/general-data.php:1090
+#: backend/templates/settings/partials/settings-data/general-data.php:1348
+#: backend/templates/settings/partials/settings-data/general-data.php:1605
+#: backend/templates/settings/partials/settings-data/general-data.php:1817
+#: backend/templates/settings/partials/settings-data/general-data.php:2172
+#: backend/templates/settings/partials/settings-data/pdf-data.php:70
+#: backend/templates/settings/partials/settings-data/pdf-data.php:198
+#: backend/templates/settings/partials/settings-data/pdf-data.php:397
+#: backend/templates/settings/partials/settings-data/pdf-data.php:425
+#: backend/templates/settings/partials/settings-data/pdf-data.php:453
+#: backend/templates/settings/partials/settings-data/pdf-data.php:585
+#: backend/templates/settings/partials/settings-data/pdf-data.php:699
+msgid "Left Right"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:372
+#: backend/templates/settings/partials/settings-data/form-data.php:971
+#: backend/templates/settings/partials/settings-data/general-data.php:350
+#: backend/templates/settings/partials/settings-data/general-data.php:611
+#: backend/templates/settings/partials/settings-data/general-data.php:752
+#: backend/templates/settings/partials/settings-data/pdf-data.php:80
+msgid "Border radius (px)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:381
+#: backend/templates/settings/partials/settings-data/form-data.php:980
+#: backend/templates/settings/partials/settings-data/general-data.php:359
+#: backend/templates/settings/partials/settings-data/general-data.php:620
+#: backend/templates/settings/partials/settings-data/general-data.php:761
+#: backend/templates/settings/partials/settings-data/pdf-data.php:89
+msgid "Radius position"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:384
+#: backend/templates/settings/partials/settings-data/form-data.php:983
+#: backend/templates/settings/partials/settings-data/general-data.php:362
+#: backend/templates/settings/partials/settings-data/general-data.php:623
+#: backend/templates/settings/partials/settings-data/general-data.php:764
+#: backend/templates/settings/partials/settings-data/general-data.php:956
+#: backend/templates/settings/partials/settings-data/general-data.php:1112
+#: backend/templates/settings/partials/settings-data/general-data.php:1370
+#: backend/templates/settings/partials/settings-data/general-data.php:1627
+#: backend/templates/settings/partials/settings-data/general-data.php:1839
+#: backend/templates/settings/partials/settings-data/general-data.php:2194
+#: backend/templates/settings/partials/settings-data/pdf-data.php:92
+msgid "All Corners"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:385
+#: backend/templates/settings/partials/settings-data/form-data.php:984
+#: backend/templates/settings/partials/settings-data/general-data.php:363
+#: backend/templates/settings/partials/settings-data/general-data.php:624
+#: backend/templates/settings/partials/settings-data/general-data.php:765
+#: backend/templates/settings/partials/settings-data/general-data.php:957
+#: backend/templates/settings/partials/settings-data/general-data.php:1113
+#: backend/templates/settings/partials/settings-data/general-data.php:1371
+#: backend/templates/settings/partials/settings-data/general-data.php:1628
+#: backend/templates/settings/partials/settings-data/general-data.php:1840
+#: backend/templates/settings/partials/settings-data/general-data.php:2195
+#: backend/templates/settings/partials/settings-data/pdf-data.php:93
+msgid "Top Left"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:386
+#: backend/templates/settings/partials/settings-data/form-data.php:985
+#: backend/templates/settings/partials/settings-data/general-data.php:364
+#: backend/templates/settings/partials/settings-data/general-data.php:625
+#: backend/templates/settings/partials/settings-data/general-data.php:766
+#: backend/templates/settings/partials/settings-data/general-data.php:958
+#: backend/templates/settings/partials/settings-data/general-data.php:1114
+#: backend/templates/settings/partials/settings-data/general-data.php:1372
+#: backend/templates/settings/partials/settings-data/general-data.php:1629
+#: backend/templates/settings/partials/settings-data/general-data.php:1841
+#: backend/templates/settings/partials/settings-data/general-data.php:2196
+#: backend/templates/settings/partials/settings-data/pdf-data.php:94
+msgid "Top Right"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:387
+#: backend/templates/settings/partials/settings-data/form-data.php:986
+#: backend/templates/settings/partials/settings-data/general-data.php:365
+#: backend/templates/settings/partials/settings-data/general-data.php:626
+#: backend/templates/settings/partials/settings-data/general-data.php:767
+#: backend/templates/settings/partials/settings-data/general-data.php:959
+#: backend/templates/settings/partials/settings-data/general-data.php:1115
+#: backend/templates/settings/partials/settings-data/general-data.php:1373
+#: backend/templates/settings/partials/settings-data/general-data.php:1630
+#: backend/templates/settings/partials/settings-data/general-data.php:1842
+#: backend/templates/settings/partials/settings-data/general-data.php:2197
+#: backend/templates/settings/partials/settings-data/pdf-data.php:95
+msgid "Bottom Left"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:388
+#: backend/templates/settings/partials/settings-data/form-data.php:987
+#: backend/templates/settings/partials/settings-data/general-data.php:366
+#: backend/templates/settings/partials/settings-data/general-data.php:627
+#: backend/templates/settings/partials/settings-data/general-data.php:768
+#: backend/templates/settings/partials/settings-data/general-data.php:960
+#: backend/templates/settings/partials/settings-data/general-data.php:1116
+#: backend/templates/settings/partials/settings-data/general-data.php:1374
+#: backend/templates/settings/partials/settings-data/general-data.php:1631
+#: backend/templates/settings/partials/settings-data/general-data.php:1843
+#: backend/templates/settings/partials/settings-data/general-data.php:2198
+#: backend/templates/settings/partials/settings-data/pdf-data.php:96
+msgid "Bottom Right"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:389
+#: backend/templates/settings/partials/settings-data/form-data.php:988
+#: backend/templates/settings/partials/settings-data/general-data.php:367
+#: backend/templates/settings/partials/settings-data/general-data.php:628
+#: backend/templates/settings/partials/settings-data/general-data.php:769
+#: backend/templates/settings/partials/settings-data/general-data.php:961
+#: backend/templates/settings/partials/settings-data/general-data.php:1117
+#: backend/templates/settings/partials/settings-data/general-data.php:1375
+#: backend/templates/settings/partials/settings-data/general-data.php:1632
+#: backend/templates/settings/partials/settings-data/general-data.php:1844
+#: backend/templates/settings/partials/settings-data/general-data.php:2199
+#: backend/templates/settings/partials/settings-data/pdf-data.php:97
+msgid "Top Corners"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:390
+#: backend/templates/settings/partials/settings-data/form-data.php:989
+#: backend/templates/settings/partials/settings-data/general-data.php:368
+#: backend/templates/settings/partials/settings-data/general-data.php:629
+#: backend/templates/settings/partials/settings-data/general-data.php:770
+#: backend/templates/settings/partials/settings-data/general-data.php:962
+#: backend/templates/settings/partials/settings-data/general-data.php:1118
+#: backend/templates/settings/partials/settings-data/general-data.php:1376
+#: backend/templates/settings/partials/settings-data/general-data.php:1633
+#: backend/templates/settings/partials/settings-data/general-data.php:1845
+#: backend/templates/settings/partials/settings-data/general-data.php:2200
+#: backend/templates/settings/partials/settings-data/pdf-data.php:98
+msgid "Bottom Corners"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:391
+#: backend/templates/settings/partials/settings-data/form-data.php:990
+#: backend/templates/settings/partials/settings-data/general-data.php:369
+#: backend/templates/settings/partials/settings-data/general-data.php:630
+#: backend/templates/settings/partials/settings-data/general-data.php:771
+#: backend/templates/settings/partials/settings-data/general-data.php:963
+#: backend/templates/settings/partials/settings-data/general-data.php:1119
+#: backend/templates/settings/partials/settings-data/general-data.php:1377
+#: backend/templates/settings/partials/settings-data/general-data.php:1634
+#: backend/templates/settings/partials/settings-data/general-data.php:1846
+#: backend/templates/settings/partials/settings-data/general-data.php:2201
+#: backend/templates/settings/partials/settings-data/pdf-data.php:99
+msgid "Left Corners"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:392
+#: backend/templates/settings/partials/settings-data/form-data.php:991
+#: backend/templates/settings/partials/settings-data/general-data.php:370
+#: backend/templates/settings/partials/settings-data/general-data.php:631
+#: backend/templates/settings/partials/settings-data/general-data.php:772
+#: backend/templates/settings/partials/settings-data/general-data.php:964
+#: backend/templates/settings/partials/settings-data/general-data.php:1120
+#: backend/templates/settings/partials/settings-data/general-data.php:1378
+#: backend/templates/settings/partials/settings-data/general-data.php:1635
+#: backend/templates/settings/partials/settings-data/general-data.php:1847
+#: backend/templates/settings/partials/settings-data/general-data.php:2202
+#: backend/templates/settings/partials/settings-data/pdf-data.php:100
+msgid "Right Corners"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:402
+#: backend/templates/settings/partials/settings-data/form-data.php:943
+#: backend/templates/settings/partials/settings-data/general-data.php:322
+#: backend/templates/settings/partials/settings-data/general-data.php:583
+#: backend/templates/settings/partials/settings-data/general-data.php:782
+#: backend/templates/settings/partials/settings-data/general-data.php:974
+#: backend/templates/settings/partials/settings-data/general-data.php:1130
+#: backend/templates/settings/partials/settings-data/general-data.php:1388
+#: backend/templates/settings/partials/settings-data/general-data.php:1940
+#: backend/templates/settings/partials/settings-data/general-data.php:1982
+#: backend/templates/settings/partials/settings-data/general-data.php:2071
+#: backend/templates/settings/partials/settings-data/pdf-data.php:208
+#: backend/templates/settings/partials/settings-data/pdf-data.php:709
+#: backend/templates/settings/partials/settings-data/pdf-data.php:892
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1104
+msgid "Padding (px)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:411
+#: backend/templates/settings/partials/settings-data/form-data.php:952
+#: backend/templates/settings/partials/settings-data/general-data.php:331
+#: backend/templates/settings/partials/settings-data/general-data.php:592
+#: backend/templates/settings/partials/settings-data/general-data.php:791
+#: backend/templates/settings/partials/settings-data/pdf-data.php:217
+#: backend/templates/settings/partials/settings-data/pdf-data.php:416
+#: backend/templates/settings/partials/settings-data/pdf-data.php:718
+#: backend/templates/settings/partials/settings-data/pdf-data.php:901
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1111
+msgid "Padding position"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:419
+#: backend/templates/settings/partials/settings-data/form-data.php:767
+#: backend/templates/settings/partials/settings-data/form-data.php:960
+#: backend/templates/settings/partials/settings-data/general-data.php:339
+#: backend/templates/settings/partials/settings-data/general-data.php:600
+#: backend/templates/settings/partials/settings-data/general-data.php:799
+#: backend/templates/settings/partials/settings-data/general-data.php:991
+#: backend/templates/settings/partials/settings-data/general-data.php:1019
+#: backend/templates/settings/partials/settings-data/general-data.php:1147
+#: backend/templates/settings/partials/settings-data/general-data.php:1175
+#: backend/templates/settings/partials/settings-data/general-data.php:1278
+#: backend/templates/settings/partials/settings-data/general-data.php:1405
+#: backend/templates/settings/partials/settings-data/general-data.php:1433
+#: backend/templates/settings/partials/settings-data/general-data.php:1536
+#: backend/templates/settings/partials/settings-data/general-data.php:1957
+#: backend/templates/settings/partials/settings-data/general-data.php:1999
+#: backend/templates/settings/partials/settings-data/general-data.php:2088
+#: backend/templates/settings/partials/settings-data/general-data.php:2116
+#: backend/templates/settings/partials/settings-data/pdf-data.php:127
+#: backend/templates/settings/partials/settings-data/pdf-data.php:225
+#: backend/templates/settings/partials/settings-data/pdf-data.php:253
+#: backend/templates/settings/partials/settings-data/pdf-data.php:726
+#: backend/templates/settings/partials/settings-data/pdf-data.php:754
+#: backend/templates/settings/partials/settings-data/pdf-data.php:881
+#: backend/templates/settings/partials/settings-data/pdf-data.php:909
+#: backend/templates/settings/partials/settings-data/pdf-data.php:937
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1079
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1119
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1145
+msgid "Top & Bottom"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:420
+#: backend/templates/settings/partials/settings-data/form-data.php:768
+#: backend/templates/settings/partials/settings-data/form-data.php:961
+#: backend/templates/settings/partials/settings-data/general-data.php:340
+#: backend/templates/settings/partials/settings-data/general-data.php:601
+#: backend/templates/settings/partials/settings-data/general-data.php:800
+#: backend/templates/settings/partials/settings-data/general-data.php:992
+#: backend/templates/settings/partials/settings-data/general-data.php:1020
+#: backend/templates/settings/partials/settings-data/general-data.php:1148
+#: backend/templates/settings/partials/settings-data/general-data.php:1176
+#: backend/templates/settings/partials/settings-data/general-data.php:1279
+#: backend/templates/settings/partials/settings-data/general-data.php:1406
+#: backend/templates/settings/partials/settings-data/general-data.php:1434
+#: backend/templates/settings/partials/settings-data/general-data.php:1537
+#: backend/templates/settings/partials/settings-data/general-data.php:1958
+#: backend/templates/settings/partials/settings-data/general-data.php:2000
+#: backend/templates/settings/partials/settings-data/general-data.php:2089
+#: backend/templates/settings/partials/settings-data/general-data.php:2117
+#: backend/templates/settings/partials/settings-data/pdf-data.php:128
+#: backend/templates/settings/partials/settings-data/pdf-data.php:226
+#: backend/templates/settings/partials/settings-data/pdf-data.php:254
+#: backend/templates/settings/partials/settings-data/pdf-data.php:727
+#: backend/templates/settings/partials/settings-data/pdf-data.php:755
+#: backend/templates/settings/partials/settings-data/pdf-data.php:882
+#: backend/templates/settings/partials/settings-data/pdf-data.php:910
+#: backend/templates/settings/partials/settings-data/pdf-data.php:938
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1080
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1120
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1146
+msgid "Left & Right"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:436
+msgid "Inputs — text & background"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:437
+msgid "How typed text and field fill colors look inside inputs and the message box."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:446
+#: backend/templates/settings/partials/settings-data/form-data.php:487
+#: backend/templates/settings/partials/settings-data/form-data.php:564
+#: backend/templates/settings/partials/settings-data/form-data.php:690
+#: backend/templates/settings/partials/settings-data/form-data.php:1016
+#: backend/templates/settings/partials/settings-data/general-data.php:395
+#: backend/templates/settings/partials/settings-data/general-data.php:656
+msgid "Text Color"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:464
+#: backend/templates/settings/partials/settings-data/form-data.php:573
+#: backend/templates/settings/partials/settings-data/form-data.php:922
+#: backend/templates/settings/partials/settings-data/form-data.php:1025
+#: backend/templates/settings/partials/settings-data/general-data.php:282
+#: backend/templates/settings/partials/settings-data/general-data.php:404
+#: backend/templates/settings/partials/settings-data/general-data.php:543
+#: backend/templates/settings/partials/settings-data/general-data.php:665
+msgid "BG Color"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:477
+msgid "Placeholder hint text"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:478
+msgid "Style for grey hint text inside empty fields."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:554
+msgid "Focused input state (outline & colors)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:555
+msgid "Control border width, style, and color when an input/textarea is focused."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:613
+msgid "After submit: feedback message appearance"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:614
+msgid "Typography for inline notices after AJAX add-to-cart / validation."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:680
+msgid "Cart / checkout edit panel — label typography"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:681
+msgid "Typography for labels in the modal/panel used to edit a gift card from cart or checkout."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:750
+#: backend/templates/settings/partials/settings-data/general-data.php:1002
+#: backend/templates/settings/partials/settings-data/general-data.php:1158
+#: backend/templates/settings/partials/settings-data/general-data.php:1261
+#: backend/templates/settings/partials/settings-data/general-data.php:1416
+#: backend/templates/settings/partials/settings-data/general-data.php:1519
+#: backend/templates/settings/partials/settings-data/general-data.php:2099
+#: backend/templates/settings/partials/settings-data/pdf-data.php:110
+#: backend/templates/settings/partials/settings-data/pdf-data.php:236
+#: backend/templates/settings/partials/settings-data/pdf-data.php:737
+#: backend/templates/settings/partials/settings-data/pdf-data.php:920
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1130
+msgid "Margin (px)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:759
+#: backend/templates/settings/partials/settings-data/pdf-data.php:119
+#: backend/templates/settings/partials/settings-data/pdf-data.php:245
+#: backend/templates/settings/partials/settings-data/pdf-data.php:444
+#: backend/templates/settings/partials/settings-data/pdf-data.php:576
+#: backend/templates/settings/partials/settings-data/pdf-data.php:746
+#: backend/templates/settings/partials/settings-data/pdf-data.php:929
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1137
+msgid "Margin position"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:784
+#: backend/templates/settings/partials/settings-data/form-data.php:856
+#: backend/templates/settings/partials/settings-data/form-data.php:933
+#: backend/templates/settings/partials/settings-data/form-data.php:1004
+msgid "Shared button styles"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:786
+msgid "Button typography (global)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:858
+msgid "Default button border & background"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:867
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1038
+msgid "Width (px)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:903
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1071
+msgid "Position"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:935
+msgid "Default button padding & corner radius"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:1006
+msgid "Button hover styles (global)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/form-data.php:1007
+msgid "Colors for buttons when hovered (outline, fill, borders)."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:14
+#: backend/templates/settings/partials/settings-data/general-data.php:25
+#: backend/templates/settings/partials/settings-data/general-data.php:36
+#: backend/templates/settings/partials/settings-data/general-data.php:47
+#: backend/templates/settings/partials/settings-data/general-data.php:61
+#: backend/templates/settings/partials/settings-data/general-data.php:72
+#: backend/templates/settings/partials/settings-data/general-data.php:83
+#: backend/templates/settings/partials/settings-data/general-data.php:2225
+msgid "Essential options"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:16
+msgid "Show product short description in PDF footer"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:17
+msgid "When enabled, the WooCommerce product short description appears at the bottom of the generated PDF."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:27
+msgid "Show full product description on gift card pages"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:28
+msgid "Shows the full WooCommerce description on the gift card product page (not only in the PDF)."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:38
+msgid "Show live character counter for message field"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:39
+msgid "Shows how many characters the shopper has typed under the personal message box. The maximum length is set under the Gift card form tab."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:49
+msgid "Allow editing in cart"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:50
+msgid "Enable this option to allow customers to edit gift card details directly from the cart."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:63
+msgid "Custom Price Option Label"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:64
+msgid "Label for price selection area."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:66
+msgid "Choose an amount"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:74
+msgid "Manual Price Input Placeholder"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:75
+msgid "Placeholder text for manual price."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:77
+msgid "Enter custom amount"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:85
+msgid "Gallery label text"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:86
+msgid "Heading displayed above selectable card artwork on the gift card product page."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:88
+msgid "Choose a gift card design"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:95
+#: backend/templates/settings/partials/settings-data/general-data.php:106
+#: backend/templates/settings/partials/settings-data/general-data.php:117
+#: backend/templates/settings/partials/settings-data/general-data.php:128
+#: backend/templates/settings/partials/settings-data/general-data.php:139
+#: backend/templates/settings/partials/settings-data/general-data.php:150
+msgid "Limits & formatting"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:97
+msgid "Gift card code display mask"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:98
+msgid "Visual pattern for showing the code (e.g. asterisks and dashes). Does not control the real code generation rules."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:108
+msgid "Gift card button text on product archives"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:109
+msgid "Text for the gift card quick-action button in shop/category loops."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:111
+msgid "View gift card"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:119
+msgid "Custom price minimum value"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:120
+msgid "Set the minimum allowed custom gift card price."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:130
+msgid "Custom price maximum value"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:131
+msgid "Set the maximum allowed custom gift card price."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:141
+msgid "Maximum gift cards per purchase (single add-to-cart)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:142
+msgid "Upper limit on quantity when adding this gift card product to the cart in one click."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:152
+msgid "Separator between title and card code"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:153
+msgid "Choose a symbol to separate the gift card heading and number, e.g. \"-\", \":\", or \"|\"."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:163
+#: backend/templates/settings/partials/settings-data/general-data.php:235
+#: backend/templates/settings/partials/settings-data/general-data.php:312
+#: backend/templates/settings/partials/settings-data/general-data.php:383
+#: backend/templates/settings/partials/settings-data/general-data.php:424
+#: backend/templates/settings/partials/settings-data/general-data.php:496
+#: backend/templates/settings/partials/settings-data/general-data.php:573
+#: backend/templates/settings/partials/settings-data/general-data.php:644
+msgid "Gift card (page & PDF): accordion tabs"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:165
+msgid "Accordion tab (inactive): title appearance"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:237
+msgid "Accordion tab (inactive): border & background"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:255
+#: backend/templates/settings/partials/settings-data/general-data.php:516
+#: backend/templates/settings/partials/settings-data/general-data.php:706
+#: backend/templates/settings/partials/settings-data/general-data.php:898
+#: backend/templates/settings/partials/settings-data/general-data.php:1054
+#: backend/templates/settings/partials/settings-data/general-data.php:1312
+#: backend/templates/settings/partials/settings-data/general-data.php:1569
+#: backend/templates/settings/partials/settings-data/general-data.php:1719
+#: backend/templates/settings/partials/settings-data/general-data.php:1781
+#: backend/templates/settings/partials/settings-data/general-data.php:2136
+#: backend/templates/settings/partials/settings-data/pdf-data.php:34
+#: backend/templates/settings/partials/settings-data/pdf-data.php:162
+#: backend/templates/settings/partials/settings-data/pdf-data.php:361
+#: backend/templates/settings/partials/settings-data/pdf-data.php:663
+msgid "Border Styles"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:314
+msgid "Accordion tab (inactive): padding & corner radius"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:385
+msgid "Accordion tab (inactive): hover styles"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:386
+msgid "Text, background, and border when the shopper hovers an inactive accordion tab."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:426
+msgid "Accordion tab (open section): title appearance"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:498
+msgid "Accordion tab (open section): border & background"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:575
+msgid "Accordion tab (open section): padding & corner radius"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:646
+msgid "Accordion tab (open section): hover styles"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:647
+msgid "Text, background, and border when hovering the open accordion tab."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:685
+#: backend/templates/settings/partials/settings-data/general-data.php:818
+#: backend/templates/settings/partials/settings-data/general-data.php:1033
+#: backend/templates/settings/partials/settings-data/general-data.php:1190
+#: backend/templates/settings/partials/settings-data/general-data.php:1291
+#: backend/templates/settings/partials/settings-data/general-data.php:1448
+#: backend/templates/settings/partials/settings-data/general-data.php:1549
+#: backend/templates/settings/partials/settings-data/general-data.php:1648
+#: backend/templates/settings/partials/settings-data/general-data.php:2239
+#: backend/templates/settings/partials/settings-data/general-data.php:2254
+msgid "Gift card (page & PDF): card preview area"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:687
+msgid "Main card frame: spacing, border & corners"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:688
+msgid "Outer box around the illustrated gift card (shown on the product page and in the PDF preview)."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:820
+msgid "Details column: summary text & code block"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:821
+#: backend/templates/settings/partials/settings-data/general-data.php:1193
+#: backend/templates/settings/partials/settings-data/general-data.php:1451
+msgid "Set text color, font size, alignment, and spacing for the right-side content of the gift card."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:944
+msgid "Radius (px)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:953
+#: backend/templates/settings/partials/settings-data/general-data.php:1109
+#: backend/templates/settings/partials/settings-data/general-data.php:1367
+#: backend/templates/settings/partials/settings-data/general-data.php:1624
+#: backend/templates/settings/partials/settings-data/general-data.php:1836
+#: backend/templates/settings/partials/settings-data/general-data.php:2191
+msgid "Radius Position"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:983
+#: backend/templates/settings/partials/settings-data/general-data.php:1139
+#: backend/templates/settings/partials/settings-data/general-data.php:1397
+#: backend/templates/settings/partials/settings-data/general-data.php:1949
+#: backend/templates/settings/partials/settings-data/general-data.php:1991
+#: backend/templates/settings/partials/settings-data/general-data.php:2080
+msgid "Padding Position"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1011
+#: backend/templates/settings/partials/settings-data/general-data.php:1167
+#: backend/templates/settings/partials/settings-data/general-data.php:1270
+#: backend/templates/settings/partials/settings-data/general-data.php:1425
+#: backend/templates/settings/partials/settings-data/general-data.php:1528
+#: backend/templates/settings/partials/settings-data/general-data.php:2108
+msgid "Margin Position"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1035
+msgid "Custom amount box: border & spacing"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1036
+#: backend/templates/settings/partials/settings-data/general-data.php:1294
+msgid "Customize the border property of the gift card content area."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1100
+#: backend/templates/settings/partials/settings-data/general-data.php:1358
+#: backend/templates/settings/partials/settings-data/general-data.php:1615
+#: backend/templates/settings/partials/settings-data/general-data.php:1827
+#: backend/templates/settings/partials/settings-data/general-data.php:2182
+msgid "Border Radius (px)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1192
+msgid "“Choose amount” heading style"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1231
+#: backend/templates/settings/partials/settings-data/general-data.php:1489
+#: backend/templates/settings/partials/settings-data/general-data.php:1910
+#: backend/templates/settings/partials/settings-data/general-data.php:2055
+msgid "Text Alignment"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1246
+#: backend/templates/settings/partials/settings-data/general-data.php:1504
+#: backend/templates/settings/partials/settings-data/general-data.php:1925
+msgid "Text Transform"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1293
+msgid "Design gallery container: border & spacing"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1450
+msgid "Design gallery heading typography"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1551
+msgid "Individual design thumbnail tiles"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1650
+msgid "Design thumbnails: hover & selected states"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1659
+#: backend/templates/settings/partials/settings-data/pdf-data.php:280
+msgid "Shadow Type"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1663
+#: backend/templates/settings/partials/settings-data/pdf-data.php:284
+msgid "Outer"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1664
+#: backend/templates/settings/partials/settings-data/pdf-data.php:285
+msgid "Inner (Inset)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1673
+#: backend/templates/settings/partials/settings-data/pdf-data.php:294
+msgid "Horizontal (px)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1682
+#: backend/templates/settings/partials/settings-data/pdf-data.php:303
+msgid "Vertical (px)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1691
+#: backend/templates/settings/partials/settings-data/pdf-data.php:312
+msgid "Blur Radius (px)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1700
+#: backend/templates/settings/partials/settings-data/pdf-data.php:321
+msgid "Spread Radius (px)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1709
+#: backend/templates/settings/partials/settings-data/pdf-data.php:330
+msgid "Shadow Color"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1760
+#: backend/templates/settings/partials/settings-data/general-data.php:1859
+#: backend/templates/settings/partials/settings-data/general-data.php:1971
+#: backend/templates/settings/partials/settings-data/general-data.php:2012
+msgid "Cart & checkout: redeem / apply codes"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1762
+msgid "Redeem panel: outer container"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1763
+msgid "Box that wraps the cart/checkout “apply gift card” area."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1861
+msgid "Redeem panel: collapsed header bar"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1879
+msgid "BG color"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:1973
+msgid "Code field area: inner padding"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:2014
+msgid "Applied codes list: each line"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:2227
+msgid "Page for “apply gift card” links and QR codes"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:2228
+msgid "Visitors who open a URL with ?wallregi_apply_giftcard= (for example from a PDF QR code) are sent here. When customers must choose how much to redeem, they are redirected to the same page after the link is processed."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:2232
+msgid "Checkout"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:2233
+msgid "Cart"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:2241
+msgid "Two-column order (preview vs form)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:2242
+msgid "Flip whether the illustrated card appears on the left or right relative to price & options (product page and PDF preview)."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:2247
+msgid "Card preview on the left"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:2248
+msgid "Card preview on the right"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:2256
+msgid "Behind the card preview"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:2257
+msgid "Background fill for the illustrated gift card region (product page and PDF)."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:2264
+msgid "Solid color"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:2265
+#: backend/templates/settings/partials/template-parts/content-part.php:254
+msgid "Background image"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/general-data.php:2266
+msgid "Gradient"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:14
+#: backend/templates/settings/partials/settings-data/pdf-data.php:142
+#: backend/templates/settings/partials/settings-data/pdf-data.php:268
+msgid "PDF: outer frame & header image"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:16
+msgid "Page margin & outer border (full PDF)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:17
+msgid "Customize the outer layout of the generated gift card PDF. You can control the border width, style, color, position, and radius, as well as the container margin and its placement. These settings help visually frame the entire PDF gift card."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:144
+msgid "Top banner / artwork box"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:145
+msgid "Border, spacing, and margins around the hero image on the PDF."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:270
+msgid "PDF Template Header Box Shadow"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:271
+msgid "Drop shadow applied to the top image area (outer or inset)."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:341
+#: backend/templates/settings/partials/settings-data/pdf-data.php:468
+#: backend/templates/settings/partials/settings-data/pdf-data.php:600
+#: backend/templates/settings/partials/settings-data/pdf-data.php:768
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1162
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1178
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1197
+msgid "PDF: title, price & message"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:343
+msgid "Middle content block layout"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:344
+msgid "Style the inner content area of the PDF gift card, including its border, padding, and margin."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:388
+#: backend/templates/settings/partials/settings-data/pdf-data.php:873
+msgid "Border position"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:407
+msgid "Padding width (px)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:435
+#: backend/templates/settings/partials/settings-data/pdf-data.php:567
+msgid "Margin width (px)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:470
+msgid "Printed title typography"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:471
+msgid "Typography for the headline above the balance on the PDF."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:602
+msgid "Gift amount / balance display"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:603
+msgid "Large price block styling on the PDF."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:770
+msgid "Personal message preview"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:771
+msgid "Typography and frame for the greeting text on the PDF."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:788
+#: backend/templates/settings/partials/settings-data/pdf-data.php:972
+msgid "Font size (px)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:796
+#: backend/templates/settings/partials/settings-data/pdf-data.php:980
+msgid "Font weight"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:840
+msgid "Border width (px)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:848
+msgid "Border styles"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:865
+msgid "Border color"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:952
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1026
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1092
+msgid "PDF: footer"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:954
+msgid "PDF Footer Text Styling"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:955
+msgid "Customize the PDF footer text with typography and layout styles."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1028
+msgid "PDF Footer Border Styling"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1029
+msgid "Set border for the PDF footer section."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1046
+msgid "Styles"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1063
+msgid "Color"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1094
+msgid "PDF Footer Spacing (Padding & Margin)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1095
+msgid "Adjust padding and margin around the footer text."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1164
+msgid "Barcode, QR, or PDF417 on PDF"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1165
+msgid "Optional code on the PDF. Barcode and PDF417 encode the card number; QR opens checkout to apply the card."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1170
+msgid "Barcode (gift card number)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1171
+msgid "PDF417 (gift card number)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1172
+msgid "QR code (apply at checkout URL)"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1180
+msgid "Barcode format"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1181
+msgid "Used when linear barcode is enabled; ignored for QR, PDF417, or none."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1190
+msgid "Interleaved 2 of 5"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1199
+msgid "Show sample scannable code on product page"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1200
+msgid "When a barcode, PDF417, or QR on PDF is enabled, show a centered sample on the gift card product preview (illustrative only, not a real card)."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1204
+msgid "No"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-data/pdf-data.php:1205
+msgid "Yes"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-ui/email-settings-ui.php:7
+#: backend/templates/settings/unified-settings-hub.php:79
+msgid "Email delivery"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-ui/email-settings-ui.php:8
+msgid "Customize the gift card email: subject line, headline, HTML body, and whether the PDF is attached. Use placeholders to insert codes, balances, names, and more."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-ui/email-settings-ui.php:9
+#: backend/templates/settings/partials/settings-ui/form-settings-ui.php:9
+#: backend/templates/settings/partials/settings-ui/pdf-settings-ui.php:9
+#: backend/templates/settings/partials/template-parts/header-part.php:9
+msgid "Save settings"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-ui/email-settings-ui.php:10
+msgid "Email settings saved successfully."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-ui/form-settings-ui.php:7
+msgid "Gift card order form"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-ui/form-settings-ui.php:8
+msgid "Labels, validation messages, and styling for the form on the gift card product page (not the PDF layout)."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-ui/form-settings-ui.php:10
+msgid "Form settings saved successfully."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-ui/pdf-settings-ui.php:7
+msgid "PDF template appearance"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-ui/pdf-settings-ui.php:8
+msgid "Fine-tune the printable PDF only (layout, typography, margins). For styles shared with the product page, use General settings; both use the same design tokens where applicable."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-ui/pdf-settings-ui.php:10
+msgid "Saved successfully."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-ui/wallet-settings-ui.php:7
+#: backend/templates/settings/unified-settings-hub.php:80
+#: backend/templates/sidebar/sidebar-menu.php:38
+msgid "Google/Apple Wallet"
+msgstr ""
+
+#: backend/templates/settings/partials/settings-ui/wallet-settings-ui.php:8
+msgid "Options for adding gift cards to Google Wallet and Apple Wallet will appear here."
+msgstr ""
+
+#: backend/templates/settings/partials/settings-ui/wallet-settings-ui.php:9
+#: backend/templates/settings/partials/template-parts/header-part.php:10
+msgid "Settings saved successfully."
+msgstr ""
+
+#: backend/templates/settings/partials/template-parts/content-part.php:124
+msgid "hours"
+msgstr ""
+
+#: backend/templates/settings/partials/template-parts/content-part.php:128
+msgid "days"
+msgstr ""
+
+#: backend/templates/settings/partials/template-parts/content-part.php:248
+msgid "Choose Image"
+msgstr ""
+
+#: backend/templates/settings/partials/template-parts/content-part.php:281
+msgid "Run Junk Cleaner"
+msgstr ""
+
+#: backend/templates/settings/partials/template-parts/content-part.php:284
+msgid "Delete old gift card images to free up space and keep your site clean."
+msgstr ""
+
+#: backend/templates/settings/partials/template-parts/content-wallet-global-pass.php:32
+msgid "Global pass template"
+msgstr ""
+
+#: backend/templates/settings/partials/template-parts/content-wallet-global-pass.php:35
+msgid "Choose a default pass template for gift cards when a product has no template of its own. Map each gift card value to a pass field."
+msgstr ""
+
+#: backend/templates/settings/partials/template-parts/content-wallet-global-pass.php:42
+#: includes/class-wallregi-wallet-epass-product-admin.php:96
+msgid "Pass template"
+msgstr ""
+
+#: backend/templates/settings/partials/template-parts/content-wallet-global-pass.php:59
+#: includes/class-wallregi-wallet-epass-product-admin.php:112
+msgid "Field mapping"
+msgstr ""
+
+#: backend/templates/settings/partials/template-parts/content-wallet-global-pass.php:66
+msgid "Stripe image (fallback)"
+msgstr ""
+
+#: backend/templates/settings/partials/template-parts/content-wallet-global-pass.php:70
+msgid "Optional image URL used later as a fallback for the wallet pass stripe graphic."
+msgstr ""
+
+#: backend/templates/settings/partials/template-parts/content-wallet-global-pass.php:94
+msgid "Save configuration"
+msgstr ""
+
+#: backend/templates/settings/partials/template-parts/content-wallet.php:29
+msgid "API Key"
+msgstr ""
+
+#: backend/templates/settings/partials/template-parts/content-wallet.php:46
+msgid "Connect"
+msgstr ""
+
+#. translators: 1: URL (href), 2: visible URL text
+#: backend/templates/settings/partials/template-parts/content-wallet.php:54
+#, php-format
+msgid "Get your API key from <a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">%2$s</a>."
+msgstr ""
+
+#. translators: %s: formatted date/time in site timezone
+#: backend/templates/settings/partials/template-parts/content-wallet.php:76
+#, php-format
+msgid "Key expiry (your site time): %s"
+msgstr ""
+
+#: backend/templates/settings/partials/template-parts/content-wallet.php:109
+msgid "Connect your ePasscard API key above to configure a global pass template and field mapping."
+msgstr ""
+
+#: backend/templates/settings/partials/template-parts/footer-part.php:7
+msgid "Save Options"
+msgstr ""
+
+#: backend/templates/settings/partials/template-parts/header-part.php:7
+msgid "General settings"
+msgstr ""
+
+#: backend/templates/settings/partials/template-parts/header-part.php:8
+msgid "Store-wide behavior, labels, and shared appearance for gift cards. Layout and styling in this tab apply to the gift card product page and to the generated PDF (download / email attachment) unless a setting is clearly PDF-only under “PDF & email card design.”"
+msgstr ""
+
+#: backend/templates/settings/status-settings.php:51
+msgid "Gift card database table"
+msgstr ""
+
+#: backend/templates/settings/status-settings.php:65
+msgid "Gift card table structure"
+msgstr ""
+
+#: backend/templates/settings/status-settings.php:84
+msgid "Transaction database table"
+msgstr ""
+
+#: backend/templates/settings/status-settings.php:98
+msgid "Transaction table structure"
+msgstr ""
+
+#: backend/templates/settings/unified-settings-hub.php:76
+#: includes/class-wallregi-admin-settings-persistence.php:105
+msgid "General"
+msgstr ""
+
+#: backend/templates/settings/unified-settings-hub.php:77
+#: backend/templates/sidebar/sidebar-menu.php:26
+msgid "Gift card form"
+msgstr ""
+
+#: backend/templates/settings/unified-settings-hub.php:78
+#: backend/templates/sidebar/sidebar-menu.php:30
+msgid "PDF & email card design"
+msgstr ""
+
+#: backend/templates/settings/unified-settings-hub.php:91
+msgid "Settings sections"
+msgstr ""
+
+#: backend/templates/sidebar/sidebar-menu.php:13
+msgid "Dashboard"
+msgstr ""
+
+#: backend/templates/sidebar/sidebar-menu.php:18
+#: wallet-ready-gift-cards-for-woocommerce.php:100
+msgid "Settings"
+msgstr ""
+
+#: backend/templates/sidebar/sidebar-menu.php:22
+msgid "General Settings"
+msgstr ""
+
+#: backend/templates/sidebar/sidebar-menu.php:34
+msgid "Email Settings"
+msgstr ""
+
+#: backend/templates/sidebar/sidebar-menu.php:42
+msgid "System status"
+msgstr ""
+
+#: backend/templates/sidebar/sidebar-menu.php:50
+msgid "What's included"
+msgstr ""
+
+#: backend/templates/sidebar/sidebar-menu.php:56
+msgid "Get Support"
+msgstr ""
+
+#: backend/templates/sidebar/sidebar-menu.php:61
+msgid "Collapse"
+msgstr ""
+
+#: backend/templates/support/support.php:20
+msgid "Get in Touch with Our Support Team"
+msgstr ""
+
+#: backend/templates/support/support.php:21
+msgid "Need assistance or have questions? Our team is here to help you every step of the way. Explore our support channels below to get in touch, find helpful resources, or connect with our community."
+msgstr ""
+
+#: backend/templates/support/support.php:28
+msgid "Website:"
+msgstr ""
+
+#: backend/templates/support/support.php:29
+msgid "webcartisan.com"
+msgstr ""
+
+#: backend/templates/support/support.php:30
+msgid "Visit our official website for live chat and more information, tutorials, and resources."
+msgstr ""
+
+#: backend/templates/support/support.php:33
+msgid "Facebook:"
+msgstr ""
+
+#: backend/templates/support/support.php:34
+#: backend/templates/support/support.php:52
+#: backend/templates/support/support.php:61
+msgid "Follow us"
+msgstr ""
+
+#: backend/templates/support/support.php:35
+msgid "Join our community on Facebook for support, updates, and discussions."
+msgstr ""
+
+#: backend/templates/support/support.php:38
+msgid "WhatsApp:"
+msgstr ""
+
+#: backend/templates/support/support.php:39
+msgid "Chat Now "
+msgstr ""
+
+#: backend/templates/support/support.php:40
+msgid "Get instant support by chatting with us on WhatsApp. We’re here to help!"
+msgstr ""
+
+#: backend/templates/support/support.php:43
+msgid "Email:"
+msgstr ""
+
+#: backend/templates/support/support.php:43
+msgid "hello@webcartisan.com"
+msgstr ""
+
+#: backend/templates/support/support.php:44
+msgid "Feel free to reach out to us via email for any inquiries or support requests."
+msgstr ""
+
+#: backend/templates/support/support.php:47
+msgid "LinkedIn:"
+msgstr ""
+
+#: backend/templates/support/support.php:48
+msgid "Connect on LinkedIn"
+msgstr ""
+
+#: backend/templates/support/support.php:49
+msgid "Let’s connect on LinkedIn for networking, updates, and professional support."
+msgstr ""
+
+#: backend/templates/support/support.php:52
+msgid "Twitter:"
+msgstr ""
+
+#: backend/templates/support/support.php:53
+msgid "Stay updated with the latest news and announcements by following us on Twitter."
+msgstr ""
+
+#: backend/templates/support/support.php:56
+msgid "YouTube:"
+msgstr ""
+
+#: backend/templates/support/support.php:56
+msgid "Subscribe"
+msgstr ""
+
+#: backend/templates/support/support.php:57
+msgid "Check out our YouTube channel for video tutorials and product showcases."
+msgstr ""
+
+#: backend/templates/support/support.php:60
+msgid "Instagram:"
+msgstr ""
+
+#: backend/templates/support/support.php:62
+msgid "See behind-the-scenes content and our latest updates on Instagram."
+msgstr ""
+
+#: backend/templates/support/support.php:67
+msgid "Contact us"
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:89
+#: frontend/coupon-integration.php:93
+#: frontend/assets/js/blocks/blocks-integration.js:414
+msgid "Have a gift card code? Use it here"
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:90
+#: frontend/coupon-integration.php:100
+#: frontend/assets/js/blocks/blocks-integration.js:422
+msgid "Enter your gift card code"
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:92
+#: frontend/coupon-integration.php:511
+#: frontend/coupon-integration.php:914
+#: frontend/coupon-integration.php:960
+#: frontend/assets/js/blocks/blocks-integration.js:445
+msgid "Applied gift cards"
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:93
+#: frontend/blocks/class-wallregi-blocks-integration.php:341
+#: frontend/assets/js/blocks/blocks-integration.js:320
+msgid "Please enter a gift card code."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:94
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:95
+#: frontend/assets/js/blocks/blocks-integration.js:429
+msgid "Applying..."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:96
+msgid "Updating..."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:97
+#: frontend/frontend.php:404
+msgid "Edit"
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:145
+msgid "Applied wallet gift cards."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:198
+msgid "Whether this cart item is a wallet gift card."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:204
+msgid "Wallet gift card cart item data (receiver, message, schedule, etc.). Shaped for classic cart edit and Blocks; optional keys may be added via filters."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:243
+msgid "Optional preset greeting payload for the cart edit UI. Present when global or per-product presets apply to this line (Pro add-on); omitted when disabled."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:249
+msgid "Whether quick-pick chips are available for this line."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:255
+msgid "Preset rows: `title` is the chip label; `message` is inserted into the greeting field."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:265
+msgid "Short chip label."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:271
+msgid "Full greeting text applied when the chip is chosen."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:280
+msgid "Heading shown above the chips."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:286
+msgid "Label for the “write your own” chip."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:292
+msgid "Helper text for custom messages."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:298
+msgid "Maximum greeting length used when applying a preset (mirrors checkout textarea limit)."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:322
+msgid "Invalid cart update action."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:329
+msgid "Could not update gift card."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:346
+#: frontend/coupon-integration.php:140
+msgid "Gift card already applied."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:451
+msgid "Cart item key missing."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:456
+msgid "Item not found."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:480
+#: frontend/frontend.php:720
+msgid "Please enter a valid recipient email address."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:572
+#: includes/database-functions.php:181
+msgid "Gift card not found. Please check the code and try again."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:576
+#: includes/database-functions.php:188
+msgid "This gift card has no remaining balance."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:580
+#: frontend/blocks/class-wallregi-blocks-integration.php:588
+#: includes/database-functions.php:195
+#: includes/database-functions.php:209
+msgid "This gift card has expired."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:585
+#: includes/database-functions.php:204
+msgid "This gift card has been cancelled."
+msgstr ""
+
+#: frontend/blocks/class-wallregi-blocks-integration.php:591
+#: includes/database-functions.php:214
+msgid "This gift card has already been used."
+msgstr ""
+
+#: frontend/coupon-integration.php:208
+msgid "Gift card applied successfully!"
+msgstr ""
+
+#: frontend/coupon-integration.php:249
+msgid "Gift card is already applied."
+msgstr ""
+
+#: frontend/coupon-integration.php:285
+msgid "Choose how much of your gift card to use on this order."
+msgstr ""
+
+#: frontend/coupon-integration.php:314
+msgid "Gift card applied successfully."
+msgstr ""
+
+#: frontend/coupon-integration.php:367
+msgid "Session unavailable."
+msgstr ""
+
+#: frontend/coupon-integration.php:483
+msgid "Gift card used"
+msgstr ""
+
+#: frontend/coupon-integration.php:530
+#: frontend/assets/js/blocks/blocks-integration.js:81
+msgid "Remove gift card"
+msgstr ""
+
+#. translators: %s: gift card number
+#: frontend/coupon-integration.php:886
+#, php-format
+msgid "Gift card %s"
+msgstr ""
+
+#. translators: 1: gift card number, 2: formatted price
+#: frontend/coupon-integration.php:922
+#, php-format
+msgid "%1$s: %2$s"
+msgstr ""
+
+#: frontend/coupon-integration.php:934
+#: frontend/coupon-integration.php:965
+msgid "Gift card"
+msgstr ""
+
+#: frontend/coupon-integration.php:935
+#: frontend/coupon-integration.php:966
+msgid "Amount applied"
+msgstr ""
+
+#: frontend/frontend.php:230
+msgid "Recipient details are taken from your billing address at checkout and cannot be edited here."
+msgstr ""
+
+#: frontend/frontend.php:231
+msgid "Recipient details are taken from your shipping address at checkout and cannot be edited here."
+msgstr ""
+
+#: frontend/frontend.php:237
+msgid "Use the gift card field in the order summary to choose an amount and apply your code."
+msgstr ""
+
+#: frontend/frontend.php:339
+msgid "billing address"
+msgstr ""
+
+#: frontend/frontend.php:340
+msgid "shipping address"
+msgstr ""
+
+#: frontend/frontend.php:342
+msgid "Recipient details"
+msgstr ""
+
+#. translators: %s: billing address or shipping address
+#: frontend/frontend.php:345
+#, php-format
+msgid "Taken from your %s when you place the order."
+msgstr ""
+
+#: frontend/frontend.php:350
+msgid "Recipient Name"
+msgstr ""
+
+#: frontend/frontend.php:351
+msgid "Recipient Email"
+msgstr ""
+
+#: frontend/frontend.php:384
+#: frontend/frontend.php:583
+#: wallet-ready-gift-cards-for-woocommerce.php:153
+msgid "Edit Gift Card"
+msgstr ""
+
+#: frontend/frontend.php:562
+#: wallet-ready-gift-cards-for-woocommerce.php:129
+msgid "Choose a picture"
+msgstr ""
+
+#: frontend/frontend.php:593
+msgid "Gift card amount"
+msgstr ""
+
+#: frontend/frontend.php:658
+#: wallet-ready-gift-cards-for-woocommerce.php:229
+msgid "Update"
+msgstr ""
+
+#: frontend/frontend.php:659
+#: wallet-ready-gift-cards-for-woocommerce.php:230
+msgid "Cancel"
+msgstr ""
+
+#: frontend/frontend.php:750
+msgid "Gift card updated"
+msgstr ""
+
+#: frontend/frontend.php:753
+msgid "Item not found"
+msgstr ""
+
+#: frontend/frontend.php:766
+#: frontend/frontend.php:1574
+#: frontend/frontend.php:1575
+#: frontend/frontend.php:1595
+msgid "Gift Card Image"
+msgstr ""
+
+#: frontend/frontend.php:787
+msgid "All gift cards have been successfully added to the cart."
+msgstr ""
+
+#: frontend/frontend.php:797
+msgid "No gift card data received."
+msgstr ""
+
+#: frontend/frontend.php:804
+msgid "Gift card data is too large."
+msgstr ""
+
+#: frontend/frontend.php:809
+msgid "Invalid gift card format."
+msgstr ""
+
+#: frontend/frontend.php:863
+#: frontend/frontend.php:872
+msgid "Missing or invalid gift card fields."
+msgstr ""
+
+#: frontend/frontend.php:890
+msgid "Failed to add one of the Gift Cards to the cart."
+msgstr ""
+
+#: frontend/frontend.php:1373
+#: frontend/frontend.php:1419
+msgid "Download PDF"
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:307
+#: frontend/my-account-gift-cards.php:334
+msgid "Gift cards"
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:318
+msgid "Gift card transactions"
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:374
+msgid "You have no purchased gift cards yet."
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:380
+msgid "Initial amount"
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:382
+msgid "Used amount"
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:401
+msgid "Gift card downloads"
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:413
+msgid "Download gift card PDF"
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:434
+msgid "View transactions"
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:456
+msgid "Invalid gift card."
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:465
+msgid "Gift card not found or you do not have permission to view it."
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:508
+#: frontend/my-account-gift-cards.php:537
+msgid "Initial purchase"
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:511
+msgid "Recorded from gift card issuance."
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:522
+msgid "← Gift cards"
+msgstr ""
+
+#. translators: %s: gift card number
+#: frontend/my-account-gift-cards.php:530
+#, php-format
+msgid "Gift card: %s"
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:542
+#: frontend/my-account-gift-cards.php:574
+#: frontend/my-account-gift-cards.php:613
+msgid "Date"
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:543
+#: frontend/my-account-gift-cards.php:575
+#: frontend/my-account-gift-cards.php:615
+msgid "Amount"
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:545
+#: frontend/my-account-gift-cards.php:577
+#: frontend/my-account-gift-cards.php:617
+msgid "Details"
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:606
+msgid "Usage & adjustments"
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:608
+msgid "No redemptions or adjustments recorded yet."
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:614
+msgid "Type"
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:616
+msgid "Order ref"
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:624
+msgid "Other"
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:626
+msgid "Redemption"
+msgstr ""
+
+#: frontend/my-account-gift-cards.php:628
+msgid "Refund"
+msgstr ""
+
+#: frontend/single-giftcard-content.php:150
+msgid "Product Image"
+msgstr ""
+
+#: frontend/single-giftcard-content.php:297
+msgid "Character count:"
+msgstr ""
+
+#: frontend/single-giftcard-content.php:298
+msgid "0"
+msgstr ""
+
+#: frontend/single-giftcard-content.php:341
+msgid "Recipient details will be taken from the billing address entered at checkout."
+msgstr ""
+
+#: frontend/single-giftcard-content.php:343
+msgid "Recipient details will be taken from the shipping address entered at checkout (billing email is used if the shipping address has no email)."
+msgstr ""
+
+#: includes/class-giftcard-cron.php:36
+msgid "Every 5 Minutes"
+msgstr ""
+
+#: includes/class-giftcard-cron.php:42
+msgid "Gift Card Expiry - Every 24 Hours"
+msgstr ""
+
+#: includes/class-wallregi-admin-settings-persistence.php:324
+msgid "Please enter an API key."
+msgstr ""
+
+#: includes/class-wallregi-admin-settings-persistence.php:352
+msgid "Could not reach the ePasscard validation service. Please try again later."
+msgstr ""
+
+#: includes/class-wallregi-admin-settings-persistence.php:361
+msgid "The ePasscard server returned an unexpected response. Please try again."
+msgstr ""
+
+#: includes/class-wallregi-admin-settings-persistence.php:368
+msgid "This API key could not be validated."
+msgstr ""
+
+#: includes/class-wallregi-admin-settings-persistence.php:376
+msgid "This API key is not valid."
+msgstr ""
+
+#: includes/class-wallregi-admin-settings-persistence.php:383
+msgid "This API key is not active."
+msgstr ""
+
+#: includes/class-wallregi-admin-settings-persistence.php:502
+msgid "Encryption is not available on this site."
+msgstr ""
+
+#: includes/class-wallregi-admin-settings-persistence.php:510
+msgid "Could not store the API key securely. Please try again."
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-product-admin.php:37
+msgid "Receiver name"
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-product-admin.php:38
+msgid "Receiver email"
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-product-admin.php:39
+msgid "Greeting / message"
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-product-admin.php:40
+msgid "Sender name"
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-product-admin.php:42
+#: includes/templates/giftcard-pdf.php:460
+msgid "Gift card image"
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-product-admin.php:43
+msgid "Initial balance"
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-product-admin.php:44
+msgid "Current balance"
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-product-admin.php:45
+msgid "Used balance"
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-product-admin.php:46
+msgid "Expiry date"
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-product-admin.php:90
+msgid "Google / Apple Wallet (ePasscard)"
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-product-admin.php:92
+msgid "Choose a pass template and map gift card data to pass fields. Values are loaded from ePasscard using your connected API key."
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-product-admin.php:123
+msgid "Wallet pass stripe image (optional)"
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-product-admin.php:125
+msgid "Used when the gift card has no PDF thumbnail. Overrides the global wallet stripe fallback for cards linked to this product."
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-public-api.php:93
+#: includes/class-wallregi-wallet-epass-public-api.php:151
+#: includes/class-wallregi-wallet-epass-public-api.php:210
+msgid "The ePasscard API returned an error. Please try again later."
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-public-api.php:103
+#: includes/class-wallregi-wallet-epass-public-api.php:161
+#: includes/class-wallregi-wallet-epass-public-api.php:220
+msgid "The ePasscard server returned an unexpected response."
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-public-api.php:239
+msgid "Invalid pass identifier."
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-public-api.php:246
+msgid "No pass fields to update."
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-public-api.php:260
+msgid "Pass could not be updated."
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-public-api.php:295
+#: includes/class-wallregi-wallet-epass-public-api.php:377
+msgid "Invalid template identifier."
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-public-api.php:315
+msgid "Pass could not be created."
+msgstr ""
+
+#: includes/class-wallregi-wallet-epass-public-api.php:325
+msgid "The ePasscard response did not include pass details."
+msgstr ""
+
+#: includes/templates/giftcard-pdf.php:468
+msgid "Gift card barcode"
+msgstr ""
+
+#: includes/templates/giftcard-pdf.php:474
+msgid "Gift card QR code"
+msgstr ""
+
+#: includes/templates/giftcard-pdf.php:479
+msgid "Gift card PDF417"
+msgstr ""
+
+#: includes/templates/giftcard-pdf.php:506
+msgid "Gift card number:"
+msgstr ""
+
+#: includes/templates/giftcard-pdf.php:510
+msgid "Expiry date:"
+msgstr ""
+
+#: includes/wallregi-checkout-receiver.php:193
+msgid "Recipient"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:22
+msgid "Too many attempts from this location. Please wait a few minutes and try again."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:296
+msgid "Fraud & abuse safeguards"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:305
+msgid "Enable rate limits and security audit log"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:306
+msgid "When enabled, the plugin will temporarily slow down repeated requests that look like “too many attempts” (from the same IP, user, or recipient email). It also keeps a simple Security log in your database so you can see when actions were blocked. Example: if someone tries 100 gift card codes in a few minutes, most attempts will be blocked."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:315
+msgid "Log successful apply / add-to-cart events"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:316
+msgid "Optional. If enabled, the Security log will also record “successful” actions (not only blocks). This can grow the log quickly on busy stores. Recommended: keep OFF unless you are investigating an issue. Blocks are always logged."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:325
+msgid "Audit log retention (days)"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:326
+msgid "How long to keep the Security log entries before deleting old ones. This cleanup runs automatically once per day (along with gift card expiry checks). Example: 90 means “keep last 90 days”. Use 0 to keep forever (usually not recommended)."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:335
+msgid "Message when rate limited"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:336
+msgid "This is the message shown to a shopper when the store temporarily blocks requests due to a limit. Keep it friendly and clear. Example: “Too many attempts. Please wait 5 minutes and try again.”"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:346
+msgid "Apply code (cart/checkout AJAX) — max requests per IP per window"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:347
+msgid "Limits how many times someone can try applying gift card codes on cart/checkout within the time window (below). This protects against “guessing” many codes quickly. Applies by IP address and also by logged-in user. Example: max 40 per 1 hour means the 41st attempt is blocked until the window passes."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:356
+msgid "Apply code (AJAX) — window (seconds)"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:357
+msgid "The time period used for the “Apply code” limit above. 3600 seconds = 1 hour. Tip: if you increase the max, consider increasing the window too."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:366
+msgid "Apply from QR / link (?wallregi_apply_giftcard=) — max per IP per window"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:367
+msgid "Limits how many times a visitor can open a gift card “apply link” (usually from a QR code on the PDF) within the window. This protects against bots repeatedly hitting the link. Example: if max is 20 per hour, the 21st visit will be blocked until later."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:376
+msgid "Apply from query — window (seconds)"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:377
+msgid "The time period used for the QR/link limit above. 3600 seconds = 1 hour."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:386
+msgid "Gift card product form (add to cart) — max per IP per window"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:387
+msgid "Limits how many gift card form submissions can be made from the same IP in the window. This helps prevent spammy add-to-cart automation. Example: max 40 per hour means a bot cannot add hundreds of gift cards in minutes."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:396
+msgid "Gift card form — window (seconds)"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:397
+msgid "The time period used for the gift card form limit above. 3600 seconds = 1 hour."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:406
+msgid "Gift card form — max per recipient email per window"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:407
+msgid "Limits how many gift cards can be created to the same recipient email within the window. This helps prevent someone spamming a victim’s inbox. Example: if max is 15 per hour, the 16th gift card to the same email will be blocked."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:416
+msgid "Gift card form (email) — window (seconds)"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:417
+msgid "The time period used for the recipient email limit above. 3600 seconds = 1 hour."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:426
+msgid "Cart gift card edit (AJAX) — max per IP per window"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:427
+msgid "Limits how many times gift card details can be edited in the cart/checkout from the same IP within the window. Also applies a second limit when a recipient email is present (so one email address can’t be updated endlessly). Example: prevents automated scripts from hammering the edit endpoint."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:436
+msgid "Cart edit — window (seconds)"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:437
+msgid "The time period used for cart edit limits above. 3600 seconds = 1 hour."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:446
+msgid "Admin: check gift card number exists — max per user per window"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:447
+msgid "Limits how often an admin user can run the “check if code exists” action (used in manual creation UI). This prevents accidental loops or aggressive scripts in the admin area."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:456
+msgid "Admin: check code — window (seconds)"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:457
+msgid "The time period used for the admin “check code” limit above. 300 seconds = 5 minutes."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:466
+msgid "Admin: manual create/update gift card — max per user per window"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:467
+msgid "Limits how many manual gift cards an admin can create/update in the window. This helps prevent mistakes (e.g. double-clicking or an integration submitting repeatedly). Example: max 30 per 10 minutes."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:476
+msgid "Admin: manual save — window (seconds)"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:477
+msgid "The time period used for the manual create/update limit above. 600 seconds = 10 minutes."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:483
+msgid "Pro integrations (Wallet Ready Pro)"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:491
+msgid "Pro: WooCommerce REST gift card reads — max per IP per window"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:492
+msgid "For stores using the Pro REST API (wc/v3), this limits how many gift card lookups/reads can be made from the same IP in the window. Useful to reduce API abuse if keys are leaked or misused. Example: 120 per hour per IP."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:501
+msgid "Pro: REST reads — window (seconds)"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:502
+msgid "The time period used for the Pro REST limit above. 3600 seconds = 1 hour."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:511
+msgid "Pro: bulk CSV validate — max per admin user per window"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:512
+msgid "Limits how many times an admin can run “Validate CSV” in the window. This prevents repeated heavy validations (especially on large CSV files)."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:521
+msgid "Pro: bulk validate — window (seconds)"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:522
+msgid "The time period used for bulk validate limit above. 600 seconds = 10 minutes."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:531
+msgid "Pro: bulk CSV queue import — max per admin user per window"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:532
+msgid "Limits how often an admin can click “Start import / Queue import” in the window. This helps prevent duplicate import jobs if someone double-clicks or refreshes."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:541
+msgid "Pro: bulk queue — window (seconds)"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:542
+msgid "The time period used for bulk queue limit above. 600 seconds = 10 minutes."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:551
+msgid "Pro: bulk job status polling — max per admin user per window"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:552
+msgid "While an import is running, the browser checks progress repeatedly. This limit prevents extremely frequent polling (which can slow down your admin). If you see “rate limited” during import, increase this slightly."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:561
+msgid "Pro: bulk status — window (seconds)"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:562
+msgid "The time period used for bulk status polling limit above. 300 seconds = 5 minutes."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:571
+msgid "Pro: buyer image upload — max per IP per window"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:572
+msgid "Limits how many image uploads can be attempted from the same IP in the window. This reduces upload abuse and server load. Example: if set to 25 per hour, the 26th upload attempt is blocked."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:581
+msgid "Pro: buyer upload (IP) — window (seconds)"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:582
+msgid "The time period used for the buyer upload IP limit above. 3600 seconds = 1 hour."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:591
+msgid "Pro: buyer image upload — max per logged-in user per window"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:592
+msgid "Limits uploads per logged-in customer in the window (in addition to the IP limit). Guests are not counted here. Helpful if many people share an IP (e.g. office/VPN), but you still want to limit each account."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:601
+msgid "Pro: buyer upload (user) — window (seconds)"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:602
+msgid "The time period used for the buyer upload user limit above. 3600 seconds = 1 hour."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:611
+msgid "Pro: manual orphan image cleanup — max per admin user per window"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:612
+msgid "Limits how often an admin can run the “cleanup uploads now” button in the window. This avoids repeated heavy cleanup runs."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:621
+msgid "Pro: image cleanup — window (seconds)"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:622
+msgid "The time period used for manual cleanup limit above. 600 seconds = 10 minutes."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:631
+msgid "Pro: expiry reminder unsubscribe link — max per IP per window"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:632
+msgid "Limits how many times the public “unsubscribe from reminders” link can be opened from the same IP in the window. This protects the endpoint from being spammed. Example: 60 per hour per IP."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:641
+msgid "Pro: expiry unsubscribe — window (seconds)"
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:642
+msgid "The time period used for the unsubscribe link limit above. 3600 seconds = 1 hour."
+msgstr ""
+
+#: includes/wallregi-fraud-safeguards.php:679
+msgid "Security log"
+msgstr ""
+
+#: includes/wallregi-manual-giftcard-create.php:47
+msgid "Expiry date or period is required."
+msgstr ""
+
+#: includes/wallregi-manual-giftcard-create.php:86
+msgid "Enter a valid expiry date (YYYY-MM-DD), or a period: 1 month, 3 months, 6 months, 1 year."
+msgstr ""
+
+#: includes/wallregi-manual-giftcard-create.php:177
+msgid "Could not generate a unique gift card code. Please try again."
+msgstr ""
+
+#: includes/wallregi-manual-giftcard-create.php:184
+msgid "Gift card number is required unless auto-generate is enabled."
+msgstr ""
+
+#: includes/wallregi-manual-giftcard-create.php:190
+msgid "Gift card code must be 5–19 characters and include both letters and numbers (hyphens and underscores allowed)."
+msgstr ""
+
+#. translators: %s: gift card code
+#: includes/wallregi-manual-giftcard-create.php:198
+#, php-format
+msgid "Gift card number \"%s\" already exists."
+msgstr ""
+
+#: includes/wallregi-manual-giftcard-create.php:210
+msgid "Initial amount and current balance must not be negative."
+msgstr ""
+
+#: includes/wallregi-manual-giftcard-create.php:230
+msgid "A valid recipient email is required."
+msgstr ""
+
+#: includes/wallregi-manual-giftcard-create.php:244
+msgid "Linked product must be a gift card (wxgiftcard) product."
+msgstr ""
+
+#: includes/wallregi-manual-giftcard-create.php:277
+msgid "Failed to create gift card record."
+msgstr ""
+
+#: includes/wallregi-manual-giftcard-create.php:300
+msgid "Failed to process Gift Card transaction."
+msgstr ""
+
+#: wallet-ready-gift-cards-for-woocommerce.php:82
+msgid "Wallet Ready Gift Cards requires WooCommerce to run. Please install and activate WooCommerce."
+msgstr ""
+
+#: wallet-ready-gift-cards-for-woocommerce.php:100
+msgid "View Gift Card Option Page Settings"
+msgstr ""
+
+#: wallet-ready-gift-cards-for-woocommerce.php:163
+msgid "Giftcard Price"
+msgstr ""
+
+#: frontend/assets/js/blocks/blocks-integration.js:326
+msgid "You cannot apply more gift cards for this order."
+msgstr ""

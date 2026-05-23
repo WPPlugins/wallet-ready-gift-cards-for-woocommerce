@@ -1,0 +1,82 @@
+/* Pro discovery placeholders — admin only; controls are not functional in the free plugin. */
+
+#adminmenu .wallregi-pro-menu-badge {
+	display: inline-block;
+	margin-left: 6px;
+	padding: 0 5px;
+	border-radius: 3px;
+	font-size: 10px;
+	font-weight: 600;
+	line-height: 1.6;
+	text-transform: uppercase;
+	vertical-align: middle;
+	color: #6d28d9;
+	border: 1px solid #7c3aed;
+	background: #f5f3ff;
+}
+
+.wallregi-pro-placeholder-screen .wallregi-pro-placeholder-card {
+	max-width: 640px;
+	margin-top: 16px;
+	padding: 20px 24px;
+	border: 1px solid #e5e7eb;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.wallregi-pro-placeholder-screen .wallregi-pro-placeholder-card .button {
+	margin-right: 8px;
+}
+
+.wallregi-pro-badge {
+	display: inline-block;
+	margin-left: 8px;
+	vertical-align: middle;
+}
+
+.panel_rows.panel_rows--pro-placeholder {
+	opacity: 0.92;
+}
+
+.panel_rows.panel_rows--pro-placeholder .right_part input,
+.panel_rows.panel_rows--pro-placeholder .right_part select,
+.panel_rows.panel_rows--pro-placeholder .right_part textarea {
+	pointer-events: none;
+}
+
+.wallregi-pro-placeholder-cta a {
+	font-weight: 600;
+}
+
+.wallregi_sidebar_menu .submenu-item--pro-placeholder .item-link {
+	opacity: 0.85;
+}
+
+.wallregi_sidebar_menu .submenu-item--pro-placeholder .wallregi-label.pro {
+	margin-left: 6px;
+	font-size: 10px;
+	vertical-align: middle;
+}
+
+.wallregi-pro-product-placeholders {
+	border-top: 1px dashed #c3c4c7;
+	padding-top: 12px;
+	margin-top: 8px;
+}
+
+.wallregi-pro-product-placeholders .wallregi-label.pro {
+	margin-left: 6px;
+}
+
+tr.wallregi-form-field--pro-placeholder .wallregi-pro-notice-box {
+	max-width: 40rem;
+	padding: 10px 12px;
+	border: 1px dashed #c4b5fd;
+	border-radius: 6px;
+	background: #f5f3ff;
+}
+
+tr.wallregi-form-field--pro-placeholder .wallregi-label.pro {
+	margin-left: 8px;
+}

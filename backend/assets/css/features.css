@@ -1,0 +1,117 @@
+.wallregi-features-grid {
+	display: grid;
+	grid-template-columns: repeat(6, 1fr);
+	gap: 24px 16px;
+	margin: 32px;
+}
+.wallregi-feature-item--roadmap .wallregi-feature-label,
+.wallregi-feature-item--pro .wallregi-feature-label {
+    margin-bottom: auto;
+}
+
+.wallregi-feature-item {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 18px 12px 12px 12px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    position: relative;
+    justify-content: space-around;
+    height: 100%;
+}
+.wallregi-feature-label {
+	font-size: 15px;
+	color: #222;
+	margin-bottom: 12px;
+	font-weight: 500;
+}
+.wallregi-switch {
+	position: static;
+	top: 12px;
+	right: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.wallregi-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+/* Pro: distinct from roadmap (amber) — uses admin purple accent */
+.wallregi-label.pro {
+    color: #6d28d9;
+    border: 1px solid #7c3aed;
+    background: #f5f3ff;
+}
+.free {
+    color: #5cc761; 
+    border: 1px solid #5cc761;
+}
+/* Roadmap: warm amber (distinct from Pro purple) */
+.wallregi-label.upcoming {
+    color: #b45309;
+    border: 1px solid #d97706;
+    background: #fffbeb;
+}
+    
+.wallregi-switch input[type="checkbox"] {
+    width: 36px;
+    height: 20px;
+    appearance: none;
+    background: #e2e8f0;
+    outline: none;
+    border-radius: 20px;
+    transition: background 0.3s;
+    cursor: pointer;
+    position: relative;
+}
+.wallregi-switch input[type="checkbox"]:checked {
+    background: var(--wallregi-background-dark);
+}
+/* Pro inputs: visually muted and not interactive */
+.wallregi-switch input[type="checkbox"].wallregi-pro-input {
+	opacity: 0.6;
+	cursor: not-allowed;
+	background: #cbd5e1;
+}
+/* Free-but-locked inputs: keep full color but not interactive */
+.wallregi-switch input[type="checkbox"].wallregi-free-disabled {
+	cursor: not-allowed;
+}
+.wallregi-switch input[type="checkbox"]::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 5px;
+    width: 16px;
+    height: 16px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.3s;
+}
+.wallregi-switch input[type="checkbox"]:checked::before {
+	transform: translateX(16px);
+}
+.upgrade-btn {
+    text-decoration: none; 
+    background-color: #7d60a9; 
+    color: #fff; 
+    padding: 16px 20px; 
+    border-radius: 6px; 
+    font-size: 16px; 
+    font-weight: bold; 
+    transition: background-color 0.3s ease; 
+    display: block; 
+    width: 100%; 
+    text-align: center; 
+    margin-top: 25px;
+}
+.wallregi_card_fotter {
+    margin: 0 32px 32px 32px;
+}

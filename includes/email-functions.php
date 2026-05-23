@@ -1,0 +1,194 @@
+<?php
+    if (!defined('ABSPATH')) {
+        exit; // Exit if accessed directly
+    }
+
+    /**
+     * Send gift card email function.
+     * This is the global function hooked to 'wallregi_send_giftcard_email' action.
+     *
+     * @param string $giftcode Gift card coupon code.
+     * @return void
+     */
+
+    function wallregi_send_giftcard_email_function($giftcode, $extra_data = []) {
+        
+        global $wpdb;
+
+        // Fetch gift card data
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
+        $giftcard_data = $wpdb->get_row(
+            $wpdb->prepare(
+                'SELECT * FROM %i WHERE `giftcard_number` = %s',
+                wallregi_giftcard_db_table_name(),
+                $giftcode
+            )
+        );
+
+        if (!$giftcard_data) {
+            return;
+        }
+
+
+    
+        // Load saved settings with default values
+        $wallregi_settings = get_option('wallregi_email_settings', []);
+
+        $wallregi_defaults = [
+            'email_subject'    => 'You’ve Been Sent a Gift Card Worth [giftcard_value] – Use Code: [giftcard_code]',
+            'email_heading'    => 'Surprise! A Gift Card Is Waiting for You.',
+            'email_body'       => 'Dear [receiver_name],
+
+        [email_heading]
+
+        We’re pleased to let you know that [sender_name] has sent you a gift card worth [giftcard_value].
+
+        Your Gift Card Code: [giftcard_code]
+
+        You can redeem this code during checkout. Please note that the card is valid until [expiry_date], so be sure to use it in time.
+
+        If you have any questions or need assistance, feel free to contact us. This gift was sent to [receiver_email].
+
+        Best regards,
+        The Gift Card Team',
+            'email_pdf_attach' => 'no', // Default value for checkbox
+        ];
+
+
+        // Merge saved settings with defaults
+        $wallregi_settings = wp_parse_args($wallregi_settings, $wallregi_defaults);
+
+        $email_subject = $wallregi_settings['email_subject'] ?? $wallregi_defaults['email_subject'];
+        $email_heading = $wallregi_settings['email_heading'] ?? $wallregi_defaults['email_heading'];
+        $email_message = !empty($wallregi_settings['email_body']) ? nl2br($wallregi_settings['email_body']) : $wallregi_defaults['email_body'];
+        $attach_pdf = !empty($wallregi_settings['email_pdf_attach']) && $wallregi_settings['email_pdf_attach'] === 'yes';
+    
+
+        // Prepare email content
+        $recipient_email        = $giftcard_data->receipent_email;
+        $giftcard_value         = $giftcard_data->current_amount;
+        $sender_name            = $giftcard_data->sender_name;
+        $receiver_name          = $giftcard_data->receipent_name;
+        $giftcard_code          = $giftcard_data->giftcard_number;
+
+        $wallregi_giftcard_create_date   = $giftcard_data->created_at; 
+        $wallregi_expiry_period          = $giftcard_data->expiry_period; 
+        $expiry_date_check      = $giftcard_data->expiry_date;
+
+        $wallregi_calculated_expiry_date = '';
+
+        if (!empty($wallregi_giftcard_create_date) && $wallregi_giftcard_create_date != "0000-00-00" && 'custom' !== (string) $wallregi_expiry_period) {
+            try {
+                $wallregi_create_date = new DateTime($wallregi_giftcard_create_date);
+                $wallregi_create_date->modify("+$wallregi_expiry_period");
+                $wallregi_calculated_expiry_date = $wallregi_create_date->format('Y-m-d');
+            } catch (Exception $e) {
+                $wallregi_calculated_expiry_date = 'Invalid date';
+            }
+        }
+
+        $wallregi_expiry_date = '';
+
+        if (empty($expiry_date_check) || $expiry_date_check === "0000-00-00") {
+            $wallregi_expiry_date = $wallregi_calculated_expiry_date;
+        } else {
+            $wallregi_expiry_date = $expiry_date_check;
+        }
+
+        $sender_name = $giftcard_data->sender_name ?? 'Unknown Sender';
+        $receipent_name = $giftcard_data->receipent_name ?? 'Unknown Recipient';
+        $receipent_email = $giftcard_data->receipent_email ?? '';
+        $item_id = $giftcard_data->item_id ?? '';
+        
+        // Validate recipient email
+        if (empty($receipent_email) || !filter_var($receipent_email, FILTER_VALIDATE_EMAIL)) {
+            return;
+        }
+    
+        // Build placeholder replacement array
+        $placeholders = [
+            '[giftcard_code]'    => $giftcard_code,
+            '[giftcard_value]'   => $giftcard_value,
+            '[expiry_date]'      => $wallregi_expiry_date,
+            '[sender_name]'      => $sender_name,
+            '[receiver_name]'    => $receipent_name,
+            '[receiver_email]'   => $receipent_email,
+            '[email_heading]'    => $email_heading
+        ];
+
+        // Replace in subject, heading, and message
+        $subject = str_replace(array_keys($placeholders), array_values($placeholders), $email_subject);
+        $heading = str_replace(array_keys($placeholders), array_values($placeholders), $email_heading);
+        $body = str_replace(array_keys($placeholders), array_values($placeholders), $email_message);
+
+        if ( function_exists( 'wallregi_wrap_email_html_for_locale' ) ) {
+            $body = wallregi_wrap_email_html_for_locale( $body );
+        }
+
+        // Set email headers
+        $headers = array('Content-Type: text/html; charset=UTF-8');
+    
+        $attachments = [];
+        $pdf_path    = '';
+        
+        // Handle PDF attachment
+        if ($attach_pdf) {
+            $pdf_path = wallregi_generate_giftcard_pdf( base64_encode($giftcard_code), $attach_pdf);
+            if (!empty($pdf_path) && file_exists($pdf_path)) {
+                $attachments[] = $pdf_path;
+            }
+        }
+
+        // Check if email should be sent conditionally
+        $should_send_email = true;
+
+        // Skip if already sent
+        if ($giftcard_data->email_status == 1) {
+            $should_send_email = false;
+        }
+
+        // Send only if allowed
+        if ($should_send_email) {
+
+            // Send the email with or without the PDF attachment
+            $mail_sent = !empty($attachments)
+                ? wp_mail($recipient_email, $subject, $body, $headers, $attachments)
+                : wp_mail($recipient_email, $subject, $body, $headers);
+
+
+            // Optional: mark email as sent in database
+            if ($mail_sent) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
+                $wpdb->update(
+                    wallregi_giftcard_db_table_name(),
+                    ['email_status' => 1, 'sent_at' => current_time('mysql')],
+                    ['giftcard_number' => $giftcard_code],
+                    ['%d', '%s'],
+                    ['%s']
+                );
+            }
+            
+            // Delete the PDF file after sending the email
+            if (!empty($pdf_path) && file_exists($pdf_path)) {
+                // phpcs:ignore 
+                @unlink($pdf_path);
+            }
+        }
+
+    }
+
+    /**
+     * Register email action hook
+     */
+    add_action('wallregi_send_giftcard_email', 'wallregi_send_giftcard_email_function', 10, 2);
+    
+    // Hook for bulk email processing (already defined)
+    add_action('wallregi_send_bulk_giftcard_emails', function($codes, $extra_data = []) {
+        foreach ($codes as $code) {
+            wallregi_send_giftcard_email_function($code, $extra_data);
+        }
+    }, 10, 2);
+
+
+
+

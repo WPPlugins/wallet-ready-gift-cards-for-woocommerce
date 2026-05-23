@@ -1,0 +1,12 @@
+/**
+ * RTL overrides for the features / marketing admin page.
+ */
+
+.wallregi_features_page .wallregi_feature_card {
+	text-align: right;
+}
+
+.wallregi_features_page .wallregi_feature_badge {
+	right: auto;
+	left: 12px;
+}

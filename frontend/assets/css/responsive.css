@@ -1,0 +1,194 @@
+/* ==================================
+GIFT CARD RESPONSIVE STYLES START HERE  
+=======================================*/
+
+@media screen and (min-width: 320px) and (max-device-width: 575px) {
+    .wallregi_giftcard__body {
+        padding: 10px;
+        margin-bottom: var(--wallregi-spacing-2xl);
+    }
+    .wallregi_giftcard__row {
+        flex-wrap: wrap;
+    }
+    .wallregi_giftcard__column {
+        flex-basis: 100%;
+        margin-bottom: var(--wallregi-spacing-xl);
+    }
+    .wallregi_giftcard__column:last-child {
+        margin-bottom: 0;
+    }
+    .wallregi_giftcard__body .wallregi_box_contents,
+    .wallregi_heading {
+        text-align: center;
+    }
+    .wallregi_custom_price_options,
+    .wallregi_images__gallery{
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .wallregi_images__gallery .wallregi_item{
+        flex-basis: 47%;
+    }
+    .wallregi_custom_price_wraper .wallregi_cprice_input_field {
+        width: 95%;
+        margin: 30px auto;
+    }
+    .wallregi_form__item{
+        flex-basis: 100%;
+    }
+    .wallregi_form_wrap .wallregi_item_wrap{
+        gap: 0px;
+        flex-wrap: wrap;
+    }
+    .wallregi_form_wrap .wallregi_form__item.wallregi_sender_item, 
+    .wallregi_form_wrap .wallregi_form__item.wallregi_email_shedule {
+        flex-basis: 100%;
+    }
+
+    .wallregi_form__item.wallregi_email_shedule {
+        width: 100%;
+    }
+    input.wallregi_datetime_picker.wallregi_datetime__field.flatpickr-input.flatpickr-mobile {
+        width: 100%;
+    }
+
+    .wallregi_button__items {
+        gap: 20px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+@media screen and (min-width: 576px) and (max-device-width: 767px) {
+    .wallregi_giftcard__body {
+        padding: 0px;
+        margin-bottom: var(--wallregi-spacing-2xl);
+    }
+    .wallregi_giftcard__row {
+        flex-wrap: wrap;
+    }
+    .wallregi_giftcard__column {
+        flex-basis: 100%;
+        margin-bottom: var(--wallregi-spacing-xl);
+    }
+    .wallregi_giftcard__column:last-child {
+        margin-bottom: 0;
+    }
+    .wallregi_left__contents {
+        padding-right: 0;
+    }
+ 
+    .wallregi_giftcard__column.wallregi_right__contents {
+        margin-left: 0;
+        padding: 0px 15px;
+    }
+
+    /* .wallregi_giftcard__body {
+        text-align: left;
+    } */
+
+    .wallregi_giftcard__body .wallregi_heading{
+        line-height: 1.3;
+        margin-bottom: var(--wallregi-spacing-md);
+    }
+    .wallregi_form__item{
+        flex-basis: 100%;
+    }
+    .wallregi_button__item {
+        margin-top: var(--wallregi-spacing-md);
+    }
+
+    .wallregi_custom_price_options,
+    .wallregi_button__items, .wallregi_qty_btn_groups{
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+    .wallregi_form__item {
+        flex-basis: 48%;
+    }
+    .wallregi_form__item.wallregi_textarea__item{
+        flex-basis: 100%;
+    }
+    .wallregi_form_wrap .wallregi_item_wrap {
+        gap: var(--wallregi-spacing-lg);
+        width: 100%;
+    }
+    .wallregi_custom_price_wraper .wallregi_cprice_input_field{
+        margin: 25px auto;
+    }
+
+    .wallregi_form_wrap .wallregi_form__item.wallregi_sender_item, 
+    .wallregi_form_wrap .wallregi_form__item.wallregi_email_shedule {
+        flex-basis: 100%;
+    }
+
+    .wallregi_form__item.wallregi_email_shedule {
+        width: 48%;
+    }
+    input.wallregi_datetime_picker.wallregi_datetime__field.flatpickr-input.flatpickr-mobile {
+        width: 90%;
+    }
+}
+
+
+@media screen and (min-width: 768px) and (max-device-width: 991px){
+
+    /* form responsive styles here  */
+    .wallregi_giftcard__body .wallregi_heading{
+        line-height: 1.3;
+        margin-bottom: var(--wallregi-spacing-md);
+    }
+    .wallregi_custom_price_box .wallregi_cprice_input_field{
+        width: 100%;
+    }
+    .wallregi_form__item,
+    .wallregi_textarea__item {
+        flex-basis: 100%;
+    }
+    .wallregi_form__item {
+        margin-top: 0;
+    }
+    .wallregi_form__item > [type="submit"] {
+        margin-left: calc(-100% + 60%);
+    }
+    .wallregi_custom_price_options,
+    .wallregi_images__gallery{
+        flex-wrap: wrap;
+    }
+    
+    .wallregi_images__gallery .wallregi_item{
+        flex-basis: 45%;
+    }
+  
+    .wallregi_button__items, .wallregi_qty_btn_groups{
+        justify-content: center;
+    }
+    .wallregi_form_wrap .wallregi_item_wrap {
+        gap: 0px;
+        flex-wrap: wrap;
+    }
+    .wallregi_giftcard__column.wallregi_left__contents{
+        flex-basis: 60%;
+    }
+    .wallregi_giftcard__column.wallregi_right__contents{
+        flex: 1;
+    }
+}
+
+@media screen and (min-width: 992px) and (max-device-width: 1200px) {
+    .wallregi_form__item{
+        flex-basis: 100%;
+    }
+    .wallregi_textarea__item {
+        flex-basis: 100%;
+    }
+    .wallregi_button__item {
+        margin-top: var(--wallregi-spacing-sm);
+    }
+
+    .wallregi_form_wrap .wallregi_item_wrap {
+        gap: 0px;
+        flex-wrap: wrap;
+    }
+
+}

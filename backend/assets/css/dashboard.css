@@ -1,0 +1,983 @@
+/* CSS Predefine Variables  */
+:root {
+    /* Colors */
+    --wallregi-primary-color: rgba(51, 51, 51, 1);
+    --wallregi-secondary-color: rgba(255, 255, 255, 1);
+    --wallregi-accent-color: rgba(126, 96, 169, 1);
+
+    /* Backgrounds */
+    --wallregi-background-primary: rgba(255, 255, 255, 1); 
+    --wallregi-background-secondary: rgba(234, 238, 246, 1); 
+    --wallregi-background-light: rgba(248, 250, 251, 1); 
+    --wallregi-background-dark: rgba(125, 96, 169, 1); 
+
+    /* Border */
+    --wallregi-border-light: rgba(224, 229, 239, 1);
+    /* --wallregi-border-dark: rgba(125, 96, 169, 1);  */
+    --wallregi-border-dark: rgba(127, 84, 179, 1); 
+
+    /* Border Radius */
+    --wallregi-radius-sm: 2px;
+    --wallregi-radius-md: 5px;
+    --wallregi-radius-lg: 10px;
+    --wallregi-radius-xl: 16px;
+    --wallregi-radius-xxl: 25px;
+    --wallregi-radius-2xl: 50px;
+
+
+    /* Font Sizes */
+    --wallregi-size-extra-base: 13px;
+    --wallregi-size-base: 16px;
+    --wallregi-size-extra-sm: 20px;
+    --wallregi-size-sm: 24px;
+    --wallregi-size-md: 32px;
+    --wallregi-size-lg: 36px;
+    --wallregi-size-xl: 42px;
+    --wallregi-size-2xl: 48px;
+    --wallregi-size-3xl: 60px;
+
+
+    /* Padding & Margin Sizes */
+    --wallregi-spacing-base: 5px;
+    --wallregi-spacing-exta-sm: 10px;
+    --wallregi-spacing-sm: 15px;
+    --wallregi-spacing-md: 20px;
+    --wallregi-spacing-lg: 25px;
+    --wallregi-spacing-xl: 30px;
+    --wallregi-spacing-2xl: 36px;
+    --wallregi-spacing-3xl: 48px;
+    --wallregi-spacing-3xx: 60px;
+
+     /* Outer shadow */
+    --wallregi-shadow-outer: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px; 
+
+    /* Inner shadow */
+    --wallregi-shadow-inner: inset rgba(0, 0, 0, 0.2) 0px 1px 5px, inset rgba(0, 0, 0, 0.3) 0px -1px 5px; 
+    
+    /* Text Shadow Variables */
+    --wallregi-text-shadow-light: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    --wallregi-text-shadow-dark: 3px 3px 6px rgba(0, 0, 0, 0.3);
+    --wallregi-text-shadow-strong: 4px 4px 8px rgba(0, 0, 0, 0.5);
+}
+
+
+/* Switcher Styles Modify Start */
+.switch_enabled{
+    width: 54px;
+    height: 24px;
+}
+.switch_enabled .slider:before{
+    width: 18px;
+    height: 18px;
+    left: 4px;
+    bottom: 3px;
+}
+
+input:checked + .slider:before {
+    -webkit-transform: translateX(22px);
+    -ms-transform: translateX(22px);
+    transform: translateX(22px);
+}
+/* Switcher Styles Modify End */
+
+/* ==================================
+DASHBOARD LAYOUT STYLES START HERE 
+=======================================*/
+.wallregi_tablenav_box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.wallregi_tablenav_group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.wallregi_tablenav_right_side {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-right: 10px;
+}
+
+
+.widefat tbody > tr > th.check-column{
+    vertical-align: middle;
+    padding-top: 5px;
+}
+.manage-column{
+    vertical-align: middle;
+    text-transform: capitalize;
+}
+/* .column-code{
+    width: 18% !important;
+} */
+.giftcard_code_wrapper{
+    position: relative;
+}
+.giftcard_code_field{
+    display: flex;
+    align-items: center;
+    position: relative;
+    gap: 5px;
+    border: 2px solid #e2e8f0;
+    border-radius: 5px;
+    background: #e2e8f0;
+    padding: 5px 10px;
+}
+.giftcard_code_field .giftcard_code {
+    flex: 1 0 70%;
+}
+.giftcard_code_field > .wallregi_copy_to_clipboard{
+    background: #0f433c1f;
+    text-transform: capitalize;
+    cursor: pointer;
+    border-radius: 4px;
+    display: inline-flex;
+    gap: 7px;
+    align-items: baseline;
+    padding: 4px 8px;
+}
+
+.wallregi_copy_to_clipboard > span.icon {
+    width: 10px;
+    height: 10px;
+    display: inline-block;
+    border: 1.5px dotted #777575;
+    position: relative;
+    margin-right: 3px;
+}
+.wallregi_copy_to_clipboard > span.icon::after {
+    position: absolute;
+    content: '';
+    z-index: 2;
+    top: 4px;
+    left: 4px;
+    width: 8px;
+    height: 8px;
+    display: inline-block;
+    border: 1.5px solid #777575;
+}
+
+.toast-message {
+    position: absolute;
+    top: 10px;
+    left: 22%;
+    transform: translate(-10px, -22% );
+    z-index: 10;
+    background: rgba(0, 0, 0, 0.8);
+    color: rgb(255, 255, 255);
+    padding: 6px 12px;
+    border-radius: 4px;
+    opacity: 0;
+    visibility: hidden;
+    display: inline-block;
+    transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+    pointer-events: none;
+}
+
+.toast-message.show {
+    opacity: 1;
+    visibility: visible;
+}
+td.column-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    flex-wrap: wrap;
+}
+td.column-actions > a,
+td.column-actions > span {
+    background: #e2e8f0;
+    display: inline-block;
+    padding: 5px;
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+    text-align: center;
+    line-height: 1.3;
+    border-radius: 50px;
+    color: #7d60a9;
+    cursor: pointer;
+    transition: background 0.3s ease-in-out, color 0.3s ease-in-out;
+}
+td.column-actions > a:hover,
+td.column-actions > span:hover {
+    background: #7d60a9;
+    color:#fff;
+}
+
+td.column-actions > .button-link.wallregi-epass-issue-missing-pass {
+    background: #fff4e5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    border: 1px solid #e0a336;
+    border-radius: 50px;
+    color: #b54708;
+    cursor: pointer;
+    transition: background 0.3s ease-in-out, color 0.3s ease-in-out, border-color 0.3s ease-in-out;
+    text-decoration: none;
+    box-shadow: none;
+}
+
+td.column-actions > .button-link.wallregi-epass-issue-missing-pass:hover:not(:disabled) {
+    background: #d97706;
+    border-color: #c2410c;
+    color: #fff;
+}
+
+td.column-actions > .button-link.wallregi-epass-issue-missing-pass:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+#wallregi_new_giftcard_form input::-webkit-outer-spin-button,
+#wallregi_new_giftcard_form input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+#wallregi_new_giftcard_form input[type=number]{
+    -moz-appearance: textfield;
+}
+
+.bradcrumb_style {
+    text-transform: uppercase;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 5px;
+    display: inline-block;
+}
+/* ==================================
+DASHBOARD LAYOUT STYLES END HERE 
+=======================================*/
+
+/* ==================================
+DASHBOARD RESPONSIVE MEDIA QUERY START  
+=======================================*/
+
+@media screen and (min-width: 1440px) {
+    .wallregi_table.widefat th.column-code {
+        width: 22%;
+    }
+    
+    .wallregi_table.widefat th.column-order,
+    .wallregi_table.widefat th.column-balance,
+    .wallregi_table.widefat th.column-redeem, 
+    .wallregi_table.widefat th.column-expiration {
+        width: 10%;
+        text-align: center;
+    }
+    .wallregi_table.widefat th.column-recipient {
+        width: 13%;
+        text-align: center;
+    }
+    .wallregi_table.widefat td.column-order,
+    .wallregi_table.widefat td.column-recipient {
+        line-break: anywhere;
+        word-break: break-word;
+    }
+    .wallregi_table.widefat tbody > tr > td {
+        vertical-align: middle;
+        text-align: center;
+    }
+    .wallregi_table.widefat thead > tr > th {
+        vertical-align: middle;
+        text-align: center;
+    }
+}
+
+
+.wallregi_modal_wrapper {
+    position: fixed;
+    z-index: 999;
+    width: 100%;
+    height: 100%;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translate(-50%, -50%);
+    background: rgba(34, 59, 80, 0.7);
+    opacity: 0;
+    visibility: hidden;
+}
+
+
+.wallregi_modal_wrapper.active {
+    opacity: 1;
+    visibility: visible;
+    animation: fade-in 0.3s forwards;
+}
+
+@keyframes fade-in {
+    0% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+.wallregi_popup_card{
+    width: 300px;
+    background: #e2e8f0;
+    padding: 15px;
+    border-radius: 10px;
+    position: relative;
+}
+
+.popup_card_header h3{
+   padding-left: 15px;
+   color: #c41d04;
+}
+.popup_card_header > span {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 2;
+    width: 28px;
+    height: 28px;
+    font-size: 28px;
+    color: #94a3b8;
+    transition: box-shadow .3s ease-in;
+    cursor: pointer;
+}
+.wallregi_popup_card:hover .popup_card_header > span {
+
+    box-shadow: 1px 2px 3px #ddd;
+}
+
+.popup_card_content .message{
+    padding: 15px;
+}
+.popup_card_content .confarmation {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+.popup_card_content .button {
+    text-transform: capitalize;
+}
+.popup_card_content .button-primary {
+    background: var(--wallregi-background-dark);
+    border-color: var(--wallregi-border-dark);
+    color: var(--wallregi-secondary-color);
+}
+
+
+.header_wrapper {
+    display: flex;
+    align-items: center;
+    gap: 3%;
+}
+
+
+/* Loading spinner styles  */
+#btnSelectYesDelete,
+#wallregi_new_giftcard_form [type="submit"] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+}
+
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(0, 0, 0, 0.2);
+    border-top: 3px solid #000;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+
+#wallregi_dashboard .button-primary {
+    background: var(--wallregi-background-dark) !important;
+    border-color: var(--wallregi-border-dark) !important;
+    color: var(--wallregi-secondary-color) !important;
+    transition: all .3s ease-in;
+    font-size: 13px;
+}
+#wallregi_dashboard .button-primary:hover {
+    background: #2271b1 !important;
+    border-color: #2271b1 !important;
+    color: var(--wallregi-secondary-color) !important;
+}
+
+
+/* General Settings Styles  */
+.wallregi_genneral_card tr.wallregi-form-field{
+    display: flex;
+    flex-direction: column;
+}
+.wallregi_genneral_card tr.wallregi-form-field th{
+    padding: 0;
+}
+.wallregi_genneral_card tr.wallregi-form-field td{
+    padding: 10px 0;
+}
+
+/* image preview styles  */
+
+.wallregi_image_preview {
+    position: relative;
+    max-width: 150px;
+    margin-top: 20px;
+}
+.wallregi_image_preview > img{
+    width: 100%;
+    height: 100%;
+    border: 2px solid var(--wallregi-background-dark);
+}
+
+span#remove_bg_image_btn {
+    position: absolute;
+    top: 0px;
+    right: 0px;
+    z-index: 2;
+    width: 24px;
+    height: 24px;
+    font-size: 16px;
+    border-radius: 50px;
+    box-shadow: var(--wallregi-shadow-inner);
+    background-color: #ddd;
+    align-items: center;
+    justify-content: center;
+}
+
+/* =====================================
+ADMIN NOTICES STYLES FOR ADMIN PANEL START  
+=======================================*/
+
+/* Admin Notice Styles Here  */
+
+div#wallregi_dashboard .wrap {
+    margin: 0;
+}
+div#wallregi_dashboard .notice,
+#wallregi_new_giftcard_form .notice {
+    margin: 32px;
+    padding: 10px 20px;
+    border-radius: 6px;
+    background: #f7fbe9;
+    color: #6e861d;
+}
+div#wallregi_dashboard .notice.updated,
+#wallregi_new_giftcard_form .notice.updated {
+    border-left-color: #7f55b3;
+}
+div#wallregi_dashboard .notice-dismiss, 
+#wallregi_new_giftcard_form .notice-dismiss {
+    cursor: pointer;
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #989a92;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .3s ease-in-out;
+}
+div#wallregi_dashboard .notice-dismiss:hover,
+#wallregi_new_giftcard_form .notice-dismiss:hover {
+    background: #dfecb2;
+   
+}
+div#wallregi_dashboard .notice-dismiss::before,
+#wallregi_new_giftcard_form .notice-dismiss::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    border-radius: 50%;
+    opacity: 0;
+    box-shadow: 0 0 0 5px;
+    color: inherit;
+
+}
+
+/* =====================================
+ADMIN NOTICES STYLES FOR ADMIN PANEL END  
+=======================================*/
+
+
+
+/* dashboard page title style  */
+.wallregi_page_title {
+    font-size: 24px;
+    font-weight: 500;
+    display: block;
+    margin: 10px 0px;
+}
+
+.wallregi_flex_wrap{
+    display: flex;
+    flex-direction: column-reverse;
+}
+/* =================================================
+EMAIL SETTINGS SECTION STYLES FOR ADMIN PANEL START  
+=======================================*/
+
+/* Email Placeholder Text Drag & Drop Styles  */
+.wallregi-placeholder-tag {
+    background: #f0f0f0;
+    border: 1px solid #ccc;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: grab;
+    user-select: none;
+}
+.wallregi-placeholder-tag:active {
+    cursor: grabbing;
+}
+table#wallregi_email_settings ,
+table#wallregi_email_settings .placeholder_data{
+    position: relative;
+}
+#wallregi-toast {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* ===============================================
+EMAIL SETTINGS SECTION STYLES FOR ADMIN PANEL END  
+=======================================*/
+
+/* ==================================
+PREMIUM SECTION STYLES FOR ADMIN PANEL START  
+=======================================*/
+.wallregi_premium_flex_row{
+    display: flex;
+    gap: 1%;
+}
+.wallregi_premium_flex_row > .left_column{
+    flex-basis: 50%;
+}
+.wallregi_premium_flex_row > .right_column{
+    flex: 1;
+}
+
+/* ==================================
+PREMIUM SECTION STYLES FOR ADMIN PANEL END  
+=======================================*/
+
+
+/* ==================================
+SUPPORT SECTION FOR ADMIN PANEL START  
+=======================================*/
+.quick-support-wrapper {  
+    background: #fff;  
+    border-radius: 12px;  
+    padding: 30px;  
+    margin-top: 30px;  
+    box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.1);  
+    max-width: 900px;  
+    margin-left: auto;  
+    margin-right: auto;
+}
+.quick-support-wrapper h2 {  
+    font-size: 24px;  
+    font-weight: bold;  
+    margin-bottom: 25px;  
+    color: #333;  
+    text-align: center;
+}
+.container-for-support {  
+    display: flex;  
+    justify-content: center;  
+    padding: 20px;
+}
+.grid-support {  
+    display: grid;  
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); /* Auto grid with min-width */  
+    gap: 20px; /* Space between items */ 
+    width: 100%;
+}
+.support-item {  
+    background: #f1f5f9;
+    padding: 20px;  
+    border-radius: 8px;  
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.support-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+.support-item strong {  
+    font-size: 18px;  
+    color: #333;  
+    display: block;  
+    margin-bottom: 8px;
+}
+.support-item span.dashicons {
+    color: #7d60a9;
+}
+.support-item a {  
+    color: #0073aa;  
+    font-weight: bold;  
+    text-decoration: none;
+}
+.support-item a:hover {  
+    color: #00a0d2;  
+    text-decoration: underline;
+}
+.support-item p {  
+    font-size: 14px;  
+    color: #666;  
+    margin-top: 8px;  
+    line-height: 1.5;
+}
+
+/* ==================================
+SUPPORT SECTION FOR ADMIN PANEL END  
+=======================================*/
+
+
+/* Pagination styles  */
+
+ul.pagination {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+    justify-content: center;
+    gap: 5px;
+}
+
+ul.pagination li {
+    margin: 0;
+}
+
+ul.pagination li a {
+    display: block;
+    padding: 8px 14px;
+    text-decoration: none;
+    background-color: #f1f1f1;
+    color: #0073aa;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+ul.pagination li a:hover {
+    background-color: #0073aa;
+    color: #fff;
+}
+
+ul.pagination li.active a {
+    background-color: #0073aa;
+    color: #fff;
+    border-color: #0073aa;
+    font-weight: bold;
+}
+
+
+/* ==================================
+STATUS SECTION FOR ADMIN PANEL START  
+=======================================*/
+
+.wallregi_giftcard_table_status{
+    border-bottom: 1px solid #ddd;
+}
+
+.table_panel{
+    padding: 30px 60px;
+}
+.table_panel .panel_rows{
+   display: flex;
+   align-items: center;
+}
+
+.sec_flexbox {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+
+/* Manual Created Giftcard Form Styles  */
+
+.required-field {
+    color: red;
+    font-weight: bold;
+}
+
+.wallregi_coupon_wrapper {
+    width: 100%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.wallregi_input_wrapper {
+    width: 18rem;
+    display: inline-block;
+}
+
+.wallregi_input_wrapper .wallregi_input,
+.wallregi_input_wrapper .wallregi_textarea {
+    padding-right: 10px; 
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.input_item_box.item_left {
+    width: 35%;
+    display: inline-block;
+    position: relative;
+}
+.input_item_box > .wallregi_input{
+   width: 100%;
+}
+.wallregi_coupon_wrapper .wallregi_button_groups{
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+}
+.wallregi_coupon_wrapper .wallregi_button_groups .wallregi_auto_generator {
+    width: 25%;
+    display: inline-block;
+    padding: 4px 15px;
+    text-transform: capitalize;
+    border-radius: 5px;
+    outline: none;
+    border: 1px solid blue;
+    cursor: pointer;
+}
+
+/* Spinner */
+.wallregi_spinner {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    pointer-events: none;
+    color: #666;
+}
+
+.wallregi_spinner .dashicons {
+    font-size: 16px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: translateY(-50%) rotate(0deg); }
+    100% { transform: translateY(-50%) rotate(360deg); }
+}
+
+/* Status Icons */
+.giftcard_status_icon {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px;
+}
+
+.giftcard_status_icon .dashicons-yes {
+    color: green;
+}
+
+.giftcard_status_icon .dashicons-no {
+    color: red;
+}
+
+
+
+
+/* tooltip styles  */
+
+.wallregi_tooltip_box {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+}
+
+.tooltipicon {
+    background-color: #7f54b3;
+    color: #fff;
+    font-weight: bold;
+    padding: 4px 8px;
+    border-radius: 50%;
+    font-size: 14px;
+    text-align: center;
+    display: inline-block;
+    line-height: 1;
+}
+
+.tooltiptext {
+    visibility: hidden;
+    width: 180px;
+    background-color: #333;
+    color: #fff;
+    text-align: left;
+    padding: 8px 12px;
+    border-radius: 6px;
+    position: absolute;
+    z-index: 10;
+    bottom: 125%; /* position above */
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    font-size: 13px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.tooltiptext::after {
+    content: "";
+    position: absolute;
+    top: 100%; /* Arrow below tooltip */
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 6px;
+    border-style: solid;
+    border-color: #333 transparent transparent transparent;
+}
+
+.wallregi_tooltip_box:hover .tooltiptext {
+    visibility: visible;
+    opacity: 1;
+}
+
+
+/* Custom Expriy Date Design  */
+
+.wallregi_input_wrapper input[type=number].small-text{
+    width: 100%;
+}
+.wallregi_input_wrapper .expiry_duration{
+    width: 100%;
+}
+.wallregi_or_seperator {
+    text-align: left;
+    padding: 10px 0px;
+    font-weight: bold;
+}
+
+
+/* Loading Spinner Animation  */
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.loading-spinner {
+    vertical-align: middle;
+}
+
+/* Dashboard Table Status Column Data Styles  */
+.status-label {
+    font-weight: bold;
+    padding: 4px 8px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.status-active {
+    color: #2e7d32;
+    background-color: #e8f5e9;
+}
+
+.status-used {
+    color: #f57c00;
+    background-color: #fff3e0;
+}
+
+.status-expired {
+    color: #c62828;
+    background-color: #ffebee;
+}
+
+.status-cancelled {
+    color: #6d4c41;
+    background-color: #efebe9;
+}
+
+.status-unknown {
+    color: #616161;
+    background-color: #eeeeee;
+}
+
+
+/* PDF Thumbnail Styles  */
+.wallregi_show_pdf_thumbnail {
+  margin-top: 15px;
+  display: inline-block; 
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  width: 150px;
+  height: 150px;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.wallregi_show_pdf_thumbnail img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 3px;
+}
+
+.wallregi_show_pdf_thumbnail .remove_image {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: rgba(255, 255, 255, 0.8);
+  color: #b32d2e;
+  font-size: 20px;
+  line-height: 20px;
+  width: 24px;
+  height: 24px;
+  text-align: center;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  box-shadow: 0 0 4px rgba(0,0,0,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wallregi_show_pdf_thumbnail .remove_image:hover {
+  background: #b32d2e;
+  color: #fff;
+}
+
+
+/* Logo text style  */
+.wallregi_sidebar_header .plugin_logo {
+    font-size: 24px;
+    font-weight: 700;
+    display: inline-block;
+    text-decoration: none;
+    color: #7d60a9;
+    text-transform: uppercase;
+    transition: all .3s ease-in;
+}
+.wallregi_sidebar_header .plugin_logo:hover {
+    color: #8262b2;
+}

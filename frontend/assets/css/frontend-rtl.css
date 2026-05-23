@@ -1,0 +1,42 @@
+/**
+ * RTL overrides for Gift Rocket frontend (loaded when is_rtl()).
+ */
+
+.wallregi_left__contents {
+	padding-right: 0;
+	padding-left: var(--wallregi-spacing-sm);
+}
+
+.wallregi_usage_coupon_list .coupon_item_left {
+	margin-right: 0;
+	margin-left: 10px;
+}
+
+.coupon_item_left > .coupon_code {
+	margin-right: 0;
+	margin-left: 5px;
+}
+
+.wallregi_giftcard_form .wallregi_form_row .wallregi_form_label {
+	text-align: right;
+}
+
+.wallregi_my_account_gift_cards .wallregi_giftcard_table th,
+.wallregi_my_account_gift_cards .wallregi_giftcard_table td {
+	text-align: right;
+}
+
+.wallregi_edit_cart_modal,
+.wallregi_edit_cart_modal_wrapper {
+	direction: rtl;
+	text-align: right;
+}
+
+.wallregi_edit_cart_modal .wallregi_form_row label,
+.wallregi_edit_cart_modal .wallregi_title {
+	text-align: right;
+}
+
+.wallregi_giftcard_product .wallregi_giftcard__row {
+	direction: rtl;
+}
