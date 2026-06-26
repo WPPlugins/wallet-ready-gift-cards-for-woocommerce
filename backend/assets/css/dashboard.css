@@ -917,6 +917,35 @@ STATUS SECTION FOR ADMIN PANEL START
     background-color: #efebe9;
 }
 
+.status-pending {
+    color: #1565c0;
+    background-color: #e3f2fd;
+}
+
+.status-email-sent {
+    color: #2e7d32;
+    background-color: #e8f5e9;
+}
+
+.status-email-failed {
+    color: #c62828;
+    background-color: #ffebee;
+}
+
+.status-sms-sent {
+    color: #2e7d32;
+    background-color: #e8f5e9;
+}
+
+.status-sms-failed {
+    color: #c62828;
+    background-color: #ffebee;
+}
+
+.wallregi_scheduled_deliveries_table .column-actions .button {
+    margin: 0 4px 4px 0;
+}
+
 .status-unknown {
     color: #616161;
     background-color: #eeeeee;

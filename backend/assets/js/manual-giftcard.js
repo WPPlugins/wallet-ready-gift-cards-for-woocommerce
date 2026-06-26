@@ -21,7 +21,6 @@ jQuery(document).ready(function ($) {
         }
     });
 
-
     preferredPicker = $(".preferred_date_time").flatpickr({
         enableTime: true,
         dateFormat: "Y-m-d H:i",
@@ -187,6 +186,8 @@ function wallregiManualGiftCardCreated(form) {
     let selectExpiryDate = form['wallregi_giftcard_expiry_date'];
     let recipientName = form['wallregi_recipient_name'];
     let recipientEmail = form['wallregi_recipient_email'];
+    let recipientPhone = form['wallregi_recipient_phone'];
+    let deliveryChannel = form['wallregi_delivery_channel'];
     let senderName = form['wallregi_sender_name'];
     let wallregiMessage = form['wallregi_message'];
     let preferredDateTime = form['wallregi_preferred_date_time'];
@@ -231,14 +232,21 @@ function wallregiManualGiftCardCreated(form) {
     const strings = (typeof wallregi_manual_giftcard_obj !== 'undefined' && wallregi_manual_giftcard_obj.strings) ? wallregi_manual_giftcard_obj.strings : {
         couponCodeRequired: 'Coupon Code is required.',
         couponCodeLength: 'Coupon code must be between 5 and 19 characters long.',
-        couponCodePattern: 'Coupon code must be 5–19 characters, include both letters and numbers required, (hyphens (-) or underscores (_) optional).',
+        couponCodePattern: (typeof wallregi_manual_giftcard_obj !== 'undefined' && wallregi_manual_giftcard_obj.codeFormatType === 'digits')
+            ? 'Coupon code must be 5–19 characters, digits only (hyphens (-) or underscores (_) optional).'
+            : 'Coupon code must be 5–19 characters, include both letters and numbers required, (hyphens (-) or underscores (_) optional).',
         initialAmountRequired: 'Please enter a valid initial coupon amount.',
         currentBalanceRequired: 'Please enter a valid current coupon balance.',
         expiryDateRequired: 'Please select a valid expiry date',
         emailRequired: 'Please enter a valid email address.',
         receiverNameRequired: 'Receiver name is required.',
         senderNameRequired: 'Sender name is required.',
+        phoneRequired: 'Please enter a valid recipient phone number.',
     };
+
+    const selectedChannel = deliveryChannel ? String(deliveryChannel.value || 'email') : 'email';
+    const needsEmail = selectedChannel === 'email' || selectedChannel === 'both';
+    const needsPhone = selectedChannel === 'sms' || selectedChannel === 'both';
 
     if (!isCouponDisabled && couponCodeEl) {
         cleanedCode = couponCodeEl.value.trim().replace(/\s+/g, '-').toUpperCase();
@@ -248,13 +256,19 @@ function wallregiManualGiftCardCreated(form) {
             isValid = false;
         }
         // Check length
-        else if (couponCodeEl.value.length < 5 || couponCodeEl.value.length >= 20) {
-            wallregiShowValidationError(couponCodeEl, strings.couponCodeLength);
+        else if (cleanedCode.length < wallregiGiftcardCodeMinLength() || cleanedCode.length > wallregiGiftcardCodeMaxLength()) {
+            wallregiShowValidationError(
+                couponCodeEl,
+                wallregiFormatLocalizedString(strings.couponCodeLength, [ wallregiGiftcardCodeMinLength(), wallregiGiftcardCodeMaxLength() ])
+            );
             isValid = false;
         }
         // Check pattern
         else if (!wallregiIsValidCouponCode(cleanedCode)) {
-            wallregiShowValidationError(couponCodeEl, strings.couponCodePattern);
+            wallregiShowValidationError(
+                couponCodeEl,
+                strings.couponCodePattern
+            );
             isValid = false;
         }
     }
@@ -277,10 +291,19 @@ function wallregiManualGiftCardCreated(form) {
         isValid = false;
     }
 
-    // Validate email
-    if (recipientEmail.value.trim() === '' || !wallregiIsValidEmail(recipientEmail.value.trim())) {
+    // Validate email when required by delivery method
+    if (needsEmail && recipientEmail && (recipientEmail.value.trim() === '' || !wallregiIsValidEmail(recipientEmail.value.trim()))) {
         wallregiShowValidationError(recipientEmail, strings.emailRequired);
         isValid = false;
+    }
+
+    // Validate phone when required by delivery method
+    if (needsPhone && recipientPhone) {
+        const phoneValue = recipientPhone.value.trim().replace(/[^\d+]/g, '');
+        if (phoneValue === '' || phoneValue.charAt(0) !== '+' || phoneValue.length < 9) {
+            wallregiShowValidationError(recipientPhone, strings.phoneRequired);
+            isValid = false;
+        }
     }
 
     // Validate Receiver Name
@@ -316,7 +339,9 @@ function wallregiManualGiftCardCreated(form) {
         current_amount: couponCurrentBalance.value.trim(),
         expiry_period: selectExpiryDate.value.trim(),
         receipent_name: recipientName.value.trim(),
-        receipent_email: recipientEmail.value.trim(),
+        receipent_email: recipientEmail ? recipientEmail.value.trim() : '',
+        receipent_phone: recipientPhone ? recipientPhone.value.trim() : '',
+        delivery_channel: selectedChannel,
         sender_name: senderName.value.trim(),
         message: wallregiMessage.value.trim(),
         preferred_date_time: preferredDateTimeValue,
@@ -429,6 +454,27 @@ function wallregiManualGiftCardCreated(form) {
     return false; 
 }
 
+// Helper: read configured manual gift card code length limits from localized script data.
+function wallregiGiftcardCodeMinLength() {
+    return (typeof wallregi_manual_giftcard_obj !== 'undefined' && wallregi_manual_giftcard_obj.codeMinLength)
+        ? parseInt(wallregi_manual_giftcard_obj.codeMinLength, 10)
+        : 5;
+}
+
+function wallregiGiftcardCodeMaxLength() {
+    return (typeof wallregi_manual_giftcard_obj !== 'undefined' && wallregi_manual_giftcard_obj.codeMaxLength)
+        ? parseInt(wallregi_manual_giftcard_obj.codeMaxLength, 10)
+        : 19;
+}
+
+function wallregiFormatLocalizedString(template, values) {
+    let output = String(template || '');
+    values.forEach((value, index) => {
+        output = output.replace(new RegExp('%' + (index + 1) + '\\$[ds]', 'g'), String(value));
+    });
+    return output;
+}
+
 function wallregiShowValidationError(element, message) {
     // Check if next sibling exists and doesn't already have the error class
     if (!element.nextElementSibling || !element.nextElementSibling.classList.contains('wallregi_error_mgs')) {
@@ -447,11 +493,21 @@ function wallregiIsValidEmail(email) {
     return emailRegex.test(email);
 }
 
-// Helper function: simple coupon code validation (letters, numbers, hyphens, underscores)
+function wallregiGiftcardCodeFormatType() {
+    return (typeof wallregi_manual_giftcard_obj !== 'undefined' && wallregi_manual_giftcard_obj.codeFormatType === 'digits')
+        ? 'digits'
+        : 'mixed';
+}
+
+// Helper function: coupon code validation (respects configured digits-only vs mixed format).
 function wallregiIsValidCouponCode(code) {
-    // 5–19 characters, must include at least one letter and one number
-    // allowed characters: letters, numbers, -, _
-    const regex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9_-]{5,19}$/;
+    const min = wallregiGiftcardCodeMinLength();
+    const max = wallregiGiftcardCodeMaxLength();
+    if (wallregiGiftcardCodeFormatType() === 'digits') {
+        const regex = new RegExp('^(?=.*\\d)[0-9_-]{' + min + ',' + max + '}$');
+        return regex.test(code);
+    }
+    const regex = new RegExp('^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z0-9_-]{' + min + ',' + max + '}$');
     return regex.test(code);
 }
 
@@ -622,6 +678,39 @@ function wallregi_toggle_custom_expiry(checkbox, event) {
 
     
 }
+
+function wallregiSyncManualDeliveryFields(selectEl) {
+    const channel = selectEl ? String(selectEl.value || 'email') : 'email';
+    const needsEmail = channel === 'email' || channel === 'both';
+    const needsPhone = channel === 'sms' || channel === 'both';
+    const emailRow = document.getElementById('wallregi_recipient_email');
+    const phoneRow = document.getElementById('wallregi_recipient_phone');
+    const emailMarker = document.querySelector('.wallregi-email-required-marker');
+    const phoneMarker = document.querySelector('.wallregi-phone-required-marker');
+
+    if (emailRow) {
+        emailRow.style.display = needsEmail ? '' : 'none';
+    }
+    if (phoneRow) {
+        phoneRow.style.display = needsPhone ? '' : 'none';
+    }
+    if (emailMarker) {
+        emailMarker.style.display = needsEmail ? '' : 'none';
+    }
+    if (phoneMarker) {
+        phoneMarker.style.display = needsPhone ? '' : 'none';
+    }
+}
+
+jQuery(document).ready(function () {
+    const deliverySelect = document.getElementById('wallregi_delivery_channel');
+    if (deliverySelect) {
+        wallregiSyncManualDeliveryFields(deliverySelect);
+        deliverySelect.addEventListener('change', function () {
+            wallregiSyncManualDeliveryFields(deliverySelect);
+        });
+    }
+});
 
 
 

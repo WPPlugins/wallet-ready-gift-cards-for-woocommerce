@@ -2,9 +2,9 @@
 Contributors: wooxperto
 Tags: gift card, gift certificates, gift vouchers, woocommerce gift card, store credit
 Requires at least: 6.5
-Tested up to: 7.0
+Tested up to: 6.9
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -18,7 +18,7 @@ Configure the free plugin under **GiftRocket → Gift Cards** (General, gift car
 
 **Useful links**
 
-=[Live demo](https://giftcard.webcartisan.com/) [Documentation](https://giftrocketwp.com/docs/) [Pro information](https://www.webcartisan.com/products/gift-card-for-woocommerce/)=
+=[Live demo](https://demo.giftrocketwp.com) [Documentation](https://giftrocketwp.com/docs/) [Pro information](https://www.webcartisan.com/products/gift-card-for-woocommerce/)=
 
 = Free features (this plugin) =
 
@@ -257,3 +257,6 @@ If you enable **GiftRocket → AI** with a valid Pro license, your store sends p
 * Optional billing/shipping recipient at checkout; RTL companion styles; 130+ translation locale stubs.
 * Pro add-on (separate plugin): licensed checkout edit, buyer images, presets, partial redeem, order limits, bulk CSV, expiry reminders, balance exports, REST lookup, and multi-provider AI assistant with credits and customizable messages.
 * Documentation: `readme.txt`, `docs/site/` user and developer guides, and `docs/EXTENSIONS-ROADMAP.md` aligned with shipped free vs Pro behavior.
+
+= 1.0.1 =
+* Gift card claim case sensitive issue fixed

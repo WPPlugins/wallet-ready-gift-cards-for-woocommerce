@@ -14,13 +14,14 @@ if (!defined('ABSPATH')) {
 $wallregi_white_shades   = [ '#ffffff', '#fff5ee', '#e2dfd2', '#fcf5e5', '#faf9f6', '#f8fafb', '#fefefe', '#fffff0', '#f0ead6', 'f9f6ee', 'f5f5dc', '#edeade' ];
 $wallregi_background_css = '';
 $wallregi_text_css       = '';
+$wallregi_para_color     = esc_attr( $wallregi_settings['para_color'] ?? ( $wallregi_defaults['para_color'] ?? '#9d9d9d' ) );
 
 // Build background and text styles
 if ( $wallregi_settings['background_style'] === 'solid' ) {
     $wallregi_bg_color       = strtolower( $wallregi_settings['solid_color'] );
     $wallregi_background_css = 'background: ' . esc_attr( $wallregi_bg_color ) . ';';
 
-    $wallregi_text_css = in_array( $wallregi_bg_color, $wallregi_white_shades, true ) ? 'rgba(51,51,51,1)' : esc_attr( $wallregi_settings['para_color'] );
+    $wallregi_text_css = in_array( $wallregi_bg_color, $wallregi_white_shades, true ) ? 'rgba(51,51,51,1)' : $wallregi_para_color;
 
 } elseif ( $wallregi_settings['background_style'] === 'gradient' ) {
     $wallregi_start  = strtolower( $wallregi_settings['gradient_start'] );
@@ -36,15 +37,15 @@ if ( $wallregi_settings['background_style'] === 'solid' ) {
 
     $wallregi_text_css = ( in_array( $wallregi_start, $wallregi_white_shades, true ) || in_array( $wallregi_middle, $wallregi_white_shades, true ) || in_array( $wallregi_end, $wallregi_white_shades, true ) )
         ? 'rgba(51,51,51,1)'
-        : esc_attr( $wallregi_settings['para_color'] );
+        : $wallregi_para_color;
 
 } elseif ( $wallregi_settings['background_style'] === 'image' ) {
-    $wallregi_bg_url = ! empty( $wallregi_settings['bg_image_url'] ) ? $wallregi_settings['bg_image_url'] : $wallregi_defaults['bg_image_url'];
+    $wallregi_bg_url = ! empty( $wallregi_settings['bg_image_url'] ) ? $wallregi_settings['bg_image_url'] : ( $wallregi_defaults['bg_image_url'] ?? '' );
     $wallregi_background_css = 'background-image: url(' . esc_url( $wallregi_bg_url ) . ');';
-    $wallregi_text_css = esc_attr( $wallregi_settings['para_color'] );
+    $wallregi_text_css = $wallregi_para_color;
 
 } else {
-    $wallregi_text_css = esc_attr( $wallregi_settings['para_color'] );
+    $wallregi_text_css = $wallregi_para_color;
 }
 
 $wallregi_background_css .= 'background-repeat: no-repeat;';

@@ -126,7 +126,7 @@ $wallregi_show_new_form = (
 
                             <?php 
                                 }
-                            elseif (in_array($wallregi_field['type'], ['text', 'email', 'number', 'date'], true)) : 
+                            elseif (in_array($wallregi_field['type'], ['text', 'email', 'number', 'date', 'tel'], true)) :
                             ?>
                                 <div class="wallregi_input_wrapper">
                                     <input

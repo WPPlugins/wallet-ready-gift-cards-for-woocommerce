@@ -22,6 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                     // Define the allowed tabs and their corresponding file paths
                     $tabs = [
                         'wallregi_dashboard' => 'backend/templates/dashboard/dashboard.php',
+                        'wallregi_scheduled_deliveries' => 'backend/templates/dashboard/scheduled-deliveries.php',
                         'new_giftcard'    => 'backend/templates/dashboard/manual-giftcards/manual-giftcards.php',
                         'wallregi_general'   => 'backend/templates/settings/unified-settings-hub.php',
                         'wallregi_form'      => 'backend/templates/settings/unified-settings-hub.php',

@@ -284,7 +284,8 @@ $wallregi_gift_cards = $wpdb->get_results(
                                 </a>
                                 <?php
                                 $wallregi_pass_link_trim = trim( (string) $wallregi_passLink );
-                                if ( '' === $wallregi_pass_link_trim ) :
+                                $wallregi_use_epass_issue = ( ! function_exists( 'wallregi_wallet_should_use_epasscard' ) || wallregi_wallet_should_use_epasscard() );
+                                if ( '' === $wallregi_pass_link_trim && $wallregi_use_epass_issue ) :
                                     ?>
                                     <button
                                         type="button"
@@ -300,7 +301,10 @@ $wallregi_gift_cards = $wpdb->get_results(
                                 ?>
                                 <?php
                                 // phpcs:ignore
-                                do_action('wallregi_epass_generate_button', $wallregi_passLink, $wallregi_gift_card['id']); ?>
+                                do_action('wallregi_epass_generate_button', $wallregi_passLink, $wallregi_gift_card['id']);
+                                // phpcs:ignore
+                                do_action( 'wallregi_giftcard_dashboard_wallet_actions', $wallregi_gift_card );
+                                ?>
                                 <span class="dashicons dashicons-trash"></span>
                             </td>
                             

@@ -71,6 +71,10 @@ class WALLREGI_Wallet_Epass_Product_Admin {
 			return;
 		}
 
+		if ( function_exists( 'wallregi_wallet_provider_is_gifttowallet' ) && wallregi_wallet_provider_is_gifttowallet() ) {
+			return;
+		}
+
 		if ( ! function_exists( 'wallregi_wallet_epass_is_api_configured' ) ) {
 			$api_file = WALLREGI_PLUGIN_DIR . 'includes/class-wallregi-wallet-epass-public-api.php';
 			if ( file_exists( $api_file ) ) {

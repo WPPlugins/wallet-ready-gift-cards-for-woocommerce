@@ -19,7 +19,7 @@ if ( ! function_exists( 'is_plugin_active' ) ) {
 if ( is_plugin_active( 'wallet-ready-gift-cards-for-woocommerce-pro/wallet-ready-gift-cards-for-woocommerce-pro.php' ) ) {
 	$wallregi_pro_cta_label = __( 'Activate your Pro license', 'wallet-ready-gift-cards-for-woocommerce' );
 } else {
-	$wallregi_pro_cta_label = __( 'Get Gift Rocket Pro', 'wallet-ready-gift-cards-for-woocommerce' );
+	$wallregi_pro_cta_label = __( 'Get GiftRocket Pro', 'wallet-ready-gift-cards-for-woocommerce' );
 }
 ?>
 <div class="wrap wallregi-pro-placeholder-screen">
@@ -31,7 +31,7 @@ if ( is_plugin_active( 'wallet-ready-gift-cards-for-woocommerce-pro/wallet-ready
 	<div class="wallregi-pro-placeholder-card">
 		<p><?php echo esc_html( $wallregi_pro_placeholder_description ); ?></p>
 		<p class="description">
-			<?php esc_html_e( 'This feature is part of Gift Rocket Pro. Install and activate a valid license to use it on this site.', 'wallet-ready-gift-cards-for-woocommerce' ); ?>
+			<?php esc_html_e( 'This feature is part of GiftRocket Pro. Install and activate a valid license to use it on this site.', 'wallet-ready-gift-cards-for-woocommerce' ); ?>
 		</p>
 		<p>
 			<a href="<?php echo esc_url( $wallregi_pro_cta_url ); ?>" class="button button-primary">

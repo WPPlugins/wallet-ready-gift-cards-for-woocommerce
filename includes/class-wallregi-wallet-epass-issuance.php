@@ -40,6 +40,26 @@ function wallregi_epass_render_dashboard_wallet_button( $pass_link, $giftcard_id
 }
 
 /**
+ * URL for the frontend “Add to Wallet” badge image, or empty if missing.
+ *
+ * @return string
+ */
+function wallregi_epass_get_add_to_wallet_badge_url() {
+	if ( ! defined( 'WALLREGI_PLUGIN_DIR' ) || ! defined( 'WALLREGI_PLUGIN_URL' ) ) {
+		return '';
+	}
+
+	$relative = 'assets/imgs/add-to-wallet.png';
+	$path     = WALLREGI_PLUGIN_DIR . $relative;
+
+	if ( ! is_readable( $path ) ) {
+		return '';
+	}
+
+	return WALLREGI_PLUGIN_URL . $relative;
+}
+
+/**
  * Print wallet CTA anchor (shared markup).
  *
  * @param string               $pass_link HTTPS URL from ePasscard.
@@ -57,6 +77,15 @@ function wallregi_epass_print_wallet_anchor( $pass_link, array $attrs = [] ) {
 		'class'  => 'wallregi-epass-wallet-link',
 	];
 	$attr = array_merge( $defaults, $attrs );
+
+	$use_badge_image = ! is_admin();
+	$badge_url       = $use_badge_image ? wallregi_epass_get_add_to_wallet_badge_url() : '';
+	if ( '' !== $badge_url ) {
+		$attr['class'] = trim( (string) ( $attr['class'] ?? '' ) . ' wallregi-epass-wallet-link--image' );
+	}
+
+	$title = esc_attr__( 'Add to Google / Apple Wallet', 'wallet-ready-gift-cards-for-woocommerce' );
+
 	$html = '<a';
 	foreach ( $attr as $k => $v ) {
 		$name = strtolower( (string) $k );
@@ -66,7 +95,15 @@ function wallregi_epass_print_wallet_anchor( $pass_link, array $attrs = [] ) {
 			$html .= ' ' . esc_attr( (string) $k ) . '="' . esc_attr( (string) $v ) . '"';
 		}
 	}
-	$html .= ' title="Add to Google / Apple Wallet"><span class="dashicons dashicons-smartphone"></span></a>';
+	$html .= ' title="' . $title . '">';
+
+	if ( '' !== $badge_url ) {
+		$html .= '<img src="' . esc_url( $badge_url ) . '" alt="' . $title . '" class="wallregi-epass-wallet-badge" width="120" height="40" loading="lazy" decoding="async" />';
+	} else {
+		$html .= '<span class="dashicons dashicons-smartphone"></span>';
+	}
+
+	$html .= '</a>';
 	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Attributes escaped above.
 	echo $html;
 }
@@ -268,6 +305,10 @@ function wallregi_epass_sync_pass_for_giftcard_row( $giftcard_id ) {
 		return;
 	}
 
+	if ( function_exists( 'wallregi_wallet_should_use_epasscard' ) && ! wallregi_wallet_should_use_epasscard() ) {
+		return;
+	}
+
 	if ( ! function_exists( 'wallregi_wallet_epass_is_api_configured' ) ) {
 		$api = WALLREGI_PLUGIN_DIR . 'includes/class-wallregi-wallet-epass-public-api.php';
 		if ( file_exists( $api ) ) {
@@ -402,6 +443,10 @@ function wallregi_epass_on_giftcard_balance_changed( $giftcard_id, $_context = [
 function wallregi_epass_try_issue_pass_for_giftcard( $giftcard_id, $context = null ) {
 	$giftcard_id = absint( $giftcard_id );
 	if ( $giftcard_id <= 0 ) {
+		return false;
+	}
+
+	if ( function_exists( 'wallregi_wallet_should_use_epasscard' ) && ! wallregi_wallet_should_use_epasscard() ) {
 		return false;
 	}
 

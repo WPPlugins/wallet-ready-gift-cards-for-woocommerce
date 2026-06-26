@@ -116,6 +116,15 @@
             '[email_heading]'    => $email_heading
         ];
 
+        /**
+         * Filter gift card email merge-tag placeholders.
+         *
+         * @param array<string, string> $placeholders  Tag => value.
+         * @param object                $giftcard_data Gift card DB row object.
+         * @param array<string, mixed>  $extra_data    Context from the send action.
+         */
+        $placeholders = apply_filters( 'wallregi_giftcard_email_placeholders', $placeholders, $giftcard_data, is_array( $extra_data ) ? $extra_data : [] );
+
         // Replace in subject, heading, and message
         $subject = str_replace(array_keys($placeholders), array_values($placeholders), $email_subject);
         $heading = str_replace(array_keys($placeholders), array_values($placeholders), $email_heading);
@@ -139,39 +148,69 @@
             }
         }
 
-        // Check if email should be sent conditionally
-        $should_send_email = true;
+        // Check if email should be sent conditionally.
+        $extra_data       = is_array( $extra_data ) ? $extra_data : [];
+        $force_resend     = ! empty( $extra_data['force_resend'] );
+        $should_send_email = wallregi_giftcard_should_send_email_for_channel( $giftcard_data );
 
-        // Skip if already sent
-        if ($giftcard_data->email_status == 1) {
+        /**
+         * Filter whether this gift card email send attempt should proceed.
+         *
+         * @param bool                 $should_send_email Whether to send.
+         * @param object               $giftcard_data     Gift card DB row.
+         * @param array<string, mixed> $extra_data        Send context.
+         */
+        $should_send_email = (bool) apply_filters( 'wallregi_should_send_giftcard_email', $should_send_email, $giftcard_data, $extra_data );
+
+        // Skip if already sent unless an admin explicitly requested a resend.
+        if ( (int) $giftcard_data->email_status === 1 && ! $force_resend ) {
             $should_send_email = false;
         }
 
-        // Send only if allowed
-        if ($should_send_email) {
+        // Send only if allowed.
+        if ( $should_send_email ) {
 
-            // Send the email with or without the PDF attachment
-            $mail_sent = !empty($attachments)
-                ? wp_mail($recipient_email, $subject, $body, $headers, $attachments)
-                : wp_mail($recipient_email, $subject, $body, $headers);
+            // Send the email with or without the PDF attachment.
+            $mail_sent = ! empty( $attachments )
+                ? wp_mail( $recipient_email, $subject, $body, $headers, $attachments )
+                : wp_mail( $recipient_email, $subject, $body, $headers );
 
-
-            // Optional: mark email as sent in database
-            if ($mail_sent) {
+            if ( $mail_sent ) {
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
                 $wpdb->update(
                     wallregi_giftcard_db_table_name(),
-                    ['email_status' => 1, 'sent_at' => current_time('mysql')],
-                    ['giftcard_number' => $giftcard_code],
-                    ['%d', '%s'],
-                    ['%s']
+                    array(
+                        'email_status' => 1,
+                        'sent_at'      => current_time( 'mysql' ),
+                    ),
+                    array( 'giftcard_number' => $giftcard_code ),
+                    array( '%d', '%s' ),
+                    array( '%s' )
+                );
+
+                /**
+                 * Fires after a gift card delivery email was sent successfully.
+                 *
+                 * @param string               $giftcard_code Gift card number.
+                 * @param object               $giftcard_data Gift card DB row object.
+                 * @param array<string, mixed> $extra_data    Context from the send action.
+                 */
+                do_action( 'wallregi_giftcard_email_sent', $giftcard_code, $giftcard_data, $extra_data );
+            } elseif ( $force_resend || (int) $giftcard_data->email_status !== 1 ) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
+                $wpdb->update(
+                    wallregi_giftcard_db_table_name(),
+                    array( 'email_status' => 2 ),
+                    array( 'giftcard_number' => $giftcard_code ),
+                    array( '%d' ),
+                    array( '%s' )
                 );
             }
-            
-            // Delete the PDF file after sending the email
-            if (!empty($pdf_path) && file_exists($pdf_path)) {
-                // phpcs:ignore 
-                @unlink($pdf_path);
+
+            // Delete the PDF file after sending the email.
+            if ( ! empty( $pdf_path ) && file_exists( $pdf_path ) ) {
+                // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+                @unlink( $pdf_path );
             }
         }
 

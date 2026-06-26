@@ -342,7 +342,7 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
             }
 
             $applied_giftcards = WC()->session ? WC()->session->get( 'applied_giftcards', [] ) : [];
-            if ( in_array( $coupon_code, $applied_giftcards, true ) ) {
+            if ( wallregi_is_giftcard_applied_in_session( $coupon_code ) ) {
                 $this->wallregi_throw_store_api_error( 'giftcard_already_applied', __( 'Gift card already applied.', 'wallet-ready-gift-cards-for-woocommerce' ) );
             }
 
@@ -357,6 +357,7 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
 
             $giftcard = $this->wallregi_database_query_data( $coupon_code );
             $this->wallregi_validate_giftcard_for_redemption( $giftcard );
+            $canonical_code = wallregi_get_canonical_giftcard_number( $coupon_code, $giftcard );
 
             $buyer_ui = (bool) apply_filters( 'wallregi_is_buyer_giftcard_redeem_amount_ui_enabled', false );
             $redeem_raw = isset( $data['redeemAmount'] ) ? wp_unslash( (string) $data['redeemAmount'] ) : '';
@@ -382,7 +383,7 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
                         __( 'Please enter a valid amount to redeem.', 'wallet-ready-gift-cards-for-woocommerce-pro' )
                     );
                 }
-                $amount_check = apply_filters( 'wallregi_validate_buyer_redeem_amount_for_apply', true, $coupon_code, $redeem_amount, $giftcard );
+                $amount_check = apply_filters( 'wallregi_validate_buyer_redeem_amount_for_apply', true, $canonical_code, $redeem_amount, $giftcard );
                 if ( is_wp_error( $amount_check ) ) {
                     $ec = $amount_check->get_error_code();
                     $this->wallregi_throw_store_api_error(
@@ -392,25 +393,33 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
                 }
             }
 
-            $applied_giftcards[] = $coupon_code;
+            $applied_giftcards[] = $canonical_code;
             WC()->session->set( 'applied_giftcards', $applied_giftcards );
 
             if ( $buyer_ui && $redeem_amount !== null && $redeem_amount > 0 && function_exists( 'wallregi_session_set_applied_giftcard_buyer_amount' ) ) {
-                wallregi_session_set_applied_giftcard_buyer_amount( $coupon_code, $redeem_amount );
+                wallregi_session_set_applied_giftcard_buyer_amount( $canonical_code, $redeem_amount );
+            }
+
+            if ( WC()->cart ) {
+                WC()->cart->set_session();
             }
 
             WC()->cart->calculate_totals();
 
-            $amount_totals = apply_filters( 'wallregi_validate_applied_giftcard_amount_totals_after_apply', true, $coupon_code );
+            $amount_totals = apply_filters( 'wallregi_validate_applied_giftcard_amount_totals_after_apply', true, $canonical_code );
             if ( is_wp_error( $amount_totals ) ) {
                 if ( function_exists( 'wallregi_revert_applied_giftcard_from_session' ) ) {
-                    wallregi_revert_applied_giftcard_from_session( $coupon_code );
+                    wallregi_revert_applied_giftcard_from_session( $canonical_code );
                 }
                 $err_code = $amount_totals->get_error_code();
                 $this->wallregi_throw_store_api_error(
                     $err_code ? sanitize_key( (string) $err_code ) : 'giftcard_redemption_amount',
                     $amount_totals->get_error_message()
                 );
+            }
+
+            if ( function_exists( 'wallregi_clear_gtw_checkout_error_notices' ) ) {
+                wallregi_clear_gtw_checkout_error_notices();
             }
         }
 
@@ -426,22 +435,35 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
                 $applied_amounts = [];
             }
 
-            $normalized_giftcards = array_map( 'trim', $applied_giftcards );
-            $giftcard_key         = array_search( $coupon_code, $normalized_giftcards, true );
+            $giftcard_key = wallregi_find_applied_giftcard_session_index( $coupon_code, $applied_giftcards );
             if ( false !== $giftcard_key ) {
                 $stored_coupon_code = $applied_giftcards[ $giftcard_key ];
+                do_action( 'wallregi_before_giftcard_remove_from_cart', $stored_coupon_code );
                 unset( $applied_giftcards[ $giftcard_key ] );
-                unset( $applied_amounts[ $stored_coupon_code ], $applied_amounts[ $coupon_code ] );
+                $removed_norm = wallregi_normalize_giftcard_number( $stored_coupon_code );
+                foreach ( array_keys( $applied_amounts ) as $amount_key ) {
+                    if ( wallregi_normalize_giftcard_number( $amount_key ) === $removed_norm ) {
+                        unset( $applied_amounts[ $amount_key ] );
+                    }
+                }
 
                 $buyer = WC()->session ? WC()->session->get( 'applied_giftcard_buyer_amounts', [] ) : [];
                 if ( is_array( $buyer ) ) {
-                    unset( $buyer[ $stored_coupon_code ], $buyer[ $coupon_code ] );
+                    foreach ( array_keys( $buyer ) as $buyer_key ) {
+                        if ( wallregi_normalize_giftcard_number( $buyer_key ) === $removed_norm ) {
+                            unset( $buyer[ $buyer_key ] );
+                        }
+                    }
                     WC()->session->set( 'applied_giftcard_buyer_amounts', $buyer );
                 }
 
                 WC()->session->set( 'applied_giftcards', array_values( $applied_giftcards ) );
                 WC()->session->set( 'applied_giftcard_amounts', $applied_amounts );
                 WC()->cart->calculate_totals();
+            }
+
+            if ( function_exists( 'wallregi_clear_gtw_checkout_error_notices' ) ) {
+                wallregi_clear_gtw_checkout_error_notices();
             }
         }
 
@@ -482,11 +504,17 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
                 $raw_value = wp_unslash( $data[ $field ] );
                 switch ( $field ) {
                     case 'receiver_email':
-                        $email = sanitize_email( $raw_value );
-                        if ( '' === $email || ! is_email( $email ) ) {
-                            $this->wallregi_throw_store_api_error( 'invalid_receiver_email', __( 'Please enter a valid recipient email address.', 'wallet-ready-gift-cards-for-woocommerce' ) );
-                        }
-                        $giftcard_data[ $field ] = $email;
+                        $giftcard_data[ $field ] = sanitize_email( $raw_value );
+                        break;
+                    case 'delivery_channel':
+                        $giftcard_data[ $field ] = function_exists( 'wallregi_sanitize_delivery_channel' )
+                            ? wallregi_sanitize_delivery_channel( $raw_value )
+                            : sanitize_key( $raw_value );
+                        break;
+                    case 'receiver_phone':
+                        $giftcard_data[ $field ] = function_exists( 'wallregi_sanitize_giftcard_phone' )
+                            ? wallregi_sanitize_giftcard_phone( $raw_value )
+                            : sanitize_text_field( $raw_value );
                         break;
                     case 'receiver_message':
                         $giftcard_data[ $field ] = sanitize_textarea_field( $raw_value );
@@ -502,6 +530,14 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
 
             if ( ! empty( $data['thumb_image_url'] ) && ! is_array( $data['thumb_image_url'] ) ) {
                 $giftcard_data['giftcard_image'] = esc_url_raw( wp_unslash( $data['thumb_image_url'] ) );
+            }
+
+            if ( function_exists( 'wallregi_validate_giftcard_cart_edit_delivery' ) ) {
+                $delivery_validated = wallregi_validate_giftcard_cart_edit_delivery( $giftcard_data );
+                if ( is_wp_error( $delivery_validated ) ) {
+                    $this->wallregi_throw_store_api_error( 'invalid_delivery_fields', $delivery_validated->get_error_message() );
+                }
+                $giftcard_data = $delivery_validated;
             }
 
             $cart[ $cart_item_key ]['giftcard_data'] = $giftcard_data;

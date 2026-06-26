@@ -35,13 +35,13 @@ $resume_job    = isset( $wallregi_pro_bulk_resume_job ) && is_array( $wallregi_p
 		if ( $pro_cap ) {
 			printf(
 				/* translators: %d: maximum CSV data rows */
-				esc_html__( 'Your site may import up to %d rows per file (Gift Rocket Pro license active).', 'wallet-ready-gift-cards-for-woocommerce' ),
+				esc_html__( 'Your site may import up to %d rows per file (GiftRocket Pro license active).', 'wallet-ready-gift-cards-for-woocommerce' ),
 				(int) $max_rows
 			);
 		} else {
 			printf(
 				/* translators: %d: maximum CSV data rows */
-				esc_html__( 'Free tier: up to %d rows per file. Activate Gift Rocket Pro for up to 5,000 rows per import.', 'wallet-ready-gift-cards-for-woocommerce' ),
+				esc_html__( 'Free tier: up to %d rows per file. Activate GiftRocket Pro for up to 5,000 rows per import.', 'wallet-ready-gift-cards-for-woocommerce' ),
 				(int) $max_rows
 			);
 		}

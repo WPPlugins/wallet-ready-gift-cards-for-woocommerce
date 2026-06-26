@@ -153,7 +153,7 @@ msgid "🖼️ Recommended Gift Card PDF Image Size: 923×400 px"
 msgstr ""
 
 #: backend/backend.php:710
-msgid "Gift Rocket"
+msgid "GiftRocket"
 msgstr ""
 
 #: backend/backend.php:726
@@ -471,7 +471,7 @@ msgid "Dedicated Gift Card product type for WooCommerce (catalog, product page, 
 msgstr ""
 
 #: backend/templates/all_features/features.php:10
-msgid "Gift Rocket admin: gift card dashboard, search and filters, manual issuance, and balance history tied to orders"
+msgid "GiftRocket admin: gift card dashboard, search and filters, manual issuance, and balance history tied to orders"
 msgstr ""
 
 #: backend/templates/all_features/features.php:11
@@ -735,7 +735,7 @@ msgid "Free plugin: what is included"
 msgstr ""
 
 #: backend/templates/all_features/features.php:104
-msgid "These capabilities ship with Wallet Ready Gift Cards for WooCommerce. Configure them from the WordPress admin under Gift Rocket → Gift Cards (tabs for General, gift card form, PDF & email design, email delivery, extensions, and more)."
+msgid "These capabilities ship with Wallet Ready Gift Cards for WooCommerce. Configure them from the WordPress admin under GiftRocket → Gift Cards (tabs for General, gift card form, PDF & email design, email delivery, extensions, and more)."
 msgstr ""
 
 #: backend/templates/all_features/features.php:114

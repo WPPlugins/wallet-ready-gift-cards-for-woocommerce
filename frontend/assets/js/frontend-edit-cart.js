@@ -6,6 +6,112 @@
 
 let selectedGiftcardPrice = null; // Global variable for selected price
 let currentCartItemKey = '';      // Global variable for current cart item key
+let wallregiActiveEditModal = null;
+
+/**
+ * Resolve the cart edit modal root (handles duplicate markup on block cart/checkout).
+ *
+ * @param {jQuery} [$context] Optional element inside the modal.
+ * @return {jQuery}
+ */
+function wallregiResolveEditModal($context) {
+    if ($context && $context.length) {
+        const $fromContext = $context.closest('#wallregi_giftcard_edit_modal');
+        if ($fromContext.length) {
+            wallregiActiveEditModal = $fromContext.first();
+            return wallregiActiveEditModal;
+        }
+    }
+
+    if (wallregiActiveEditModal && wallregiActiveEditModal.length) {
+        return wallregiActiveEditModal;
+    }
+
+    const $modals = jQuery('#wallregi_giftcard_edit_modal');
+    if ($modals.length === 0) {
+        return jQuery();
+    }
+    if ($modals.length === 1) {
+        wallregiActiveEditModal = $modals.first();
+        return wallregiActiveEditModal;
+    }
+
+    const $visible = $modals.filter(':visible');
+    wallregiActiveEditModal = $visible.length ? $visible.first() : $modals.last();
+    return wallregiActiveEditModal;
+}
+
+function wallregiParseGiftcardEditData(raw) {
+    if (!raw) {
+        return {};
+    }
+    if (typeof raw === 'object') {
+        return raw;
+    }
+    if (typeof raw === 'string') {
+        try {
+            const parsed = JSON.parse(raw);
+            return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (error) {
+            return {};
+        }
+    }
+    return {};
+}
+
+function wallregiGiftcardDeliveryChannelFromData(giftcardData) {
+    if (!giftcardData) {
+        return 'email';
+    }
+    if (giftcardData.delivery_channel) {
+        return String(giftcardData.delivery_channel);
+    }
+    if (giftcardData.deliveryChannel) {
+        return String(giftcardData.deliveryChannel);
+    }
+    return 'email';
+}
+
+function wallregiGiftcardPhoneFromData(giftcardData) {
+    if (!giftcardData) {
+        return '';
+    }
+    if (giftcardData.receiver_phone) {
+        return String(giftcardData.receiver_phone);
+    }
+    if (giftcardData.receiverPhone) {
+        return String(giftcardData.receiverPhone);
+    }
+    return '';
+}
+
+function wallregiDeliveryChannelsConfig() {
+    const config = wallregiCartEditDeliveryConfig();
+    if (config && config.channels) {
+        return config.channels;
+    }
+    return {
+        email: 'email',
+        sms: 'sms',
+        both: 'both',
+        none: 'none',
+    };
+}
+
+function wallregiChannelNeedsEmail(channel, channels) {
+    channels = channels || wallregiDeliveryChannelsConfig();
+    return channel === channels.email || channel === channels.both || channel === 'email' || channel === 'both';
+}
+
+function wallregiChannelNeedsPhone(channel, channels) {
+    channels = channels || wallregiDeliveryChannelsConfig();
+    return channel === channels.sms || channel === channels.both || channel === 'sms' || channel === 'both';
+}
+
+function wallregiGetEditModalInputValue($modal, selectors) {
+    const value = $modal.find(selectors).first().val();
+    return value == null ? '' : String(value).trim();
+}
 
 function wallregiBuildUploadTileHtml(uploadIconUrl) {
     const pro = window.wallregi_ajax_object && window.wallregi_ajax_object.pro_image_upload;
@@ -67,12 +173,18 @@ function wallregiBuildUploadTileHtml(uploadIconUrl) {
  *
  * @param {object} giftcardData Parsed data-giftcard object.
  */
-function wallregiApplyEditModalCheckoutReceiverMode(giftcardData) {
+function wallregiApplyEditModalCheckoutReceiverMode(giftcardData, $context) {
+    const $modal = wallregiResolveEditModal($context);
+    if (!$modal.length) {
+        return;
+    }
+
     const src = giftcardData && giftcardData.checkout_receiver_source
         ? String(giftcardData.checkout_receiver_source).trim()
         : '';
-    const $wrap = jQuery('.wallregi_edit_checkout_receiver_hidden_fields');
-    const $note = jQuery('.wallregi_edit_checkout_receiver_notice');
+    const $wrap = $modal.find('.wallregi_edit_checkout_receiver_hidden_fields');
+    const $note = $modal.find('.wallregi_edit_checkout_receiver_notice');
+    const $deliveryFields = $modal.find('.wallregi_edit_delivery_fields');
     if (!$wrap.length) {
         return;
     }
@@ -84,10 +196,198 @@ function wallregiApplyEditModalCheckoutReceiverMode(giftcardData) {
             : 'Recipient details are taken from your shipping address at checkout and cannot be edited here.');
         $note.text(msg).show();
         $wrap.hide();
+        $deliveryFields.hide();
     } else {
         $note.hide().text('');
         $wrap.show();
+        if (wallregiCartEditDeliveryIsAvailable($modal)) {
+            $deliveryFields.show();
+        } else {
+            $deliveryFields.hide();
+        }
+        wallregiSyncEditModalDeliveryFields($modal);
     }
+}
+
+function wallregiCartEditDeliveryConfig() {
+    return (window.wallregi_ajax_object && wallregi_ajax_object.cart_edit_delivery) || null;
+}
+
+function wallregiCartEditDeliveryIsAvailable($context) {
+    const $modal = wallregiResolveEditModal($context);
+    if ($modal.length && $modal.find('.wallregi_edit_delivery_channel_select').length) {
+        return true;
+    }
+
+    const config = wallregiCartEditDeliveryConfig();
+    return !!(config && config.available);
+}
+
+function wallregiSyncEditModalDeliveryFields($context) {
+    const $modal = wallregiResolveEditModal($context);
+    if (!$modal.length) {
+        return;
+    }
+
+    const $wrap = $modal.find('.wallregi_edit_checkout_receiver_hidden_fields');
+    if ($wrap.length && !$wrap.is(':visible')) {
+        return;
+    }
+
+    const channels = wallregiDeliveryChannelsConfig();
+    const $nameInput = $modal.find('[name="receiver_name"], #edit_receiver_name').first();
+    const $emailInput = $modal.find('[name="receiver_email"], #edit_receiver_email').first();
+    const $emailMark = $modal.find('.wallregi_email_required_mark');
+
+    $nameInput.prop('required', true);
+
+    let needsEmail = true;
+    if (wallregiCartEditDeliveryIsAvailable($modal)) {
+        const $select = $modal.find('.wallregi_edit_delivery_channel_select');
+        const channel = $select.val() || channels.email || 'email';
+        needsEmail = wallregiChannelNeedsEmail(channel, channels);
+        const needsPhone = wallregiChannelNeedsPhone(channel, channels);
+
+        const $phoneItem = $modal.find('.wallregi_edit_recipient_phone_item, .wallregi_recipient_phone_item');
+        const $phoneMark = $modal.find('.wallregi_phone_required_mark');
+        const $phoneInput = $modal.find('.wallregi_edit_receiver_phone_field, .wallregi_receiver_phone_field');
+
+        if ($phoneItem.length) {
+            if (needsPhone) {
+                $phoneItem.show();
+            } else {
+                $phoneItem.hide();
+            }
+        }
+        if ($phoneMark.length) {
+            $phoneMark.css('display', needsPhone ? '' : 'none');
+        }
+        if ($phoneInput.length) {
+            $phoneInput.prop('required', needsPhone);
+            const phoneLabel = $modal.find('.wallregi_receiver_phone_label').get(0);
+            const phoneValue = String($phoneInput.val() || '').trim();
+            if (phoneLabel) {
+                if (needsPhone || phoneValue) {
+                    phoneLabel.classList.add('wallregi_label_floated');
+                } else {
+                    phoneLabel.classList.remove('wallregi_label_floated');
+                }
+            }
+            wallregiSyncEditModalPhoneLabel($modal);
+        }
+    }
+
+    $emailInput.prop('required', needsEmail);
+    if ($emailMark.length) {
+        $emailMark.css('display', needsEmail ? '' : 'none');
+    }
+}
+
+function wallregiSyncEditModalPhoneLabel($context) {
+    const $modal = wallregiResolveEditModal($context);
+    const phoneInput = $modal.find('.wallregi_edit_receiver_phone_field, .wallregi_receiver_phone_field').get(0);
+    if (!phoneInput) {
+        return;
+    }
+    if (typeof window.wallregiHandleInputFocus === 'function' && phoneInput.value.trim()) {
+        window.wallregiHandleInputFocus(phoneInput);
+        const phoneLabel = $modal.find('.wallregi_receiver_phone_label').get(0);
+        if (phoneLabel) {
+            phoneLabel.classList.add('wallregi_label_floated');
+        }
+    } else if (typeof window.wallregiHandleInputBlur === 'function') {
+        window.wallregiHandleInputBlur(phoneInput);
+    }
+}
+
+function wallregiPopulateEditModalDeliveryFields(giftcardData, $context) {
+    const $modal = wallregiResolveEditModal($context);
+    if (!$modal.length || !wallregiCartEditDeliveryIsAvailable($modal)) {
+        return;
+    }
+
+    const channel = wallregiGiftcardDeliveryChannelFromData(giftcardData);
+    const phone = wallregiGiftcardPhoneFromData(giftcardData);
+    const $select = $modal.find('.wallregi_edit_delivery_channel_select');
+
+    const $matching = $select.find('option').filter(function () {
+        return this.value === channel;
+    });
+    if ($matching.length) {
+        $select.val(channel);
+    } else {
+        $select.prop('selectedIndex', 0);
+    }
+
+    $modal.find('.wallregi_edit_receiver_phone_field, #edit_receiver_phone').val(phone);
+    wallregiSyncEditModalDeliveryFields($modal);
+}
+
+function wallregiValidateEditModalDeliveryFields($context) {
+    const $modal = wallregiResolveEditModal($context);
+    if (!$modal.length) {
+        return true;
+    }
+
+    const $wrap = $modal.find('.wallregi_edit_checkout_receiver_hidden_fields');
+    if ($wrap.length && !$wrap.is(':visible')) {
+        return true;
+    }
+
+    const config = wallregiCartEditDeliveryConfig();
+    const messages = (config && config.messages) || {};
+    const generalMessages = (window.wallregi_ajax_object && wallregi_ajax_object.validation_messages) || {};
+    const channels = wallregiDeliveryChannelsConfig();
+    const name = wallregiGetEditModalInputValue($modal, '[name="receiver_name"], #edit_receiver_name');
+    const email = wallregiGetEditModalInputValue($modal, '[name="receiver_email"], #edit_receiver_email');
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    let needsEmail = true;
+    let needsPhone = false;
+
+    if (wallregiCartEditDeliveryIsAvailable($modal)) {
+        const channel = $modal.find('.wallregi_edit_delivery_channel_select').val() || channels.email || 'email';
+        needsEmail = wallregiChannelNeedsEmail(channel, channels);
+        needsPhone = wallregiChannelNeedsPhone(channel, channels);
+    }
+
+    if (name === '') {
+        alert(messages.nameRequired || generalMessages.receiverName || 'Please enter the recipient name.');
+        return false;
+    }
+
+    if (needsEmail && (email === '' || !emailPattern.test(email))) {
+        alert(messages.emailRequired || 'Please enter a valid recipient email for the selected delivery method.');
+        return false;
+    }
+
+    if (!needsEmail && email !== '' && !emailPattern.test(email)) {
+        alert(messages.invalidEmail || 'Please enter a valid recipient email address.');
+        return false;
+    }
+
+    if (needsPhone) {
+        const phoneRaw = wallregiGetEditModalInputValue($modal, '.wallregi_edit_receiver_phone_field, #edit_receiver_phone');
+        const phone = phoneRaw.replace(/[^\d+]/g, '');
+        if (phone === '' || phone.charAt(0) !== '+' || phone.length < 9) {
+            alert(messages.phoneRequired || 'Please enter a recipient phone number for SMS delivery.');
+            return false;
+        }
+    }
+
+    return true;
+}
+
+function wallregiCollectEditModalDeliveryPayload($context) {
+    const $modal = wallregiResolveEditModal($context);
+    if (!$modal.length || !wallregiCartEditDeliveryIsAvailable($modal)) {
+        return {};
+    }
+
+    return {
+        delivery_channel: $modal.find('.wallregi_edit_delivery_channel_select').val(),
+        receiver_phone: wallregiGetEditModalInputValue($modal, '.wallregi_edit_receiver_phone_field, #edit_receiver_phone'),
+    };
 }
 
 
@@ -97,7 +397,9 @@ function wallregiHandleGiftcardEditButtonClick(data, event) {
     event.preventDefault();
 
     currentCartItemKey = jQuery(data).data('cart_item_key');
-    const giftcardData = jQuery(data).data('giftcard');
+    const giftcardData = wallregiParseGiftcardEditData(jQuery(data).data('giftcard'));
+    wallregiActiveEditModal = jQuery('#wallregi_giftcard_edit_modal').last();
+    const $modal = wallregiResolveEditModal();
     const displayPrice = jQuery(data).data('giftcard_price');
     const customPrices = jQuery(data).data('custom_prices');
     const manualPrice = jQuery(data).data('manual_price');
@@ -193,14 +495,16 @@ function wallregiHandleGiftcardEditButtonClick(data, event) {
     jQuery('#edit_email_schedule').val(giftcardData.email_schedule);
     jQuery('#edit_giftcard_image_preview').attr('src', giftcardData.giftcard_image);
 
+    wallregiPopulateEditModalDeliveryFields(giftcardData, $modal);
+
     if (typeof window.wallregiProMountEditModalGreetingPresets === 'function') {
         window.wallregiProMountEditModalGreetingPresets(giftcardData.greeting_presets || null);
     }
 
-    wallregiApplyEditModalCheckoutReceiverMode(giftcardData);
+    wallregiApplyEditModalCheckoutReceiverMode(giftcardData, $modal);
 
     // Show modal
-    jQuery('#wallregi_giftcard_edit_modal').fadeIn();
+    $modal.fadeIn();
 }
 
 
@@ -229,7 +533,9 @@ jQuery(document).ready(function () {
         event.preventDefault();
 
         currentCartItemKey = jQuery(this).data('cart_item_key');
-        const giftcardData = jQuery(this).data('giftcard');
+        wallregiActiveEditModal = jQuery('#wallregi_giftcard_edit_modal').last();
+        const $modal = wallregiResolveEditModal();
+        const giftcardData = wallregiParseGiftcardEditData(jQuery(this).data('giftcard'));
         const displayPrice = jQuery(this).data('giftcard_price');
         const customPrices = jQuery(this).data('custom_prices');
         const manualPrice = jQuery(this).data('manual_price');
@@ -323,14 +629,20 @@ jQuery(document).ready(function () {
         jQuery('#edit_email_schedule').val(giftcardData.email_schedule);
         jQuery('#edit_giftcard_image_preview').attr('src', giftcardData.giftcard_image);
 
+        wallregiPopulateEditModalDeliveryFields(giftcardData, $modal);
+
         if (typeof window.wallregiProMountEditModalGreetingPresets === 'function') {
             window.wallregiProMountEditModalGreetingPresets(giftcardData.greeting_presets || null);
         }
 
-        wallregiApplyEditModalCheckoutReceiverMode(giftcardData);
+        wallregiApplyEditModalCheckoutReceiverMode(giftcardData, $modal);
 
         // Show modal
-        jQuery('#wallregi_giftcard_edit_modal').fadeIn();
+        $modal.fadeIn();
+    });
+
+    jQuery(document).on('change', '.wallregi_edit_delivery_channel_select', function () {
+        wallregiSyncEditModalDeliveryFields(jQuery(this));
     });
 
     // Handle form submission
@@ -338,6 +650,13 @@ jQuery(document).ready(function () {
 
 
 });
+
+
+window.wallregiValidateEditModalDeliveryFields = wallregiValidateEditModalDeliveryFields;
+window.wallregiCollectEditModalDeliveryPayload = wallregiCollectEditModalDeliveryPayload;
+window.wallregiSyncEditModalDeliveryFields = wallregiSyncEditModalDeliveryFields;
+window.wallregiPopulateEditModalDeliveryFields = wallregiPopulateEditModalDeliveryFields;
+window.wallregiResolveEditModal = wallregiResolveEditModal;
 
 
 
@@ -401,10 +720,18 @@ function wallregiHandleUpdateGiftcardFormDataSubmit(event) {
 
     event.preventDefault();
 
-    const form = jQuery('#wallregi_edit_modal_form');
+    if (!wallregiValidateEditModalDeliveryFields(wallregiResolveEditModal())) {
+        return;
+    }
+
+    const $modal = wallregiResolveEditModal();
+    const form = $modal.find('#wallregi_edit_modal_form');
+    if (!form.length) {
+        return;
+    }
     const submitBtn = form.find('.submit_btn');
-    const cartItemthumbUrl = jQuery('#edit_giftcard_gallery .wallregi_item.wallregi_active img').attr('src')
-        || jQuery('#edit_giftcard_image_preview').attr('src');
+    const cartItemthumbUrl = $modal.find('#edit_giftcard_gallery .wallregi_item.wallregi_active img').attr('src')
+        || $modal.find('#edit_giftcard_image_preview').attr('src');
     
 
     // Disable the button and show loading text/spinner
@@ -414,13 +741,14 @@ function wallregiHandleUpdateGiftcardFormDataSubmit(event) {
         action: 'wallregi_update_giftcard_data',
         _wallreginonce: wallregi_ajax_object.nonce,
         cart_item_key: currentCartItemKey,
-        receiver_name: jQuery('#edit_receiver_name').val(),
-        receiver_email: jQuery('#edit_receiver_email').val(),
-        receiver_message: jQuery('#edit_receiver_message').val(),
-        sender_name: jQuery('#edit_sender_name').val(),
-        email_schedule: jQuery('#edit_email_schedule').val(),
+        receiver_name: $modal.find('[name="receiver_name"], #edit_receiver_name').first().val(),
+        receiver_email: $modal.find('[name="receiver_email"], #edit_receiver_email').first().val(),
+        receiver_message: $modal.find('[name="receiver_message"], #edit_receiver_message').first().val(),
+        sender_name: $modal.find('[name="sender_name"], #edit_sender_name').first().val(),
+        email_schedule: $modal.find('[name="email_schedule"], #edit_email_schedule').first().val(),
         thumb_image_url:cartItemthumbUrl,
-        giftcard_price: wallregiResolveEditModalGiftcardPrice()
+        giftcard_price: wallregiResolveEditModalGiftcardPrice(),
+        ...wallregiCollectEditModalDeliveryPayload($modal),
     };
 
     jQuery.ajax({
@@ -431,12 +759,12 @@ function wallregiHandleUpdateGiftcardFormDataSubmit(event) {
             // Optional: show loading spinner
         },
         success: function (response) {
-            if (response.success) {
-                if (jQuery('form.checkout').length) {
-                    jQuery('#wallregi_giftcard_edit_modal').fadeOut();
-                    jQuery(document.body).trigger('update_checkout');
-                } else if (jQuery('.woocommerce-cart-form').length) {
-                    jQuery('#wallregi_giftcard_edit_modal').fadeOut();
+                if (response.success) {
+                    if (jQuery('form.checkout').length) {
+                        $modal.fadeOut();
+                        jQuery(document.body).trigger('update_checkout');
+                    } else if (jQuery('.woocommerce-cart-form').length) {
+                        $modal.fadeOut();
                     jQuery(document.body).trigger('wc_fragment_refresh');
                 } else {
                     location.reload();

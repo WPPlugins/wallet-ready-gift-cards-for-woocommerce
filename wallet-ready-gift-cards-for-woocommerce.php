@@ -2,10 +2,10 @@
 /*
 Plugin Name:        Wallet Ready Gift Cards for WooCommerce
 Description:        A powerful and fully customizable solution for creating, selling, and managing WooCommerce gift cards with features like PDF delivery, personalized messages, image uploads, scheduled emails, and more. Designed, developed, and supported by WebCartisan.
-Version:            1.0.0
+Version:            1.0.1
 Requires at least:  6.5
 Requires PHP:       8.1
-Tested up to:       7.0
+Tested up to:       6.9
 Author:             WebCartisan
 Author URI:         https://webcartisan.com/
 License:            GPL v3 or later
@@ -24,7 +24,7 @@ if ( ! defined( 'WALLREGI_PLUGIN_FILE' ) ) {
 }
 
 if ( ! defined( 'WALLREGI_VERSION' ) ) {
-	define( 'WALLREGI_VERSION', '1.0.0' );
+	define( 'WALLREGI_VERSION', '1.0.1' );
 }
 
 if ( ! defined( 'WALLREGI_PLUGIN_DIR' ) ) {
@@ -43,11 +43,15 @@ wallregi_register_rtl();
 
 // Include necessary files
 require_once plugin_dir_path( __FILE__ ) . 'includes/database-functions.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/wallregi-sms-contract.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/wallregi-giftcard-phone.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/wallregi-admin-menu.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/wallregi-wallet-provider.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/wallregi-pro-capabilities.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wallregi-pro-admin-placeholders.php';
 WALLREGI_Pro_Admin_Placeholders::init();
 require_once plugin_dir_path( __FILE__ ) . 'includes/wallregi-ai-hooks.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/wallregi-giftcard-code.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/wallregi-manual-giftcard-create.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wallregi-bulk-import.php';
 
@@ -221,14 +225,19 @@ if ( wallregi_is_woocommerce_active() ) {
                             <div class="wallregi_edit_checkout_receiver_hidden_fields">
                             <div class="wallregi_modal_form_group">
                                 <div class="wallregi_form_item">
-                                    <label for="edit_receiver_name"><?php echo esc_html($wallregi_settings['name_label']); ?></label>
-                                    <input type="text" id="edit_receiver_name" name="receiver_name" class="wallregi_edit_input">
+                                    <label for="edit_receiver_name"><?php echo esc_html($wallregi_settings['name_label']); ?><span class="wallregi_field_required_mark">*</span></label>
+                                    <input type="text" id="edit_receiver_name" name="receiver_name" class="wallregi_edit_input" required>
                                 </div>
                                 <div class="wallregi_form_item">
-                                    <label for="edit_receiver_email"><?php echo esc_html($wallregi_settings['email_label']); ?></label>
-                                    <input type="email" id="edit_receiver_email" name="receiver_email" class="wallregi_edit_input">
+                                    <label for="edit_receiver_email"><?php echo esc_html($wallregi_settings['email_label']); ?><span class="wallregi_email_required_mark">*</span></label>
+                                    <input type="email" id="edit_receiver_email" name="receiver_email" class="wallregi_edit_input" required>
                                 </div>
                             </div>
+                            <?php
+                            if ( function_exists( 'wallregi_render_cart_edit_delivery_fields' ) ) {
+                                wallregi_render_cart_edit_delivery_fields();
+                            }
+                            ?>
                 
                         <?php
                         /** @see WALLREGI_Pro_Greeting_Presets */

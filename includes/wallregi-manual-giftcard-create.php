@@ -16,9 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return bool
  */
 function wallregi_manual_giftcard_code_format_valid( $code ) {
-	$code = strtoupper( str_replace( ' ', '-', trim( (string) $code ) ) );
+	$valid = wallregi_giftcard_code_format_valid( $code );
 
-	return (bool) preg_match( '/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9_-]{5,19}$/', $code );
+	return (bool) apply_filters( 'wallregi_manual_giftcard_code_format_valid', $valid, $code );
 }
 
 /**
@@ -113,6 +113,8 @@ function wallregi_resolve_manual_giftcard_expiry_input( $input ) {
  *     @type string $preferred_date_time Preferred send datetime; empty or invalid uses {@see wallregi_normalize_giftcard_preferred_datetime()}.
  *     @type string $receipent_name      Recipient display name (DB column spelling).
  *     @type string $receipent_email     Recipient email.
+ *     @type string $receipent_phone     Recipient phone (SMS / both).
+ *     @type string $delivery_channel    email|sms|both|none.
  *     @type string $sender_name         Sender display name.
  *     @type string $message             Greeting / message body.
  *     @type int    $order_id            Optional order link (default 0).
@@ -139,6 +141,8 @@ function wallregi_insert_manual_giftcard( array $args ) {
 		'preferred_date_time'   => '',
 		'receipent_name'        => '',
 		'receipent_email'       => '',
+		'receipent_phone'       => '',
+		'delivery_channel'      => WALLREGI_DELIVERY_CHANNEL_EMAIL,
 		'sender_name'           => '',
 		'message'               => '',
 		'order_id'              => 0,
@@ -187,7 +191,7 @@ function wallregi_insert_manual_giftcard( array $args ) {
 		if ( ! wallregi_manual_giftcard_code_format_valid( $giftcard_number ) ) {
 			return new WP_Error(
 				'wallregi_giftcard_code_invalid',
-				__( 'Gift card code must be 5–19 characters and include both letters and numbers (hyphens and underscores allowed).', 'wallet-ready-gift-cards-for-woocommerce' )
+				wallregi_giftcard_code_format_error_message()
 			);
 		}
 		if ( wallregi_get_giftcard_by_number( $giftcard_number ) ) {
@@ -220,15 +224,35 @@ function wallregi_insert_manual_giftcard( array $args ) {
 
 	$receipent_name  = sanitize_text_field( (string) $args['receipent_name'] );
 	$receipent_email = sanitize_email( (string) $args['receipent_email'] );
+	$receipent_phone = function_exists( 'wallregi_sanitize_giftcard_phone' )
+		? wallregi_sanitize_giftcard_phone( $args['receipent_phone'] ?? '' )
+		: '';
+	$delivery_channel = function_exists( 'wallregi_sanitize_delivery_channel' )
+		? wallregi_sanitize_delivery_channel( $args['delivery_channel'] ?? WALLREGI_DELIVERY_CHANNEL_EMAIL )
+		: WALLREGI_DELIVERY_CHANNEL_EMAIL;
 	$sender_name     = sanitize_text_field( (string) $args['sender_name'] );
 	$message         = sanitize_textarea_field( (string) $args['message'] );
 
 	if ( '' === $receipent_name ) {
 		return new WP_Error( 'wallregi_receiver_name', __( 'Recipient name is required.', 'wallet-ready-gift-cards-for-woocommerce' ) );
 	}
-	if ( '' === $receipent_email || ! is_email( $receipent_email ) ) {
-		return new WP_Error( 'wallregi_receiver_email', __( 'A valid recipient email is required.', 'wallet-ready-gift-cards-for-woocommerce' ) );
+
+	$needs_email = in_array( $delivery_channel, array( WALLREGI_DELIVERY_CHANNEL_EMAIL, WALLREGI_DELIVERY_CHANNEL_BOTH ), true );
+	if ( $needs_email && ( '' === $receipent_email || ! is_email( $receipent_email ) ) ) {
+		return new WP_Error( 'wallregi_receiver_email', __( 'A valid recipient email is required for the selected delivery method.', 'wallet-ready-gift-cards-for-woocommerce' ) );
 	}
+
+	$needs_sms_phone = in_array( $delivery_channel, array( WALLREGI_DELIVERY_CHANNEL_SMS, WALLREGI_DELIVERY_CHANNEL_BOTH ), true );
+	if ( $needs_sms_phone && function_exists( 'wallregi_validate_giftcard_phone' ) ) {
+		$validated_phone = wallregi_validate_giftcard_phone( $receipent_phone, true );
+		if ( is_wp_error( $validated_phone ) ) {
+			return $validated_phone;
+		}
+		$receipent_phone = $validated_phone;
+	} elseif ( ! $needs_sms_phone ) {
+		$receipent_phone = '';
+	}
+
 	if ( '' === $sender_name ) {
 		return new WP_Error( 'wallregi_sender_name', __( 'Sender name is required.', 'wallet-ready-gift-cards-for-woocommerce' ) );
 	}
@@ -261,6 +285,10 @@ function wallregi_insert_manual_giftcard( array $args ) {
 		'total_redeem'        => 0,
 		'receipent_name'      => $receipent_name,
 		'receipent_email'     => $receipent_email,
+		'receipent_phone'     => $receipent_phone,
+		'delivery_channel'    => $delivery_channel,
+		'email_status'        => 0,
+		'sms_status'          => 0,
 		'sender_name'         => $sender_name,
 		'message'             => $message,
 		'send_date_time'      => current_time( 'mysql' ),

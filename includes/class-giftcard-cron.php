@@ -55,7 +55,10 @@ class WALLREGI_Cron_Schedule {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
         $giftcards = $wpdb->get_results(
             $wpdb->prepare(
-                'SELECT `giftcard_number` FROM %i WHERE `email_status` = 0 AND `preferred_date_time` <= %s',
+                "SELECT `giftcard_number` FROM %i
+                WHERE `email_status` = 0
+                AND `preferred_date_time` <= %s
+                AND COALESCE( NULLIF( `delivery_channel`, '' ), 'email' ) IN ( 'email', 'both' )",
                 wallregi_giftcard_db_table_name(),
                 $now
             )
@@ -78,6 +81,13 @@ class WALLREGI_Cron_Schedule {
                 do_action('wallregi_send_bulk_giftcard_emails', $batch, ['batch_size' => $batch_size]);
             }
         }
+
+        /**
+         * Fires after the email queue cron pass so extensions (e.g. SMS) can process their queue.
+         *
+         * @param string $now MySQL datetime used for the queue cutoff.
+         */
+        do_action( 'wallregi_cron_after_email_queue', $now );
     }
 
     /**

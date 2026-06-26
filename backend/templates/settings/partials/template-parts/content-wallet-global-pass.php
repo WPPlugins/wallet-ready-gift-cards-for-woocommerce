@@ -88,12 +88,6 @@ $wallregi_gp_fields = isset( $wallregi_gp_saved['pass_fields'] ) && is_array( $w
 					</table>
 
 					<textarea name="wallregi_global_epass_pass_fields_json" id="wallregi_wallet_global_pass_fields_json" style="display:none;"><?php echo esc_textarea( wp_json_encode( $wallregi_gp_fields, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) ); ?></textarea>
-
-					<p style="margin-top: 18px;">
-						<button type="submit" name="wallregi_save_settings" class="wallregi_button btn_grad">
-							<?php esc_html_e( 'Save configuration', 'wallet-ready-gift-cards-for-woocommerce' ); ?>
-						</button>
-					</p>
 				</div>
 			</div>
 		</div>

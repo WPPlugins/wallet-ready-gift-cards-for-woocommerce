@@ -13,6 +13,12 @@ $wallregi_sidebar_menus  = apply_filters( 'wallregi_sidebar_menu_items', [
         'label'      => __('Dashboard', 'wallet-ready-gift-cards-for-woocommerce'),
     ],
     [
+        'type'       => 'link',
+        'tab'        => 'wallregi_scheduled_deliveries',
+        'icon'       => 'dashicons-email-alt',
+        'label'      => __( 'Scheduled deliveries', 'wallet-ready-gift-cards-for-woocommerce' ),
+    ],
+    [
         'type'       => 'submenu',
         'icon'       => 'dashicons-admin-generic',
         'label'      => __('Settings', 'wallet-ready-gift-cards-for-woocommerce'),

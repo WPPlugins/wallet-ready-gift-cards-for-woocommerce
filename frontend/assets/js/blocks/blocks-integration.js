@@ -659,22 +659,36 @@
 
             submitBtn.prop('disabled', true).text(labels.updating || 'Updating...');
 
+            if (typeof window.wallregiValidateEditModalDeliveryFields === 'function' && !window.wallregiValidateEditModalDeliveryFields()) {
+                submitBtn.prop('disabled', false).text('Update');
+                return;
+            }
+
+            const $modal = typeof window.wallregiResolveEditModal === 'function'
+                ? window.wallregiResolveEditModal()
+                : $('#wallregi_giftcard_edit_modal').last();
+            const deliveryPayload = typeof window.wallregiCollectEditModalDeliveryPayload === 'function'
+                ? window.wallregiCollectEditModalDeliveryPayload($modal)
+                : {};
+
             extensionCartUpdate({
                 namespace: namespace,
                 data: {
                     action: 'update_cart_giftcard',
                     cartItemKey: window.wallregiCurrentBlockCartItemKey,
-                    receiver_name: $('#edit_receiver_name').val(),
-                    receiver_email: $('#edit_receiver_email').val(),
-                    receiver_message: $('#edit_receiver_message').val(),
-                    sender_name: $('#edit_sender_name').val(),
-                    email_schedule: $('#edit_email_schedule').val(),
+                    receiver_name: $modal.find('[name="receiver_name"], #edit_receiver_name').first().val(),
+                    receiver_email: $modal.find('[name="receiver_email"], #edit_receiver_email').first().val(),
+                    receiver_message: $modal.find('[name="receiver_message"], #edit_receiver_message').first().val(),
+                    sender_name: $modal.find('[name="sender_name"], #edit_sender_name').first().val(),
+                    email_schedule: $modal.find('[name="email_schedule"], #edit_email_schedule').first().val(),
                     thumb_image_url: cartItemthumbUrl,
-                    giftcard_price: priceValue
+                    giftcard_price: priceValue,
+                    delivery_channel: deliveryPayload.delivery_channel || '',
+                    receiver_phone: deliveryPayload.receiver_phone || '',
                 }
             }).then(function () {
                 window.wallregiCurrentBlockCartItemKey = '';
-                $('#wallregi_giftcard_edit_modal').fadeOut();
+                $modal.fadeOut();
             }).catch(function (error) {
                 alert(getErrorMessage(error));
             }).finally(function () {

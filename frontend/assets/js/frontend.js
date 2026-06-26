@@ -19,6 +19,11 @@ function wallregiHandleInputBlur(element) {
   const placeholderText = element.previousElementSibling;
   if (!placeholderText) return;
 
+  // Delivery method select keeps the label above the control.
+  if ( element.closest( '.wallregi_input_box--select' ) ) {
+    return;
+  }
+
   if (element && !inputValue) {
     placeholderText.style.cssText = `
      position: relative;
@@ -448,6 +453,26 @@ jQuery(document).ready(function ($) {
             });
           }
 
+          const $deliverySelect = $clonedContent.find('.wallregi_delivery_channel_select');
+          if ($deliverySelect.length) {
+            const defaultChannel = $deliverySelect.attr('data-default') || 'email';
+            $deliverySelect.val(defaultChannel).removeAttr('data-wallregi-sms-bound');
+            $clonedContent.find('.wallregi_receiver_phone_field').val('').prop('required', false);
+            $clonedContent.find('.wallregi_recipient_phone_item').hide();
+            $clonedContent.find('.wallregi_phone_required_mark').hide();
+            const $phoneLabel = $clonedContent.find('.wallregi_receiver_phone_label');
+            if ($phoneLabel.length) {
+              $phoneLabel.removeClass('wallregi_label_floated');
+              $phoneLabel.attr('style', 'position: relative; bottom: -36px;');
+            }
+            const $emailInput = $clonedContent.find('input[name^="receiver_email"]');
+            if ($emailInput.length) {
+              const needsEmailDefault = defaultChannel === 'email' || defaultChannel === 'both';
+              $emailInput.prop('required', needsEmailDefault);
+              $clonedContent.find('.wallregi_email_required_mark').css('display', needsEmailDefault ? '' : 'none');
+            }
+          }
+
         }
       }
 
@@ -465,6 +490,10 @@ jQuery(document).ready(function ($) {
     }
 
     initializeJqueryUILibraries();
+
+    if (typeof window.wallregi_sms_init_delivery_cards === 'function') {
+      window.wallregi_sms_init_delivery_cards($accordion[0]);
+    }
   });
 
   function initializeJqueryUILibraries() {
@@ -589,6 +618,20 @@ function wallregiGiftcardFormValidation(form) {
 
     // === VALIDATION ===
     if (!skipReceiverForm) {
+      let requireEmail = true;
+      let requirePhone = false;
+      if (typeof window.wallregi_get_giftcard_delivery_client_rules === 'function') {
+        const deliveryRules = window.wallregi_get_giftcard_delivery_client_rules(form, i);
+        if (deliveryRules && typeof deliveryRules === 'object') {
+          if (typeof deliveryRules.requireEmail === 'boolean') {
+            requireEmail = deliveryRules.requireEmail;
+          }
+          if (typeof deliveryRules.requirePhone === 'boolean') {
+            requirePhone = deliveryRules.requirePhone;
+          }
+        }
+      }
+
       if (singleGiftcardData.receiverName.trim() === '') {
         wallregiShowValidationError(receiverNameFields[i], wallregi_ajax_object.validation_messages.receiverName);
         errorMessages.push(`${headingText}: ${wallregi_ajax_object.validation_messages.receiverName}`);
@@ -596,16 +639,49 @@ function wallregiGiftcardFormValidation(form) {
         if (firstInvalidIndex === null) firstInvalidIndex = i;
       }
 
-      if (singleGiftcardData.receiverEmail.trim() === '') {
+      if (requireEmail && singleGiftcardData.receiverEmail.trim() === '') {
         wallregiShowValidationError(receiverEmailFields[i], wallregi_ajax_object.validation_messages.receiverEmail);
         errorMessages.push(`${headingText}: ${wallregi_ajax_object.validation_messages.receiverEmail}`);
         isValid = false;
         if (firstInvalidIndex === null) firstInvalidIndex = i;
-      } else if (!wallregiIsValidEmail(singleGiftcardData.receiverEmail)) {
+      } else if (singleGiftcardData.receiverEmail.trim() !== '' && !wallregiIsValidEmail(singleGiftcardData.receiverEmail)) {
         wallregiShowValidationError(receiverEmailFields[i], wallregi_ajax_object.validation_messages.invalidEmail);
         errorMessages.push(`${headingText}: ${wallregi_ajax_object.validation_messages.invalidEmail}`);
         isValid = false;
         if (firstInvalidIndex === null) firstInvalidIndex = i;
+      }
+
+      if (requirePhone) {
+        const cardRoot = receiverNameFields[i] ? receiverNameFields[i].closest('.wallregi_giftcard_form_card, .wallregi_form_wrap') : null;
+        const phoneField = cardRoot ? cardRoot.querySelector('.wallregi_receiver_phone_field') : null;
+        const phoneVal = phoneField ? phoneField.value.trim() : '';
+        const phoneRules = (typeof window.wallregi_sms_storefront_obj !== 'undefined' && window.wallregi_sms_storefront_obj.phoneRules)
+          ? window.wallregi_sms_storefront_obj.phoneRules
+          : {};
+        const requiredMsg = (phoneRules.messages && phoneRules.messages.required)
+          ? phoneRules.messages.required
+          : 'Please enter a recipient phone number.';
+
+        if (phoneVal === '') {
+          if (phoneField && typeof wallregiShowValidationError === 'function') {
+            wallregiShowValidationError(phoneField, requiredMsg);
+          }
+          errorMessages.push(`${headingText}: ${requiredMsg}`);
+          isValid = false;
+          if (firstInvalidIndex === null) firstInvalidIndex = i;
+        } else if (typeof window.wallregi_validate_giftcard_phone_client === 'function') {
+          const phoneCheck = window.wallregi_validate_giftcard_phone_client(phoneVal);
+          if (!phoneCheck.valid) {
+            if (phoneField && typeof wallregiShowValidationError === 'function') {
+              wallregiShowValidationError(phoneField, phoneCheck.message);
+            }
+            errorMessages.push(`${headingText}: ${phoneCheck.message}`);
+            isValid = false;
+            if (firstInvalidIndex === null) firstInvalidIndex = i;
+          } else if (phoneField && phoneCheck.sanitized) {
+            phoneField.value = phoneCheck.sanitized;
+          }
+        }
       }
 
       if (singleGiftcardData.senderName.trim() === '') {
@@ -613,6 +689,18 @@ function wallregiGiftcardFormValidation(form) {
         errorMessages.push(`${headingText}: ${wallregi_ajax_object.validation_messages.senderName}`);
         isValid = false;
         if (firstInvalidIndex === null) firstInvalidIndex = i;
+      }
+    }
+
+    if (typeof window.wallregi_get_giftcard_delivery_client_rules === 'function') {
+      const deliveryRules = window.wallregi_get_giftcard_delivery_client_rules(form, i);
+      if (deliveryRules && typeof deliveryRules === 'object') {
+        if (deliveryRules.deliveryChannel) {
+          singleGiftcardData.deliveryChannel = deliveryRules.deliveryChannel;
+        }
+        if (typeof deliveryRules.receiverPhone === 'string') {
+          singleGiftcardData.receiverPhone = deliveryRules.receiverPhone;
+        }
       }
     }
 

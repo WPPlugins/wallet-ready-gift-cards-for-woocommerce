@@ -60,6 +60,14 @@ foreach ($products as $product) {
 
 
 // Unified field configuration
+$wallregi_delivery_choices = function_exists( 'wallregi_giftcard_delivery_channel_choices' )
+    ? wallregi_giftcard_delivery_channel_choices()
+    : array( WALLREGI_DELIVERY_CHANNEL_EMAIL => __( 'Email only', 'wallet-ready-gift-cards-for-woocommerce' ) );
+$wallregi_stored_channel = function_exists( 'wallregi_normalize_delivery_channel' )
+    ? wallregi_normalize_delivery_channel( $wallregi_gift_card['delivery_channel'] ?? WALLREGI_DELIVERY_CHANNEL_EMAIL )
+    : WALLREGI_DELIVERY_CHANNEL_EMAIL;
+$wallregi_sms_available = function_exists( 'wallregi_giftcard_sms_delivery_available' ) && wallregi_giftcard_sms_delivery_available();
+
 $wallregi_giftcard_fields = [
     'giftcard_coupon_code' => [
         'label' => __('Gift Card Code', 'wallet-ready-gift-cards-for-woocommerce') . ' <span class="required-field">*</span>',
@@ -105,14 +113,6 @@ $wallregi_giftcard_fields = [
         'class' => 'wallregi_input wallregi_expiry_date',
         'placeholder' => __('Select expiry date', 'wallet-ready-gift-cards-for-woocommerce'),
     ],
-    'wallregi_recipient_email' => [
-        'label' => __('Recipient\'s Email', 'wallet-ready-gift-cards-for-woocommerce') . ' <span class="required-field">*</span>',
-        'type'  => 'email',
-        'value' => $wallregi_gift_card['receipent_email'] ?? '',
-        'desc'  => __('Enter the email address where the gift card will be sent.', 'wallet-ready-gift-cards-for-woocommerce'),
-        'class' => 'wallregi_input wallregi_recipient_email',
-        'placeholder' => __('Enter recipient email', 'wallet-ready-gift-cards-for-woocommerce'),
-    ],
     'wallregi_recipient_name' => [
         'label' => __('Recipient\'s Name', 'wallet-ready-gift-cards-for-woocommerce') . ' <span class="required-field">*</span>',
         'type'  => 'text',
@@ -120,6 +120,31 @@ $wallregi_giftcard_fields = [
         'desc'  => __('Name of the person who will receive the gift card.', 'wallet-ready-gift-cards-for-woocommerce'),
         'class' => 'wallregi_input wallregi_recipient_name',
         'placeholder' => __('Enter recipient name', 'wallet-ready-gift-cards-for-woocommerce'),
+    ],
+    'wallregi_delivery_channel' => [
+        'label' => __('Delivery method', 'wallet-ready-gift-cards-for-woocommerce') . ' <span class="required-field">*</span>',
+        'type'  => 'select',
+        'value' => $wallregi_stored_channel,
+        'options' => $wallregi_delivery_choices,
+        'desc'  => __('How the gift card should be delivered to the recipient.', 'wallet-ready-gift-cards-for-woocommerce'),
+        'class' => 'wallregi_input wallregi_delivery_channel',
+    ],
+    'wallregi_recipient_email' => [
+        'label' => __('Recipient\'s Email', 'wallet-ready-gift-cards-for-woocommerce') . ' <span class="required-field wallregi-email-required-marker">*</span>',
+        'type'  => 'email',
+        'value' => $wallregi_gift_card['receipent_email'] ?? '',
+        'desc'  => __('Enter the email address where the gift card will be sent.', 'wallet-ready-gift-cards-for-woocommerce'),
+        'class' => 'wallregi_input wallregi_recipient_email',
+        'placeholder' => __('Enter recipient email', 'wallet-ready-gift-cards-for-woocommerce'),
+    ],
+    'wallregi_recipient_phone' => [
+        'label' => __('Recipient\'s Phone', 'wallet-ready-gift-cards-for-woocommerce') . ' <span class="required-field wallregi-phone-required-marker" style="display:none;">*</span>',
+        'type'  => 'tel',
+        'value' => $wallregi_gift_card['receipent_phone'] ?? '',
+        'desc'  => __('Include country code (e.g. +1…). Required for SMS delivery.', 'wallet-ready-gift-cards-for-woocommerce'),
+        'class' => 'wallregi_input wallregi_recipient_phone',
+        'placeholder' => __('Enter recipient phone', 'wallet-ready-gift-cards-for-woocommerce'),
+        'style' => $wallregi_sms_available ? '' : 'display:none;',
     ],
     'wallregi_sender_name' => [
         'label' => __('Sender Name', 'wallet-ready-gift-cards-for-woocommerce') . ' <span class="required-field">*</span>',
@@ -148,16 +173,16 @@ $wallregi_giftcard_fields = [
         'label' => __('Preferred date time', 'wallet-ready-gift-cards-for-woocommerce'),
         'type'  => 'text',
         'value' => $wallregi_gift_card['preferred_date_time'] ?? '',
-        'desc'  => __('Choose the preferred date to send the gift card email to the recipient.', 'wallet-ready-gift-cards-for-woocommerce'),
+        'desc'  => __('Choose the preferred date and time to deliver the gift card to the recipient.', 'wallet-ready-gift-cards-for-woocommerce'),
         'class' => 'wallregi_input preferred_date_time',
         'placeholder' => __('Select preferred send date/time', 'wallet-ready-gift-cards-for-woocommerce'),
     ],
 
     'wallregi_email_send' => [
-        'label' => __('Send Gift Card Email', 'wallet-ready-gift-cards-for-woocommerce'),
+        'label' => __('Send gift card now', 'wallet-ready-gift-cards-for-woocommerce'),
         'type'  => 'checkbox',
         'checked' => false,
-        'desc'  => __('Enable or disable sending the gift card email to the recipient automatically.', 'wallet-ready-gift-cards-for-woocommerce'),
+        'desc'  => __('Send immediately using the selected delivery method(s). Otherwise delivery runs at the scheduled time.', 'wallet-ready-gift-cards-for-woocommerce'),
         'class' => 'wallregi_input wallregi_send_email',
     ],
 ];

@@ -257,7 +257,7 @@ RIGHT COLUMN GIFT CARD STYLES START
 }
 .wallregi_form_items {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: var(--wallregi-spacing-sm);
     flex-wrap: wrap;
@@ -621,6 +621,78 @@ WOOCOMMERCE CART PAGE MODAL STYLES
 .wallregi_edit_cart_modal .wallregi_form_item label {
     line-height: 1.5;
     display: inline-block;
+}
+
+.wallregi_edit_cart_modal .wallregi_field_required_mark,
+.wallregi_edit_cart_modal .wallregi_email_required_mark {
+    color: red;
+    margin-left: 2px;
+}
+
+/* Cart edit modal: SMS delivery fields (match product page pattern inside edit popup). */
+.wallregi_edit_cart_modal .wallregi_edit_delivery_fields {
+    width: 100%;
+}
+
+.wallregi_edit_cart_modal .wallregi_edit_delivery_fields .wallregi_delivery_channel_item,
+.wallregi_edit_cart_modal .wallregi_edit_delivery_fields .wallregi_recipient_phone_item {
+    width: 100%;
+    flex-basis: 100%;
+    margin-bottom: 20px;
+}
+
+.wallregi_edit_cart_modal .wallregi_edit_delivery_fields .wallregi_recipient_phone_item {
+    position: relative;
+}
+
+.wallregi_edit_cart_modal .wallregi_edit_delivery_fields .wallregi_input_box--select {
+    display: flex;
+    flex-direction: column;
+}
+
+.wallregi_edit_cart_modal .wallregi_edit_delivery_fields .wallregi_delivery_channel_item .wallregi_placeholder__text {
+    position: relative;
+    left: 15px;
+    margin-bottom: 2px;
+    bottom: 0;
+    display: block;
+    pointer-events: none;
+}
+
+.wallregi_edit_cart_modal .wallregi_edit_delivery_fields .wallregi_recipient_phone_item .wallregi_placeholder__text {
+    position: relative;
+    bottom: -36px;
+    left: 15px;
+    z-index: 1;
+    transition: all 0.3s ease;
+    pointer-events: none;
+    display: inline-block;
+    margin-bottom: 0;
+}
+
+.wallregi_edit_cart_modal .wallregi_edit_delivery_fields .wallregi_recipient_phone_item .wallregi_placeholder__text.wallregi_label_floated {
+    bottom: 0;
+    margin-bottom: 2px;
+    display: block;
+}
+
+.wallregi_edit_cart_modal .wallregi_edit_delivery_fields .wallregi_delivery_channel_select {
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    cursor: pointer;
+    appearance: auto;
+    background-image: none;
+}
+
+.wallregi_edit_cart_modal .wallregi_edit_delivery_fields .wallregi_recipient_phone_item .wallregi_field_help {
+    position: absolute;
+    left: 0;
+    right: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    margin: 0 0 0 15px;
+    opacity: 0.85;
 }
 
 .wallregi_edit_cart_modal .wallregi_title.edit_giftcard_heading {
@@ -992,4 +1064,33 @@ body.wallregi-redeem-modal-open {
   color: #fff;
   background: #0d9488;
   border-color: #0f766e;
+}
+
+/* Frontend “Add to Wallet” badge (replaces dashicons-smartphone on storefront). */
+.wallregi-epass-wallet-link--image,
+.wallregi-my-account-gc-actions .wallregi-epass-wallet-link--image {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  line-height: 0;
+  color: inherit;
+}
+
+.wallregi-epass-wallet-link--image:hover,
+.wallregi-my-account-gc-actions .wallregi-epass-wallet-link--image:hover {
+  background: transparent;
+  border: none;
+  color: inherit;
+  opacity: 0.88;
+}
+
+.wallregi-epass-wallet-link--image .wallregi-epass-wallet-badge {
+  display: block;
+  width: auto;
+  height: 40px;
+  max-width: 140px;
 }

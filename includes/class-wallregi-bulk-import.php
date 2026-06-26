@@ -322,7 +322,7 @@ if ( ! class_exists( 'WALLREGI_Bulk_Import' ) ) {
 						'line'    => $line_no,
 						'message' => sprintf(
 							/* translators: %d: max rows */
-							__( 'Row limit exceeded (%d rows). Split into multiple files or upgrade to Gift Rocket Pro for a higher limit.', 'wallet-ready-gift-cards-for-woocommerce' ),
+							__( 'Row limit exceeded (%d rows). Split into multiple files or upgrade to GiftRocket Pro for a higher limit.', 'wallet-ready-gift-cards-for-woocommerce' ),
 							$max_rows
 						),
 					];
@@ -424,7 +424,14 @@ if ( ! class_exists( 'WALLREGI_Bulk_Import' ) ) {
 
 			$code = isset( $row['giftcard_number'] ) ? trim( (string) $row['giftcard_number'] ) : '';
 			if ( '' !== $code && ! wallregi_manual_giftcard_code_format_valid( $code ) ) {
-				return new WP_Error( 'code', __( 'giftcard_number must be empty (auto) or match manual code rules (5–19 chars, letters and numbers, optional hyphen/underscore).', 'wallet-ready-gift-cards-for-woocommerce' ) );
+				return new WP_Error(
+					'code',
+					sprintf(
+						/* translators: %s: validation rules summary */
+						__( 'giftcard_number must be empty (auto) or match manual code rules: %s', 'wallet-ready-gift-cards-for-woocommerce' ),
+						wallregi_giftcard_code_format_error_message()
+					)
+				);
 			}
 
 			$pid = isset( $row['product_id'] ) ? (int) $row['product_id'] : 0;

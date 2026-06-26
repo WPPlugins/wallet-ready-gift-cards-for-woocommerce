@@ -8,7 +8,7 @@
 return [
 	'Gift Card' => 'بطاقة هدية',
 	'Gift Cards' => 'بطاقات الهدايا',
-	'Gift Rocket' => 'Gift Rocket',
+	'GiftRocket' => 'GiftRocket',
 	'Gift cards' => 'بطاقات الهدايا',
 	'Gift card transactions' => 'معاملات بطاقة الهدية',
 	'Gift card number' => 'رقم بطاقة الهدية',

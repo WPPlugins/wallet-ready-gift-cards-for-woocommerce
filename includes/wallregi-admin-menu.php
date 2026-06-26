@@ -1,6 +1,6 @@
 <?php
 /**
- * Admin menu slug and URLs for Gift Cards / Gift Rocket screens.
+ * Admin menu slug and URLs for Gift Cards / GiftRocket screens.
  *
  * @package Wallet_Ready_Gift_Cards
  */
@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Top-level admin menu slug (Gift Rocket → main gift card dashboard).
+ * Top-level admin menu slug (GiftRocket → main gift card dashboard).
  *
  * @return string
  */
@@ -19,7 +19,7 @@ function wallregi_gift_cards_parent_menu_slug() {
 }
 
 /**
- * Build an admin.php URL for a Gift Rocket–family screen.
+ * Build an admin.php URL for a GiftRocket–family screen.
  *
  * @param array<string, string> $query_args Merged into the query string. Include `page` for sub-screens (e.g. Pro bulk import).
  * @return string

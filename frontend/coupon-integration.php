@@ -52,6 +52,8 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
 
             add_action('woocommerce_cart_calculate_fees', [$this, 'wallregi_apply_giftcards_discount']);
 
+            add_action( 'woocommerce_cart_loaded_from_session', 'wallregi_normalize_session_applied_giftcards', 5 );
+
             //add_action('woocommerce_before_calculate_cart_totals', [$this, 'wallregi_apply_giftcards_discount']);
 
             // Show gift card amount usage on cart totals - checkout page
@@ -135,8 +137,7 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
             }
             $applied_giftcards = WC()->session->get('applied_giftcards', []);
 
-
-            if (in_array($coupon_code, $applied_giftcards)) {
+            if ( wallregi_is_giftcard_applied_in_session( $coupon_code ) ) {
                 wp_send_json_error(['message' => __('Gift card already applied.', 'wallet-ready-gift-cards-for-woocommerce')]);
             }
 
@@ -146,6 +147,7 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
             }
 
             $giftcard = $this->wallregi_database_query_data( $coupon_code );
+            $canonical_code = wallregi_get_canonical_giftcard_number( $coupon_code, $giftcard );
 
             $buyer_ui = (bool) apply_filters( 'wallregi_is_buyer_giftcard_redeem_amount_ui_enabled', false );
             $redeem_raw = isset( $_POST['redeem_amount'] ) ? wp_unslash( (string) $_POST['redeem_amount'] ) : '';
@@ -168,25 +170,25 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                 if ( null === $redeem_amount || $redeem_amount <= 0 ) {
                     wp_send_json_error( [ 'message' => __( 'Please enter a valid amount to redeem.', 'wallet-ready-gift-cards-for-woocommerce-pro' ) ] );
                 }
-                $amount_check = apply_filters( 'wallregi_validate_buyer_redeem_amount_for_apply', true, $coupon_code, $redeem_amount, $giftcard );
+                $amount_check = apply_filters( 'wallregi_validate_buyer_redeem_amount_for_apply', true, $canonical_code, $redeem_amount, $giftcard );
                 if ( is_wp_error( $amount_check ) ) {
                     wp_send_json_error( [ 'message' => $amount_check->get_error_message() ] );
                 }
             }
 
-            $applied_giftcards[] = $coupon_code;
+            $applied_giftcards[] = $canonical_code;
             WC()->session->set('applied_giftcards', $applied_giftcards);
 
             if ( $buyer_ui && $redeem_amount !== null && $redeem_amount > 0 && function_exists( 'wallregi_session_set_applied_giftcard_buyer_amount' ) ) {
-                wallregi_session_set_applied_giftcard_buyer_amount( $coupon_code, $redeem_amount );
+                wallregi_session_set_applied_giftcard_buyer_amount( $canonical_code, $redeem_amount );
             }
 
             WC()->cart->calculate_totals();
 
-            $amount_totals = apply_filters( 'wallregi_validate_applied_giftcard_amount_totals_after_apply', true, $coupon_code );
+            $amount_totals = apply_filters( 'wallregi_validate_applied_giftcard_amount_totals_after_apply', true, $canonical_code );
             if ( is_wp_error( $amount_totals ) ) {
                 if ( function_exists( 'wallregi_revert_applied_giftcard_from_session' ) ) {
-                    wallregi_revert_applied_giftcard_from_session( $coupon_code );
+                    wallregi_revert_applied_giftcard_from_session( $canonical_code );
                 }
                 $this->wallregi_clear_pending_giftcard_apply_from_query_if_matches( $coupon_code );
                 wp_send_json_error( [ 'message' => $amount_totals->get_error_message() ] );
@@ -197,16 +199,20 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                     'apply_giftcard_coupon_ajax',
                     'success',
                     array(
-                        'identifier' => function_exists( 'wallregi_security_redact_code' ) ? wallregi_security_redact_code( $coupon_code ) : '',
+                        'identifier' => function_exists( 'wallregi_security_redact_code' ) ? wallregi_security_redact_code( $canonical_code ) : '',
                     )
                 );
             }
 
             $this->wallregi_clear_pending_giftcard_apply_from_query_if_matches( $coupon_code );
 
+            if ( function_exists( 'wallregi_clear_gtw_checkout_error_notices' ) ) {
+                wallregi_clear_gtw_checkout_error_notices();
+            }
+
             wp_send_json_success([
                 'message' => __('Gift card applied successfully!', 'wallet-ready-gift-cards-for-woocommerce'),
-                'coupon_code' => esc_attr($coupon_code),
+                'coupon_code' => esc_attr( $canonical_code ),
                 'giftcard_data' => $giftcard,
             ]);
         }
@@ -244,7 +250,7 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
             if ( ! is_array( $applied ) ) {
                 $applied = [];
             }
-            if ( in_array( $code, $applied, true ) ) {
+            if ( wallregi_is_giftcard_applied_in_session( $code ) ) {
                 $this->wallregi_clear_pending_giftcard_apply_from_query_if_matches( $code );
                 wc_add_notice( __( 'Gift card is already applied.', 'wallet-ready-gift-cards-for-woocommerce' ), 'notice' );
                 wp_safe_redirect( remove_query_arg( 'wallregi_apply_giftcard' ) );
@@ -297,21 +303,27 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                 exit;
             }
 
-            $applied[] = $code;
+            $giftcard_row   = wallregi_get_giftcard_by_number( $code );
+            $canonical_code = wallregi_get_canonical_giftcard_number( $code, $giftcard_row );
+
+            $applied[] = $canonical_code;
             WC()->session->set( 'applied_giftcards', array_values( $applied ) );
             if ( WC()->cart ) {
                 WC()->cart->calculate_totals();
             }
 
-            $amount_totals = apply_filters( 'wallregi_validate_applied_giftcard_amount_totals_after_apply', true, $code );
+            $amount_totals = apply_filters( 'wallregi_validate_applied_giftcard_amount_totals_after_apply', true, $canonical_code );
             if ( is_wp_error( $amount_totals ) ) {
                 if ( function_exists( 'wallregi_revert_applied_giftcard_from_session' ) ) {
-                    wallregi_revert_applied_giftcard_from_session( $code );
+                    wallregi_revert_applied_giftcard_from_session( $canonical_code );
                 }
                 $this->wallregi_clear_pending_giftcard_apply_from_query_if_matches( $code );
                 wc_add_notice( $amount_totals->get_error_message(), 'error' );
             } else {
                 wc_add_notice( __( 'Gift card applied successfully.', 'wallet-ready-gift-cards-for-woocommerce' ), 'success' );
+                if ( function_exists( 'wallregi_clear_gtw_checkout_error_notices' ) ) {
+                    wallregi_clear_gtw_checkout_error_notices();
+                }
                 if ( function_exists( 'wallregi_security_should_log_success' ) && wallregi_security_should_log_success() ) {
                     wallregi_security_audit_log(
                         'apply_giftcard_coupon_query',
@@ -443,13 +455,30 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                     ? wallregi_session_get_applied_giftcard_buyer_amounts()
                     : [];
 
+                $seen_cards = [];
+
                 foreach ($applied_giftcards as $coupon_code) {
+                    $canonical = wallregi_get_canonical_giftcard_number( $coupon_code );
+                    $norm      = wallregi_normalize_giftcard_number( $canonical );
+                    if ( '' === $norm || isset( $seen_cards[ $norm ] ) ) {
+                        continue;
+                    }
+                    $seen_cards[ $norm ] = true;
+
                     // Fetch gift card details from DB
-                    $giftcard = $this->wallregi_database_query_data($coupon_code);
+                    $giftcard = $this->wallregi_database_query_data( $canonical );
 
                     if ($giftcard && (int) $giftcard->current_amount > 0 && $subtotal > 0) {
-                        if ( $buyer_ui && isset( $buyer_amounts[ $coupon_code ] ) && (int) $buyer_amounts[ $coupon_code ] > 0 ) {
-                            $discount = min( (int) $buyer_amounts[ $coupon_code ], (int) $giftcard->current_amount, $subtotal );
+                        $buyer_amount = 0;
+                        foreach ( $buyer_amounts as $buyer_key => $buyer_value ) {
+                            if ( wallregi_normalize_giftcard_number( $buyer_key ) === $norm ) {
+                                $buyer_amount = (int) $buyer_value;
+                                break;
+                            }
+                        }
+
+                        if ( $buyer_ui && $buyer_amount > 0 ) {
+                            $discount = min( $buyer_amount, (int) $giftcard->current_amount, $subtotal );
                         } else {
                             $discount = min((int) $giftcard->current_amount, $subtotal);
                         }
@@ -467,12 +496,12 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                         $total_discount += $discount;
 
                         // Store the final applied amount for this coupon code.
-                        $applied_amounts[ $coupon_code ] = (int) $discount;
+                        $applied_amounts[ $canonical ] = (int) $discount;
 
                         // Reduce remaining subtotal after applying this gift card.
                         $subtotal -= (int) $discount;
                     } else {
-                        $applied_amounts[ $coupon_code ] = 0;
+                        $applied_amounts[ $canonical ] = 0;
                     }
                 }
 
@@ -554,14 +583,24 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                 $applied_giftcards = WC()->session->get('applied_giftcards', []);
                 $applied_amounts = WC()->session->get('applied_giftcard_amounts', []);
 
-                if (($wallregi_key = array_search($removed_giftcard, $applied_giftcards)) !== false) {
+                if (($wallregi_key = wallregi_find_applied_giftcard_session_index( $removed_giftcard, $applied_giftcards )) !== false) {
+                    do_action( 'wallregi_before_giftcard_remove_from_cart', $applied_giftcards[ $wallregi_key ] );
                     // Remove the gift card from the applied gift cards list
                     unset($applied_giftcards[$wallregi_key]);
-                    unset($applied_amounts[$removed_giftcard]);
+                    $removed_canonical = wallregi_get_canonical_giftcard_number( $removed_giftcard );
+                    foreach ( array_keys( $applied_amounts ) as $amount_key ) {
+                        if ( wallregi_normalize_giftcard_number( $amount_key ) === wallregi_normalize_giftcard_number( $removed_canonical ) ) {
+                            unset( $applied_amounts[ $amount_key ] );
+                        }
+                    }
 
                     $buyer = WC()->session->get( 'applied_giftcard_buyer_amounts', [] );
                     if ( is_array( $buyer ) ) {
-                        unset( $buyer[ $removed_giftcard ] );
+                        foreach ( array_keys( $buyer ) as $buyer_key ) {
+                            if ( wallregi_normalize_giftcard_number( $buyer_key ) === wallregi_normalize_giftcard_number( $removed_canonical ) ) {
+                                unset( $buyer[ $buyer_key ] );
+                            }
+                        }
                         WC()->session->set( 'applied_giftcard_buyer_amounts', $buyer );
                     }
 
@@ -571,6 +610,10 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
 
                     // Ensure the cart totals are updated (if needed)
                     WC()->cart->calculate_totals();
+
+                    if ( function_exists( 'wallregi_clear_gtw_checkout_error_notices' ) ) {
+                        wallregi_clear_gtw_checkout_error_notices();
+                    }
                 }
 
                 // Redirect based on whether the user is on checkout or cart page
@@ -616,6 +659,45 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
             $applied_giftcards = WC()->session->get('applied_giftcards', []);
             $applied_amounts = WC()->session->get('applied_giftcard_amounts', []);
             $total_redeem = 0;
+
+            if (
+                class_exists( 'WALLREGI_GTW_Checkout_Redeem' )
+                && WALLREGI_GTW_Checkout_Redeem::is_active()
+                && ! empty( $applied_giftcards )
+            ) {
+                $gtw_redeemed = WC()->session->get( WALLREGI_GTW_Checkout_Redeem::SESSION_REDEEMED, [] );
+                if ( ! is_array( $gtw_redeemed ) ) {
+                    $gtw_redeemed = [];
+                }
+                foreach ( $applied_giftcards as $coupon_code ) {
+                    $discount_amount = isset( $applied_amounts[ $coupon_code ] ) ? (int) $applied_amounts[ $coupon_code ] : 0;
+                    if ( $discount_amount <= 0 ) {
+                        continue;
+                    }
+                    $card = WALLREGI_GTW_Checkout_Redeem::normalize_card_number( $coupon_code );
+                    $session_redeemed = (
+                        ! empty( $gtw_redeemed[ $card ] )
+                        && is_array( $gtw_redeemed[ $card ] )
+                        && ! empty( $gtw_redeemed[ $card ]['redeemed'] )
+                    );
+                    // GTW persist_redeemed_holds_on_order (priority 5) may clear session before this hook (priority 10).
+                    $gtw_meta         = $order->get_meta( '_gtw_redeem_' . $card, true );
+                    $order_meta_redeemed = is_array( $gtw_meta ) && ! empty( $gtw_meta['claim_id'] );
+                    if ( ! $session_redeemed && ! $order_meta_redeemed ) {
+                        if ( class_exists( 'WALLREGI_GTW_API_Client' ) ) {
+                            WALLREGI_GTW_API_Client::log(
+                                'error',
+                                'Skipped local gift card deduction: GTW hold was not redeemed before order creation.',
+                                [
+                                    'order_id'    => (int) $order_id,
+                                    'card_number' => $card,
+                                ]
+                            );
+                        }
+                        return;
+                    }
+                }
+            }
         
             if (!empty($applied_giftcards) && !empty($applied_amounts)) {
                 foreach ($applied_giftcards as $coupon_code) {

@@ -118,6 +118,17 @@
             window.tinymce.get('wallregi_email_body').save();
         }
 
+        if (tab === 'wallregi_wallet' && window.jQuery) {
+            var $templateSel = window.jQuery('#wallregi_wallet_global_template_uid');
+            if ($templateSel.length) {
+                var $opt = $templateSel.find('option:selected');
+                window.jQuery('#wallregi_wallet_global_template_name').val(
+                    $opt.attr('data-template-name') || $opt.text() || ''
+                );
+                window.jQuery('#wallregi_wallet_global_template_id').val($opt.attr('data-template-id') || 0);
+            }
+        }
+
         var fd = new FormData(form);
         fd.append('action', 'wallregi_admin_save_settings');
         fd.append('nonce', cfg.nonce);
@@ -274,6 +285,33 @@
         });
     }
 
+    function bindWalletProviderToggle() {
+        var select = document.getElementById('wallregi_wallet_provider');
+        if (!select) {
+            return;
+        }
+
+        function panelStyle(show) {
+            return show ? '' : 'none';
+        }
+
+        function syncWalletProviderPanels() {
+            var value = select.value || 'none';
+
+            document.querySelectorAll('[data-wallet-provider-panel]').forEach(function (panel) {
+                var match = panel.getAttribute('data-wallet-provider-panel') === value;
+                panel.style.display = panelStyle(match);
+            });
+
+            document.querySelectorAll('[data-wallet-provider-hint="gtw-settings"]').forEach(function (hint) {
+                hint.style.display = panelStyle(value === 'gifttowallet');
+            });
+        }
+
+        select.addEventListener('change', syncWalletProviderPanels);
+        syncWalletProviderPanels();
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         if (!document.getElementById('wallregi-settings-hub')) {
             return;
@@ -282,6 +320,7 @@
         bindSidebarDeepLinks();
         bindForms();
         bindWalletConnect();
+        bindWalletProviderToggle();
         var active = document.getElementById('wallregi-settings-hub').getAttribute('data-active-tab');
         if (active && cfg.hubTabKeys.indexOf(active) !== -1) {
             showPanel(active);

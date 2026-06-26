@@ -1,4 +1,4 @@
-# Gift Rocket — translations (free plugin)
+# GiftRocket — translations (free plugin)
 
 **Text domain:** `wallet-ready-gift-cards-for-woocommerce`
 

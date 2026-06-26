@@ -260,6 +260,9 @@ if ( ! class_exists( 'WALLREGI_My_Account_Gift_Cards' ) ) {
             }
             if ( '' === $pass_link && ! empty( $row->item_id ) && function_exists( 'wc_get_order_item_meta' ) ) {
                 $meta = wc_get_order_item_meta( absint( $row->item_id ), '_wallregi_epass_pass_link', true );
+                if ( '' === trim( (string) $meta ) ) {
+                    $meta = wc_get_order_item_meta( absint( $row->item_id ), '_wallregi_gtw_pass_link', true );
+                }
                 $pass_link = is_string( $meta ) ? trim( $meta ) : '';
             }
 

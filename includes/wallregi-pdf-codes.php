@@ -113,6 +113,39 @@ function wallregi_giftcard_pdf_pdf417_data_uri( $code ) {
 }
 
 /**
+ * Resolve a WooCommerce store page URL safely (works before `init` / rewrite setup).
+ *
+ * @param string $page WooCommerce page key, e.g. checkout, cart.
+ * @return string
+ */
+function wallregi_get_wc_store_page_url( $page ) {
+	$page = sanitize_key( (string) $page );
+	if ( '' === $page || ! function_exists( 'wc_get_page_id' ) ) {
+		return '';
+	}
+
+	$page_id = absint( wc_get_page_id( $page ) );
+	if ( $page_id <= 0 ) {
+		return '';
+	}
+
+	global $wp_rewrite;
+	if ( did_action( 'init' ) && $wp_rewrite instanceof WP_Rewrite ) {
+		if ( 'checkout' === $page && function_exists( 'wc_get_checkout_url' ) ) {
+			return (string) wc_get_checkout_url();
+		}
+		if ( 'cart' === $page && function_exists( 'wc_get_cart_url' ) ) {
+			return (string) wc_get_cart_url();
+		}
+
+		$permalink = get_permalink( $page_id );
+		return is_string( $permalink ) ? $permalink : '';
+	}
+
+	return home_url( '/?page_id=' . $page_id );
+}
+
+/**
  * Base storefront URL for deep links that apply a gift card (?wallregi_apply_giftcard=), from General settings.
  *
  * @return string
@@ -128,11 +161,11 @@ function wallregi_get_apply_giftcard_redirect_base_url() {
 	}
 
 	$url = '';
-	if ( 'cart' === $target && function_exists( 'wc_get_cart_url' ) ) {
-		$url = (string) wc_get_cart_url();
+	if ( 'cart' === $target ) {
+		$url = wallregi_get_wc_store_page_url( 'cart' );
 	}
-	if ( '' === $url && function_exists( 'wc_get_checkout_url' ) ) {
-		$url = (string) wc_get_checkout_url();
+	if ( '' === $url ) {
+		$url = wallregi_get_wc_store_page_url( 'checkout' );
 	}
 	if ( '' === $url ) {
 		$url = home_url( '/' );

@@ -13,6 +13,137 @@ if (!defined('ABSPATH')) {
  * @param mixed $raw Datetime string from CSV, REST, admin form, cart, etc.
  * @return string MySQL datetime `Y-m-d H:i:s`.
  */
+/**
+ * Human-readable label for wx_gift_cards.email_status.
+ *
+ * @param int|string $status 0 = pending, 1 = sent, 2 = failed.
+ * @return string
+ */
+function wallregi_giftcard_email_status_label( $status ) {
+    switch ( (int) $status ) {
+        case 1:
+            return __( 'Sent', 'wallet-ready-gift-cards-for-woocommerce' );
+        case 2:
+            return __( 'Failed', 'wallet-ready-gift-cards-for-woocommerce' );
+        default:
+            return __( 'Pending', 'wallet-ready-gift-cards-for-woocommerce' );
+    }
+}
+
+/**
+ * HTML status badge for wx_gift_cards.email_status.
+ *
+ * @param int|string $status Email status value.
+ * @return string
+ */
+function wallregi_giftcard_email_status_badge_html( $status ) {
+    $status = (int) $status;
+    $class  = 'status-pending';
+    if ( 1 === $status ) {
+        $class = 'status-email-sent';
+    } elseif ( 2 === $status ) {
+        $class = 'status-email-failed';
+    }
+
+    return sprintf(
+        '<span class="status-label %1$s">%2$s</span>',
+        esc_attr( $class ),
+        esc_html( wallregi_giftcard_email_status_label( $status ) )
+    );
+}
+
+/**
+ * HTML status badge for wx_gift_cards.sms_status.
+ *
+ * @param int|string $status SMS status value.
+ * @return string
+ */
+function wallregi_giftcard_sms_status_badge_html( $status ) {
+    $status = (int) $status;
+    $class  = 'status-pending';
+    if ( 1 === $status ) {
+        $class = 'status-sms-sent';
+    } elseif ( 2 === $status ) {
+        $class = 'status-sms-failed';
+    }
+
+    return sprintf(
+        '<span class="status-label %1$s">%2$s</span>',
+        esc_attr( $class ),
+        esc_html( wallregi_giftcard_sms_status_label( $status ) )
+    );
+}
+
+/**
+ * Base SQL WHERE fragment for scheduled delivery admin lists.
+ *
+ * @return string
+ */
+function wallregi_giftcard_scheduled_delivery_base_where_sql() {
+    return "COALESCE( NULLIF( `delivery_channel`, '' ), 'email' ) != 'none'
+        AND (
+            ( COALESCE( NULLIF( `delivery_channel`, '' ), 'email' ) IN ( 'email', 'both' ) AND `receipent_email` != '' )
+            OR ( COALESCE( NULLIF( `delivery_channel`, '' ), 'email' ) IN ( 'sms', 'both' ) AND `receipent_phone` != '' )
+        )";
+}
+
+/**
+ * SQL WHERE fragment for scheduled delivery status filter.
+ *
+ * @param string $filter pending|sent|failed.
+ * @return string
+ */
+function wallregi_giftcard_scheduled_delivery_status_where_sql( $filter ) {
+    $channel_expr = "COALESCE( NULLIF( `delivery_channel`, '' ), 'email' )";
+
+    switch ( sanitize_key( $filter ) ) {
+        case 'sent':
+            return "(
+                ( {$channel_expr} IN ( 'email', 'both' ) AND `email_status` = 1 )
+                OR {$channel_expr} NOT IN ( 'email', 'both' )
+            )
+            AND (
+                ( {$channel_expr} IN ( 'sms', 'both' ) AND `sms_status` = 1 )
+                OR {$channel_expr} NOT IN ( 'sms', 'both' )
+            )";
+        case 'failed':
+            return "(
+                ( {$channel_expr} IN ( 'email', 'both' ) AND `email_status` = 2 )
+                OR ( {$channel_expr} IN ( 'sms', 'both' ) AND `sms_status` = 2 )
+            )";
+        case 'pending':
+        default:
+            return "(
+                ( {$channel_expr} = 'email' AND `email_status` = 0 )
+                OR ( {$channel_expr} = 'sms' AND `sms_status` = 0 )
+                OR ( {$channel_expr} = 'both' AND ( `email_status` = 0 OR `sms_status` = 0 ) )
+            )";
+    }
+}
+
+/**
+ * Format a gift card datetime for admin lists.
+ *
+ * @param string $mysql_datetime Stored datetime.
+ * @return string
+ */
+function wallregi_format_giftcard_admin_datetime( $mysql_datetime ) {
+    $mysql_datetime = is_string( $mysql_datetime ) ? trim( $mysql_datetime ) : '';
+    if ( '' === $mysql_datetime || '0000-00-00 00:00:00' === $mysql_datetime ) {
+        return '—';
+    }
+
+    $timestamp = strtotime( $mysql_datetime );
+    if ( false === $timestamp ) {
+        return $mysql_datetime;
+    }
+
+    return wp_date(
+        get_option( 'date_format' ) . ' ' . get_option( 'time_format' ),
+        $timestamp
+    );
+}
+
 function wallregi_normalize_giftcard_preferred_datetime( $raw ) {
     $raw = is_string( $raw ) ? trim( $raw ) : '';
     if ( '' === $raw ) {
@@ -57,6 +188,10 @@ function wallregi_get_giftcard_table_column_names() {
         'send_mail_time',
         'sent_at',
         'email_status',
+        'delivery_channel',
+        'receipent_phone',
+        'sms_status',
+        'sms_sent_at',
         'status',
         'epass_data',
     );
@@ -144,25 +279,170 @@ function wallregi_security_audit_db_table_sql() {
 }
 
 /**
+ * Canonical gift card number for comparisons and session storage (case- and spacing-insensitive).
+ *
+ * @param string $giftcard_number Raw code from user input.
+ * @return string Normalized code or empty string.
+ */
+function wallregi_normalize_giftcard_number( $giftcard_number ) {
+    $code = sanitize_text_field( (string) $giftcard_number );
+    if ( '' === $code ) {
+        return '';
+    }
+
+    return strtoupper( str_replace( ' ', '-', trim( $code ) ) );
+}
+
+/**
+ * Preferred session / DB key for a gift card (DB value when found).
+ *
+ * @param string      $giftcard_number Raw or normalized code.
+ * @param object|null $giftcard_row    Optional row from wallregi_get_giftcard_by_number().
+ * @return string
+ */
+function wallregi_get_canonical_giftcard_number( $giftcard_number, $giftcard_row = null ) {
+    if ( null === $giftcard_row ) {
+        $giftcard_row = wallregi_get_giftcard_by_number( $giftcard_number );
+    }
+
+    if ( $giftcard_row && ! empty( $giftcard_row->giftcard_number ) ) {
+        return (string) $giftcard_row->giftcard_number;
+    }
+
+    return wallregi_normalize_giftcard_number( $giftcard_number );
+}
+
+/**
+ * Whether the same gift card (any casing/spacing) is already in the cart session.
+ *
+ * @param string $giftcard_number Code to check.
+ * @return bool
+ */
+function wallregi_is_giftcard_applied_in_session( $giftcard_number ) {
+    if ( ! function_exists( 'WC' ) || ! WC()->session ) {
+        return false;
+    }
+
+    $needle = wallregi_normalize_giftcard_number( $giftcard_number );
+    if ( '' === $needle ) {
+        return false;
+    }
+
+    $applied = WC()->session->get( 'applied_giftcards', [] );
+    if ( ! is_array( $applied ) ) {
+        return false;
+    }
+
+    foreach ( $applied as $code ) {
+        if ( wallregi_normalize_giftcard_number( $code ) === $needle ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Find session index for an applied gift card (case-insensitive).
+ *
+ * @param string             $giftcard_number Code to find.
+ * @param array<int, string> $applied         applied_giftcards session array.
+ * @return int|false Array key or false.
+ */
+function wallregi_find_applied_giftcard_session_index( $giftcard_number, array $applied ) {
+    $needle = wallregi_normalize_giftcard_number( $giftcard_number );
+    if ( '' === $needle ) {
+        return false;
+    }
+
+    foreach ( $applied as $key => $code ) {
+        if ( wallregi_normalize_giftcard_number( $code ) === $needle ) {
+            return $key;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Collapse case-variant duplicates in session and normalize keys to canonical codes.
+ *
+ * @return void
+ */
+function wallregi_normalize_session_applied_giftcards() {
+    if ( ! function_exists( 'WC' ) || ! WC()->session ) {
+        return;
+    }
+
+    $applied = WC()->session->get( 'applied_giftcards', [] );
+    if ( ! is_array( $applied ) || empty( $applied ) ) {
+        return;
+    }
+
+    $amounts = WC()->session->get( 'applied_giftcard_amounts', [] );
+    $amounts = is_array( $amounts ) ? $amounts : [];
+    $buyer   = WC()->session->get( 'applied_giftcard_buyer_amounts', [] );
+    $buyer   = is_array( $buyer ) ? $buyer : [];
+
+    $canonical_applied = [];
+    $canonical_amounts = [];
+    $canonical_buyer   = [];
+
+    foreach ( $applied as $code ) {
+        $canonical = wallregi_get_canonical_giftcard_number( $code );
+        if ( '' === $canonical ) {
+            continue;
+        }
+
+        $norm = wallregi_normalize_giftcard_number( $canonical );
+        if ( isset( $canonical_amounts[ $canonical ] ) || in_array( $norm, array_map( 'wallregi_normalize_giftcard_number', $canonical_applied ), true ) ) {
+            continue;
+        }
+
+        $canonical_applied[] = $canonical;
+
+        foreach ( $amounts as $key => $value ) {
+            if ( wallregi_normalize_giftcard_number( $key ) === $norm ) {
+                $canonical_amounts[ $canonical ] = $value;
+                break;
+            }
+        }
+
+        foreach ( $buyer as $key => $value ) {
+            if ( wallregi_normalize_giftcard_number( $key ) === $norm ) {
+                $canonical_buyer[ $canonical ] = $value;
+                break;
+            }
+        }
+    }
+
+    WC()->session->set( 'applied_giftcards', array_values( $canonical_applied ) );
+    WC()->session->set( 'applied_giftcard_amounts', $canonical_amounts );
+    WC()->session->set( 'applied_giftcard_buyer_amounts', $canonical_buyer );
+}
+
+/**
  * Load one gift card row by public gift card number (coupon code).
  *
- * @param string $giftcard_number Exact gift card number.
+ * Lookup is case- and spacing-insensitive.
+ *
+ * @param string $giftcard_number Gift card number.
  * @return object|null Row object or null.
  */
 function wallregi_get_giftcard_by_number( $giftcard_number ) {
     global $wpdb;
 
-    $code = sanitize_text_field( (string) $giftcard_number );
-    if ( '' === $code ) {
+    $normalized = wallregi_normalize_giftcard_number( $giftcard_number );
+    if ( '' === $normalized ) {
         return null;
     }
 
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Single-row lookup by indexed code.
     return $wpdb->get_row(
         $wpdb->prepare(
-            'SELECT * FROM %i WHERE `giftcard_number` = %s',
+            'SELECT * FROM %i WHERE BINARY giftcard_number = %s',
             wallregi_giftcard_db_table_name(),
-            $code
+            $normalized
         )
     );
 }
@@ -179,6 +459,14 @@ function wallregi_validate_giftcard_for_session_apply( $giftcard_number ) {
         return new WP_Error(
             'wallregi_giftcard_not_found',
             __( 'Gift card not found. Please check the code and try again.', 'wallet-ready-gift-cards-for-woocommerce' )
+        );
+    }
+
+    $canonical = wallregi_get_canonical_giftcard_number( $giftcard_number, $giftcard );
+    if ( wallregi_is_giftcard_applied_in_session( $canonical ) ) {
+        return new WP_Error(
+            'wallregi_giftcard_already_applied',
+            __( 'Gift card already applied.', 'wallet-ready-gift-cards-for-woocommerce' )
         );
     }
 
@@ -224,7 +512,7 @@ function wallregi_validate_giftcard_for_session_apply( $giftcard_number ) {
      * @param object|null    $giftcard        Row from wallregi_get_giftcard_by_number(), if available.
      * @return true|\WP_Error
      */
-    $session_limits = apply_filters( 'wallregi_validate_giftcard_session_limits_before_apply', true, $giftcard_number, $giftcard );
+    $session_limits = apply_filters( 'wallregi_validate_giftcard_session_limits_before_apply', true, $canonical, $giftcard );
     if ( is_wp_error( $session_limits ) ) {
         return $session_limits;
     }
@@ -271,8 +559,7 @@ function wallregi_revert_applied_giftcard_from_session( $coupon_code ) {
         return;
     }
 
-    $normalized = array_map( 'trim', $applied );
-    $giftcard_key = array_search( $coupon_code, $normalized, true );
+    $giftcard_key = wallregi_find_applied_giftcard_session_index( $coupon_code, $applied );
     if ( false === $giftcard_key ) {
         return;
     }
@@ -282,7 +569,12 @@ function wallregi_revert_applied_giftcard_from_session( $coupon_code ) {
 
     $amounts = WC()->session->get( 'applied_giftcard_amounts', [] );
     if ( is_array( $amounts ) ) {
-        unset( $amounts[ $stored_coupon_code ], $amounts[ $coupon_code ] );
+        $norm = wallregi_normalize_giftcard_number( $stored_coupon_code );
+        foreach ( array_keys( $amounts ) as $amount_key ) {
+            if ( wallregi_normalize_giftcard_number( $amount_key ) === $norm ) {
+                unset( $amounts[ $amount_key ] );
+            }
+        }
     }
 
     WC()->session->set( 'applied_giftcards', array_values( $applied ) );
@@ -290,11 +582,74 @@ function wallregi_revert_applied_giftcard_from_session( $coupon_code ) {
 
     $buyer = WC()->session->get( 'applied_giftcard_buyer_amounts', [] );
     if ( is_array( $buyer ) ) {
-        unset( $buyer[ $stored_coupon_code ], $buyer[ $coupon_code ] );
+        $norm = wallregi_normalize_giftcard_number( $stored_coupon_code );
+        foreach ( array_keys( $buyer ) as $buyer_key ) {
+            if ( wallregi_normalize_giftcard_number( $buyer_key ) === $norm ) {
+                unset( $buyer[ $buyer_key ] );
+            }
+        }
         WC()->session->set( 'applied_giftcard_buyer_amounts', $buyer );
     }
 
     WC()->cart->calculate_totals();
+}
+
+/**
+ * Remove stale GTW checkout error notices from the WooCommerce session.
+ *
+ * GTW background hold sync used to call wc_add_notice() with raw API messages such as
+ * "Input error(s)" even when apply/remove/hold succeeded. Blocks cart reads these via Store API.
+ */
+function wallregi_clear_gtw_checkout_error_notices() {
+    if ( ! function_exists( 'WC' ) || ! WC()->session ) {
+        return;
+    }
+
+    $notices = WC()->session->get( 'wc_notices', [] );
+    if ( ! is_array( $notices ) || empty( $notices['error'] ) || ! is_array( $notices['error'] ) ) {
+        return;
+    }
+
+    $keep = array_values(
+        array_filter(
+            $notices['error'],
+            static function ( $notice ) {
+                $text = isset( $notice['notice'] ) ? wp_strip_all_tags( (string) $notice['notice'] ) : '';
+                if ( '' === $text ) {
+                    return true;
+                }
+                if ( false !== stripos( $text, 'Input error' ) ) {
+                    return false;
+                }
+                if ( false !== stripos( $text, 'GiftToWallet' ) ) {
+                    return false;
+                }
+
+                return true;
+            }
+        )
+    );
+
+    if ( count( $keep ) === count( $notices['error'] ) ) {
+        return;
+    }
+
+    if ( empty( $keep ) ) {
+        unset( $notices['error'] );
+    } else {
+        $notices['error'] = $keep;
+    }
+
+    WC()->session->set( 'wc_notices', $notices );
+
+    if ( function_exists( 'wc_clear_notices' ) ) {
+        wc_clear_notices( 'error' );
+        foreach ( $keep as $notice ) {
+            if ( isset( $notice['notice'], $notice['type'] ) ) {
+                wc_add_notice( $notice['notice'], $notice['type'], $notice['data'] ?? [] );
+            }
+        }
+    }
 }
 
 /**
@@ -318,7 +673,7 @@ function wallregi_session_set_applied_giftcard_buyer_amount( $coupon_code, $amou
     if ( ! function_exists( 'WC' ) || ! WC()->session ) {
         return;
     }
-    $code   = sanitize_text_field( (string) $coupon_code );
+    $code   = wallregi_get_canonical_giftcard_number( $coupon_code );
     $amount = max( 0, (int) $amount );
     $buyer  = wallregi_session_get_applied_giftcard_buyer_amounts();
     if ( $amount <= 0 ) {
@@ -454,6 +809,10 @@ function wallregi_create_database_tables() {
         send_mail_time DATETIME DEFAULT CURRENT_TIMESTAMP,
         sent_at DATETIME DEFAULT '0000-00-00 00:00:00',
         email_status TINYINT(1) NOT NULL DEFAULT 0,  -- 0 = Pending, 1 = Sent, 2 = Failed
+        delivery_channel VARCHAR(16) NOT NULL DEFAULT 'email',
+        receipent_phone VARCHAR(32) NULL,
+        sms_status TINYINT(1) NOT NULL DEFAULT 0,
+        sms_sent_at DATETIME DEFAULT '0000-00-00 00:00:00',
         status ENUM('active', 'used', 'expired', 'cancelled') NOT NULL DEFAULT 'active',
         epass_data LONGTEXT NULL,
         PRIMARY KEY (id)

@@ -23,7 +23,7 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Backend' ) ) {
             // Save gift card expiry date when product is saved
             add_action('woocommerce_process_product_meta', [$this, 'wallregi_save_giftcard_settings_data'], 99, 1);
 
-            // Top-level "Gift Rocket" admin menu (Gift Cards dashboard).
+            // Top-level "GiftRocket" admin menu (Gift Cards dashboard).
             add_action('admin_menu', array($this, 'wallregi_add_giftcard_submenu_options'));
 
 
@@ -57,6 +57,8 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Backend' ) ) {
             add_action('wp_ajax_wallregi_wallet_epass_connect', [$this, 'wallregi_ajax_wallet_epass_connect']);
             add_action('wp_ajax_wallregi_wallet_epass_global_get_templates', [$this, 'wallregi_ajax_wallet_epass_global_get_templates']);
             add_action('wp_ajax_wallregi_wallet_epass_global_get_pass_fields', [$this, 'wallregi_ajax_wallet_epass_global_get_pass_fields']);
+            add_action('wp_ajax_wallregi_resend_giftcard_email', [$this, 'wallregi_resend_giftcard_email_callback']);
+            add_action('wp_ajax_wallregi_resend_giftcard_sms', [$this, 'wallregi_resend_giftcard_sms_callback']);
 
         }
         
@@ -700,14 +702,14 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Backend' ) ) {
     
 
         /**
-         * Register top-level "Gift Rocket" admin menu and the main Gift Cards screen.
+         * Register top-level "GiftRocket" admin menu and the main Gift Cards screen.
          */
         public function wallregi_add_giftcard_submenu_options() {
 
             $parent_slug = wallregi_gift_cards_parent_menu_slug();
             $menu_title   = apply_filters(
                 'wallregi_gift_rocket_menu_title',
-                __( 'Gift Rocket', 'wallet-ready-gift-cards-for-woocommerce' )
+                __( 'GiftRocket', 'wallet-ready-gift-cards-for-woocommerce' )
             );
 
             add_menu_page(
@@ -767,6 +769,13 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Backend' ) ) {
             wp_enqueue_script('wallregi_dashboard_option_script', WALLREGI_PLUGIN_URL . 'backend/assets/js/dashboard.js', [], WALLREGI_VERSION, true);
             wp_enqueue_script('wallregi_dashboard_email_settings', WALLREGI_PLUGIN_URL . 'backend/assets/js/dashboard-email-settings.js', [], WALLREGI_VERSION, true);
             wp_enqueue_script('wallregi_manual_giftcard_settings', WALLREGI_PLUGIN_URL . 'backend/assets/js/manual-giftcard.js', [], WALLREGI_VERSION, true);
+            wp_enqueue_script(
+                'wallregi_scheduled_deliveries',
+                WALLREGI_PLUGIN_URL . 'backend/assets/js/scheduled-deliveries.js',
+                [],
+                WALLREGI_VERSION,
+                true
+            );
 
             $wallregi_screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
             if ( $wallregi_screen && $wallregi_screen->id === 'toplevel_page_wx-gift-cards' ) {
@@ -871,20 +880,49 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Backend' ) ) {
                 )
             ));
 
+            wp_localize_script(
+                'wallregi_scheduled_deliveries',
+                'wallregi_scheduled_deliveries_obj',
+                array(
+                    'ajaxurl' => admin_url( 'admin-ajax.php' ),
+                    'nonce'   => wp_create_nonce( 'wallregi_nonce_action' ),
+                    'strings' => array(
+                        /* translators: %s: gift card code */
+                        'resendEmailConfirm'  => __( 'Re-send the gift card email for code %s to the recipient now?', 'wallet-ready-gift-cards-for-woocommerce' ),
+                        'resendEmailWorking'  => __( 'Sending email…', 'wallet-ready-gift-cards-for-woocommerce' ),
+                        'resendEmailSuccess'  => __( 'Gift card email sent successfully.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                        'resendEmailFailed'   => __( 'Could not send the gift card email. Check your mail settings and try again.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                        'resendEmailNetwork'  => __( 'Network error. Please try again.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                        /* translators: %s: gift card code */
+                        'resendSmsConfirm'    => __( 'Re-send the gift card SMS for code %s to the recipient now?', 'wallet-ready-gift-cards-for-woocommerce' ),
+                        'resendSmsWorking'    => __( 'Sending SMS…', 'wallet-ready-gift-cards-for-woocommerce' ),
+                        'resendSmsSuccess'    => __( 'Gift card SMS sent successfully.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                        'resendSmsFailed'     => __( 'Could not send the gift card SMS. Check your SMS settings and try again.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                        'resendSmsNetwork'    => __( 'Network error. Please try again.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                        'resendNetwork'       => __( 'Network error. Please try again.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                    ),
+                )
+            );
+
             // Localize manual giftcard script with translatable strings
             wp_localize_script('wallregi_manual_giftcard_settings', 'wallregi_manual_giftcard_obj', array(
                 'ajaxurl' => admin_url('admin-ajax.php'),
                 'nonce'   => wp_create_nonce('wallregi_nonce_action'),
+                'codeMinLength' => wallregi_giftcard_code_min_total_length(),
+                'codeMaxLength' => wallregi_giftcard_code_max_total_length(),
+                'codeFormatType' => wallregi_giftcard_code_format_client_type(),
                 'strings' => array(
                     'couponCodeRequired' => __('Coupon Code is required.', 'wallet-ready-gift-cards-for-woocommerce'),
-                    'couponCodeLength' => __('Coupon code must be between 5 and 19 characters long.', 'wallet-ready-gift-cards-for-woocommerce'),
-                    'couponCodePattern' => __('Coupon code must be 5–19 characters, include both letters and numbers required, (hyphens (-) or underscores (_) optional).', 'wallet-ready-gift-cards-for-woocommerce'),
+                    /* translators: 1: minimum characters, 2: maximum characters */
+                    'couponCodeLength' => __('Coupon code must be between %1$d and %2$d characters long.', 'wallet-ready-gift-cards-for-woocommerce'),
+                    'couponCodePattern' => wallregi_giftcard_code_format_error_message(),
                     'initialAmountRequired' => __('Please enter a valid initial coupon amount.', 'wallet-ready-gift-cards-for-woocommerce'),
                     'currentBalanceRequired' => __('Please enter a valid current coupon balance.', 'wallet-ready-gift-cards-for-woocommerce'),
                     'expiryDateRequired' => __('Please select a valid expiry date', 'wallet-ready-gift-cards-for-woocommerce'),
                     'emailRequired' => __('Please enter a valid email address.', 'wallet-ready-gift-cards-for-woocommerce'),
                     'receiverNameRequired' => __( 'Recipient name is required.', 'wallet-ready-gift-cards-for-woocommerce' ),
                     'senderNameRequired' => __('Sender name is required.', 'wallet-ready-gift-cards-for-woocommerce'),
+                    'phoneRequired' => __('Please enter a valid recipient phone number with country code.', 'wallet-ready-gift-cards-for-woocommerce'),
                     'giftcardAvailable' => __('Gift card number', 'wallet-ready-gift-cards-for-woocommerce') . ' <strong style="color: #7d60a9; font-size: 18px;"> [ %s ] </strong> ' . __('is available.', 'wallet-ready-gift-cards-for-woocommerce'),
                     'giftcardExists' => __('Gift card number', 'wallet-ready-gift-cards-for-woocommerce') . ' <strong style="color: #7d60a9; font-size: 18px;"> [ %s ] </strong> ' . __('already exists. Please choose another number.', 'wallet-ready-gift-cards-for-woocommerce'),
                     'generating' => __('Generating...', 'wallet-ready-gift-cards-for-woocommerce'),
@@ -1132,6 +1170,28 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Backend' ) ) {
             $message = isset($_POST['message']) ? sanitize_textarea_field(wp_unslash($_POST['message'])) : '';
             $email_send_notification = isset($_POST['email_send_notification']) && $_POST['email_send_notification'] === 'checked';
             $giftcard_pdf_thumbnail = sanitize_text_field(wp_unslash($_POST['giftcard_pdf_thumbnail'] ?? ''));
+            $delivery_channel = function_exists( 'wallregi_sanitize_delivery_channel' )
+                ? wallregi_sanitize_delivery_channel( wp_unslash( $_POST['delivery_channel'] ?? WALLREGI_DELIVERY_CHANNEL_EMAIL ) )
+                : WALLREGI_DELIVERY_CHANNEL_EMAIL;
+            $receipent_phone = function_exists( 'wallregi_sanitize_giftcard_phone' )
+                ? wallregi_sanitize_giftcard_phone( wp_unslash( $_POST['receipent_phone'] ?? '' ) )
+                : '';
+
+            $needs_sms_phone = in_array( $delivery_channel, array( WALLREGI_DELIVERY_CHANNEL_SMS, WALLREGI_DELIVERY_CHANNEL_BOTH ), true );
+            if ( $needs_sms_phone && function_exists( 'wallregi_validate_giftcard_phone' ) ) {
+                $validated_phone = wallregi_validate_giftcard_phone( $receipent_phone, true );
+                if ( is_wp_error( $validated_phone ) ) {
+                    wp_send_json_error( array( 'message' => $validated_phone->get_error_message() ) );
+                    return;
+                }
+                $receipent_phone = $validated_phone;
+            }
+
+            $needs_email = in_array( $delivery_channel, array( WALLREGI_DELIVERY_CHANNEL_EMAIL, WALLREGI_DELIVERY_CHANNEL_BOTH ), true );
+            if ( $needs_email && ( '' === $receipent_email || ! is_email( $receipent_email ) ) ) {
+                wp_send_json_error( array( 'message' => __( 'A valid recipient email is required for the selected delivery method.', 'wallet-ready-gift-cards-for-woocommerce' ) ) );
+                return;
+            }
         
             $order_id = isset($_POST['order_id']) ? intval(wp_unslash($_POST['order_id'])) : 0;
             $item_id = isset($_POST['item_id']) ? intval(wp_unslash($_POST['item_id'])) : 0;
@@ -1149,6 +1209,8 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Backend' ) ) {
                         'preferred_date_time'   => $preferred_date_time,
                         'receipent_name'        => $receipent_name,
                         'receipent_email'       => $receipent_email,
+                        'receipent_phone'       => $receipent_phone,
+                        'delivery_channel'      => $delivery_channel,
                         'sender_name'           => $sender_name,
                         'message'               => $message,
                         'order_id'              => $order_id,
@@ -1176,7 +1238,7 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Backend' ) ) {
                 $giftcard_number = is_string( $saved_number ) ? $saved_number : $giftcard_number;
 
                 if ( $email_send_notification ) {
-                    do_action( 'wallregi_send_giftcard_email', $giftcard_number, array( 'manual_send' => true ) );
+                    $this->wallregi_manual_trigger_giftcard_delivery( $giftcard_number );
                 }
 
                 $giftcard_data = compact( 'giftcard_number', 'initial_amount', 'current_amount', 'receipent_name', 'receipent_email', 'sender_name', 'message' );
@@ -1248,6 +1310,8 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Backend' ) ) {
                         'expiry_period' => $wallregi_expiry_period,
                         'receipent_name' => $receipent_name,
                         'receipent_email' => $receipent_email,
+                        'receipent_phone' => $receipent_phone,
+                        'delivery_channel' => $delivery_channel,
                         'sender_name' => $sender_name,
                         'message' => $message,
                         'send_date_time' => current_time('mysql'),
@@ -1289,9 +1353,9 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Backend' ) ) {
                             wp_send_json_error(['message' => __('Failed to update transaction table.', 'wallet-ready-gift-cards-for-woocommerce')]);
                         }
 
-                        // Trigger the email if checkbox is checked (for update as well)
+                        // Trigger delivery if checkbox is checked (for update as well)
                         if ($email_send_notification) {
-                            do_action('wallregi_send_giftcard_email', $giftcard_number);
+                            $this->wallregi_manual_trigger_giftcard_delivery( $giftcard_number );
                         }
 
                         //Hook for create pass in epasscard plugin
@@ -1849,81 +1913,314 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Backend' ) ) {
             exit;
         }
 
+        /**
+         * Send gift card via all channels configured on the row (manual save / send now).
+         *
+         * @param string $giftcard_number Gift card code.
+         * @return void
+         */
+        private function wallregi_manual_trigger_giftcard_delivery( $giftcard_number ) {
+            $giftcard_number = sanitize_text_field( (string) $giftcard_number );
+            if ( '' === $giftcard_number ) {
+                return;
+            }
+
+            global $wpdb;
+
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
+            $giftcard = $wpdb->get_row(
+                $wpdb->prepare(
+                    'SELECT * FROM %i WHERE `giftcard_number` = %s',
+                    wallregi_giftcard_db_table_name(),
+                    $giftcard_number
+                )
+            );
+
+            if ( ! $giftcard ) {
+                return;
+            }
+
+            $extra = array( 'manual_send' => true );
+
+            if ( function_exists( 'wallregi_giftcard_should_send_email_for_channel' ) && wallregi_giftcard_should_send_email_for_channel( $giftcard ) ) {
+                do_action( 'wallregi_send_giftcard_email', $giftcard_number, $extra );
+            }
+
+            if ( function_exists( 'wallregi_giftcard_should_send_sms_for_channel' ) && wallregi_giftcard_should_send_sms_for_channel( $giftcard ) ) {
+                if ( function_exists( 'wallregi_gtw_sms_delivery_is_active' ) && wallregi_gtw_sms_delivery_is_active() && class_exists( 'WALLREGI_GTW_SMS' ) ) {
+                    WALLREGI_GTW_SMS::send_for_giftcard_row( $giftcard, WALLREGI_GTW_API_Client::get_settings() );
+                } else {
+                    do_action( 'wallregi_send_giftcard_sms', $giftcard_number, $extra );
+                }
+            }
+        }
+
+        /**
+         * AJAX: re-send a gift card delivery email from the scheduled deliveries screen.
+         *
+         * @return void
+         */
+        public function wallregi_resend_giftcard_email_callback() {
+            check_ajax_referer( 'wallregi_nonce_action', 'wallreginonce' );
+
+            if ( ! current_user_can( 'manage_woocommerce' ) ) {
+                wp_send_json_error(
+                    array(
+                        'message' => __( 'You do not have permission to perform this action.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                    )
+                );
+            }
+
+            $giftcard_id = isset( $_POST['giftcard_id'] ) ? absint( wp_unslash( $_POST['giftcard_id'] ) ) : 0;
+            if ( $giftcard_id < 1 ) {
+                wp_send_json_error(
+                    array(
+                        'message' => __( 'Invalid gift card.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                    )
+                );
+            }
+
+            global $wpdb;
+
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
+            $giftcard = $wpdb->get_row(
+                $wpdb->prepare(
+                    'SELECT * FROM %i WHERE `id` = %d',
+                    wallregi_giftcard_db_table_name(),
+                    $giftcard_id
+                )
+            );
+
+            if ( ! $giftcard || empty( $giftcard->giftcard_number ) ) {
+                wp_send_json_error(
+                    array(
+                        'message' => __( 'Gift card not found.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                    )
+                );
+            }
+
+            if ( ! function_exists( 'wallregi_giftcard_should_send_email_for_channel' ) || ! wallregi_giftcard_should_send_email_for_channel( $giftcard ) ) {
+                wp_send_json_error(
+                    array(
+                        'message' => __( 'This gift card is not configured for email delivery.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                    )
+                );
+            }
+
+            if ( empty( $giftcard->receipent_email ) || ! is_email( $giftcard->receipent_email ) ) {
+                wp_send_json_error(
+                    array(
+                        'message' => __( 'This gift card does not have a valid recipient email.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                    )
+                );
+            }
+
+            do_action(
+                'wallregi_send_giftcard_email',
+                $giftcard->giftcard_number,
+                array(
+                    'force_resend' => true,
+                    'admin_resend' => true,
+                )
+            );
+
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
+            $updated = $wpdb->get_row(
+                $wpdb->prepare(
+                    'SELECT `email_status`, `sent_at`, `sms_sent_at`, `delivery_channel`, `sms_status` FROM %i WHERE `id` = %d',
+                    wallregi_giftcard_db_table_name(),
+                    $giftcard_id
+                )
+            );
+
+            if ( ! $updated || (int) $updated->email_status !== 1 ) {
+                wp_send_json_error(
+                    array(
+                        'message' => __( 'Could not send the gift card email. Check your mail settings and try again.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                    )
+                );
+            }
+
+            $sent_lines = array(
+                sprintf(
+                    /* translators: %s: formatted datetime */
+                    __( 'Email: %s', 'wallet-ready-gift-cards-for-woocommerce' ),
+                    wallregi_format_giftcard_admin_datetime( $updated->sent_at ?? '' )
+                ),
+            );
+            if ( function_exists( 'wallregi_giftcard_should_send_sms_for_channel' ) && wallregi_giftcard_should_send_sms_for_channel( $updated ) && ! empty( $updated->sms_sent_at ) ) {
+                $sent_lines[] = sprintf(
+                    /* translators: %s: formatted datetime */
+                    __( 'SMS: %s', 'wallet-ready-gift-cards-for-woocommerce' ),
+                    wallregi_format_giftcard_admin_datetime( $updated->sms_sent_at )
+                );
+            }
+
+            wp_send_json_success(
+                array(
+                    'message'           => __( 'Gift card email sent successfully.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                    'email_status'      => (int) $updated->email_status,
+                    'status_badge_html' => wallregi_giftcard_email_status_badge_html( $updated->email_status ),
+                    'sent_at_display'   => implode( ' · ', $sent_lines ),
+                )
+            );
+        }
+
+        /**
+         * AJAX: re-send a gift card SMS from the scheduled deliveries screen.
+         *
+         * @return void
+         */
+        public function wallregi_resend_giftcard_sms_callback() {
+            check_ajax_referer( 'wallregi_nonce_action', 'wallreginonce' );
+
+            if ( ! current_user_can( 'manage_woocommerce' ) ) {
+                wp_send_json_error(
+                    array(
+                        'message' => __( 'You do not have permission to perform this action.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                    )
+                );
+            }
+
+            $giftcard_id = isset( $_POST['giftcard_id'] ) ? absint( wp_unslash( $_POST['giftcard_id'] ) ) : 0;
+            if ( $giftcard_id < 1 ) {
+                wp_send_json_error(
+                    array(
+                        'message' => __( 'Invalid gift card.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                    )
+                );
+            }
+
+            global $wpdb;
+
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
+            $giftcard = $wpdb->get_row(
+                $wpdb->prepare(
+                    'SELECT * FROM %i WHERE `id` = %d',
+                    wallregi_giftcard_db_table_name(),
+                    $giftcard_id
+                )
+            );
+
+            if ( ! $giftcard || empty( $giftcard->giftcard_number ) ) {
+                wp_send_json_error(
+                    array(
+                        'message' => __( 'Gift card not found.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                    )
+                );
+            }
+
+            if ( ! function_exists( 'wallregi_giftcard_should_send_sms_for_channel' ) || ! wallregi_giftcard_should_send_sms_for_channel( $giftcard ) ) {
+                wp_send_json_error(
+                    array(
+                        'message' => __( 'This gift card is not configured for SMS delivery.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                    )
+                );
+            }
+
+            if ( empty( $giftcard->receipent_phone ) ) {
+                wp_send_json_error(
+                    array(
+                        'message' => __( 'This gift card does not have a recipient phone number.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                    )
+                );
+            }
+
+            $extra = array(
+                'force_resend' => true,
+                'admin_resend' => true,
+            );
+
+            if ( function_exists( 'wallregi_gtw_sms_delivery_is_active' ) && wallregi_gtw_sms_delivery_is_active() && class_exists( 'WALLREGI_GTW_SMS' ) ) {
+                $epass = array();
+                if ( ! empty( $giftcard->epass_data ) ) {
+                    $decoded = json_decode( $giftcard->epass_data, true );
+                    if ( is_array( $decoded ) ) {
+                        $epass = $decoded;
+                        unset( $epass['smsSentAt'] );
+                    }
+                }
+
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Allow GTW admin resend.
+                $wpdb->update(
+                    wallregi_giftcard_db_table_name(),
+                    array(
+                        'sms_status'  => 0,
+                        'epass_data'  => wp_json_encode( $epass ),
+                    ),
+                    array( 'id' => $giftcard_id ),
+                    array( '%d', '%s' ),
+                    array( '%d' )
+                );
+
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Refresh row after marker reset.
+                $giftcard = $wpdb->get_row(
+                    $wpdb->prepare(
+                        'SELECT * FROM %i WHERE `id` = %d',
+                        wallregi_giftcard_db_table_name(),
+                        $giftcard_id
+                    )
+                );
+
+                $result = WALLREGI_GTW_SMS::send_for_giftcard_row( $giftcard, WALLREGI_GTW_API_Client::get_settings() );
+                if ( is_wp_error( $result ) ) {
+                    wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+                }
+                if ( false === $result ) {
+                    wp_send_json_error(
+                        array(
+                            'message' => __( 'Could not send the gift card SMS. Check your SMS settings and try again.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                        )
+                    );
+                }
+            } else {
+                do_action( 'wallregi_send_giftcard_sms', $giftcard->giftcard_number, $extra );
+            }
+
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
+            $updated = $wpdb->get_row(
+                $wpdb->prepare(
+                    'SELECT `sms_status`, `sms_sent_at`, `sent_at`, `delivery_channel`, `email_status` FROM %i WHERE `id` = %d',
+                    wallregi_giftcard_db_table_name(),
+                    $giftcard_id
+                )
+            );
+
+            if ( ! $updated || (int) $updated->sms_status !== 1 ) {
+                wp_send_json_error(
+                    array(
+                        'message' => __( 'Could not send the gift card SMS. Check your SMS settings and try again.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                    )
+                );
+            }
+
+            $sent_lines = array();
+            if ( function_exists( 'wallregi_giftcard_should_send_email_for_channel' ) && wallregi_giftcard_should_send_email_for_channel( $updated ) && ! empty( $updated->sent_at ) ) {
+                $sent_lines[] = sprintf(
+                    /* translators: %s: formatted datetime */
+                    __( 'Email: %s', 'wallet-ready-gift-cards-for-woocommerce' ),
+                    wallregi_format_giftcard_admin_datetime( $updated->sent_at )
+                );
+            }
+            $sent_lines[] = sprintf(
+                /* translators: %s: formatted datetime */
+                __( 'SMS: %s', 'wallet-ready-gift-cards-for-woocommerce' ),
+                wallregi_format_giftcard_admin_datetime( $updated->sms_sent_at ?? '' )
+            );
+
+            wp_send_json_success(
+                array(
+                    'message'           => __( 'Gift card SMS sent successfully.', 'wallet-ready-gift-cards-for-woocommerce' ),
+                    'sms_status'        => (int) $updated->sms_status,
+                    'status_badge_html' => wallregi_giftcard_sms_status_badge_html( $updated->sms_status ),
+                    'sent_at_display'   => implode( ' · ', $sent_lines ),
+                )
+            );
+        }
+
 
     }
 
 }
 
 new WALLREGI_Gift_Card_Backend();
-
-
-
-
-function wallregi_generate_giftcard_coupon_code($prefix = '', $suffix = '') {
-
-  // Load saved settings
-  $wallregi_settings = get_option('wallregi_settings');
-
-  // Get pattern from settings or use default
-  $pattern = !empty($wallregi_settings['coupon_pattren']) ? $wallregi_settings['coupon_pattren'] : '****-****-****-****';
-  $pattern_len = strlen($pattern);
-
-  // Generate a numeric code (8-digit number)
-  $numeric_code = (string) wp_rand(10000000, 99999999);
-  $numeric_code_len = strlen($numeric_code);
-
-  // Generate a unique alphanumeric code using SHA-256
-  $code = strtoupper(hash('sha256', uniqid(wp_rand(), true)));
-  $code_len = strlen($code);
-
-  for ($i = 0; $i < $pattern_len; $i++) {
-      if ($pattern[$i] === '*') {
-          // Replace '*' with a letter from the unique alphanumeric code
-          $pattern[$i] = $code[$i % $code_len];
-      } elseif ($pattern[$i] === 'D') {
-          // Replace 'D' with a digit from the numeric code
-          $pattern[$i] = $numeric_code[$i % $numeric_code_len];
-      }
-  }
-
-    // Build the final code with optional prefix and suffix
-    $final_code = $pattern;
-    if (!empty($prefix)) {
-        $final_code = $prefix . '-' . $final_code;
-    }
-    if (!empty($suffix)) {
-        $final_code = $final_code . '-' . $suffix;
-    }
-
-    return strtoupper($final_code);
-}
-
-// Manually Generate Giftcard Coupon Code 
-function wallregi_generate_manual_giftcard_coupon_code($prefix = '', $suffix = '') {
-    // Load saved settings
-    $wallregi_settings = get_option('wallregi_settings');
-    $pattern = !empty($wallregi_settings['coupon_pattren']) ? $wallregi_settings['coupon_pattren'] : '****-****-****-****';
-
-    $chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    $pattern_len = strlen($pattern);
-    $generated_code = '';
-
-    for ($i = 0; $i < $pattern_len; $i++) {
-        if ($pattern[$i] === '*') {
-            $generated_code .= $chars[random_int(0, strlen($chars) - 1)];
-        } else {
-            $generated_code .= $pattern[$i]; // Keep separators like "-"
-        }
-    }
-
-    // Return full code with optional prefix and suffix
-    $final_code = $generated_code;
-    if (!empty($prefix)) {
-        $final_code = strtoupper($prefix) . '-' . $final_code;
-    }
-    if (!empty($suffix)) {
-        $final_code = $final_code . '-' . strtoupper($suffix);
-    }
-
-    return strtoupper($final_code);
-}

@@ -57,6 +57,8 @@ function wallregi_security_default_settings() {
 		'rate_pro_ai_ip_window'            => 3600,
 		'rate_pro_ai_admin_uid_max'        => 60,
 		'rate_pro_ai_admin_uid_window'     => 3600,
+		'rate_pro_topup_lookup_max'        => 30,
+		'rate_pro_topup_lookup_window'     => 600,
 	);
 }
 
@@ -1214,6 +1216,38 @@ function wallregi_security_allow_pro_ai_generate( $allow, $ctx ) {
 }
 
 /**
+ * Pro: gift card top-up lookup / add-to-cart (per IP).
+ *
+ * @param bool  $allow Default true.
+ * @param array $ctx   Context.
+ */
+function wallregi_security_allow_pro_topup_lookup( $allow, $ctx ) {
+	unset( $ctx );
+	if ( ! $allow || ! wallregi_security_is_enabled() ) {
+		return (bool) $allow;
+	}
+
+	$d   = wallregi_security_default_settings();
+	$max = wallregi_security_rate_setting( 'rate_pro_topup_lookup_max', (int) $d['rate_pro_topup_lookup_max'] );
+	$win = wallregi_security_rate_setting( 'rate_pro_topup_lookup_window', (int) $d['rate_pro_topup_lookup_window'] );
+	$ip  = wallregi_security_get_ip();
+
+	if ( ! wallregi_security_rate_consume( 'pro_topup_ip', $ip, $max, $win ) ) {
+		wallregi_security_audit_log(
+			'pro_topup_lookup',
+			'blocked',
+			array(
+				'detail' => 'rate_limit_ip',
+			)
+		);
+
+		return false;
+	}
+
+	return true;
+}
+
+/**
  * Pro: public expiry reminder unsubscribe link (per IP).
  *
  * @param bool  $allow Default true.
@@ -1258,6 +1292,7 @@ add_filter( 'wallregi_security_allow_pro_buyer_image_upload', 'wallregi_security
 add_filter( 'wallregi_security_allow_pro_image_cleanup_ajax', 'wallregi_security_allow_pro_image_cleanup_ajax', 10, 1 );
 add_filter( 'wallregi_security_allow_pro_expiry_unsubscribe', 'wallregi_security_allow_pro_expiry_unsubscribe', 10, 2 );
 add_filter( 'wallregi_security_allow_pro_ai_generate', 'wallregi_security_allow_pro_ai_generate', 10, 2 );
+add_filter( 'wallregi_security_allow_pro_topup_lookup', 'wallregi_security_allow_pro_topup_lookup', 10, 2 );
 
 add_action( 'wallregi_after_expire_giftcards_cron', 'wallregi_security_prune_audit_log' );
 

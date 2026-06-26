@@ -114,7 +114,7 @@ if ( ! class_exists( 'WALLREGI_Admin_Order_Giftcard' ) ) {
 			<tr class="wallregi-admin-order-giftcard-row">
 				<td colspan="3">
 					<div class="wallregi-admin-order-giftcard-wrap" data-order-id="<?php echo esc_attr( (string) $order_id ); ?>" data-editable="<?php echo $editable ? '1' : '0'; ?>">
-						<strong><?php esc_html_e( 'Gift Rocket — gift card', 'wallet-ready-gift-cards-for-woocommerce' ); ?></strong>
+						<strong><?php esc_html_e( 'GiftRocket — gift card', 'wallet-ready-gift-cards-for-woocommerce' ); ?></strong>
 						<?php if ( ! empty( $rows ) ) : ?>
 							<ul class="wallregi-admin-order-giftcard-applied">
 								<?php foreach ( $rows as $row ) : ?>

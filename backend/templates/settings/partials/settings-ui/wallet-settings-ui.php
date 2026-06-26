@@ -7,8 +7,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 $wallregi_header_title    = __( 'Google/Apple Wallet', 'wallet-ready-gift-cards-for-woocommerce' );
 $wallregi_header_desc      = __( 'Options for adding gift cards to Google Wallet and Apple Wallet will appear here.', 'wallet-ready-gift-cards-for-woocommerce' );
 $wallregi_notice_message   = __( 'Settings saved successfully.', 'wallet-ready-gift-cards-for-woocommerce' );
-/** @var bool $wallregi_show_hub_save_button When false, header/footer omit Save (wallet tab uses Connect only). */
-$wallregi_show_hub_save_button = false;
+$wallregi_button_label     = __( 'Save settings', 'wallet-ready-gift-cards-for-woocommerce' );
+/** @var bool $wallregi_show_hub_save_button Save wallet provider + global pass mapping. */
+$wallregi_show_hub_save_button = true;
 
 if ( isset( $wallregi_active_tab_key ) ) {
 	$wallregi_show_wallet_tab = ( 'wallregi_wallet' === $wallregi_active_tab_key );

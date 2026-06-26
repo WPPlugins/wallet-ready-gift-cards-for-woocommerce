@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Whether Gift Rocket Pro is installed and has a valid license.
+ * Whether GiftRocket Pro is installed and has a valid license.
  */
 function wallregi_pro_is_licensed() {
 	return function_exists( 'wallregi_pro_license_is_active' ) && wallregi_pro_license_is_active();

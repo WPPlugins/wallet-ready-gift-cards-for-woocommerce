@@ -101,7 +101,7 @@ if ( ! class_exists( 'WALLREGI_Pro_Admin_Placeholders' ) ) {
 			if ( is_plugin_active( 'wallet-ready-gift-cards-for-woocommerce-pro/wallet-ready-gift-cards-for-woocommerce-pro.php' ) ) {
 				$label = __( 'Activate your Pro license', 'wallet-ready-gift-cards-for-woocommerce' );
 			} else {
-				$label = __( 'Get Gift Rocket Pro', 'wallet-ready-gift-cards-for-woocommerce' );
+				$label = __( 'Get GiftRocket Pro', 'wallet-ready-gift-cards-for-woocommerce' );
 			}
 
 			return '<a href="' . $url . '">' . esc_html( $label ) . '</a>';
@@ -198,7 +198,7 @@ if ( ! class_exists( 'WALLREGI_Pro_Admin_Placeholders' ) ) {
 						'pro_placeholder' => true,
 						'type'            => 'checkbox',
 						'label'           => __( 'AI assist for PDF & email copy', 'wallet-ready-gift-cards-for-woocommerce' ),
-						'description'     => __( 'Staff-side AI for headings, footers, and template wording (your API key under Gift Rocket → AI).', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'description'     => __( 'Staff-side AI for headings, footers, and template wording (your API key under GiftRocket → AI).', 'wallet-ready-gift-cards-for-woocommerce' ),
 						'sec_name'        => $section_ai,
 						'sec_key'         => 'wallregi_pro_placeholders_ai',
 						'disabled'        => true,
@@ -255,7 +255,7 @@ if ( ! class_exists( 'WALLREGI_Pro_Admin_Placeholders' ) ) {
 		}
 
 		/**
-		 * WordPress admin submenu entries (under Gift Rocket) when Pro is unavailable.
+		 * WordPress admin submenu entries (under GiftRocket) when Pro is unavailable.
 		 *
 		 * @return array<int, array{slug:string,menu_title:string,page_title:string,description:string}>
 		 */
@@ -270,7 +270,7 @@ if ( ! class_exists( 'WALLREGI_Pro_Admin_Placeholders' ) ) {
 				$items[] = array(
 					'slug'        => 'wx-gift-cards-pro-license',
 					'menu_title'  => __( 'Pro license', 'wallet-ready-gift-cards-for-woocommerce' ),
-					'page_title'  => __( 'Gift Rocket Pro — License', 'wallet-ready-gift-cards-for-woocommerce' ),
+					'page_title'  => __( 'GiftRocket Pro — License', 'wallet-ready-gift-cards-for-woocommerce' ),
 					'description' => __( 'Enter your license key to unlock Pro features on this site.', 'wallet-ready-gift-cards-for-woocommerce' ),
 				);
 			}
@@ -281,19 +281,19 @@ if ( ! class_exists( 'WALLREGI_Pro_Admin_Placeholders' ) ) {
 					array(
 						'slug'        => 'wx-gift-cards-ai',
 						'menu_title'  => __( 'AI', 'wallet-ready-gift-cards-for-woocommerce' ),
-						'page_title'  => __( 'Gift Rocket Pro — AI assistant', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'page_title'  => __( 'GiftRocket Pro — AI assistant', 'wallet-ready-gift-cards-for-woocommerce' ),
 						'description' => __( 'Connect OpenAI, OpenRouter, Gemini, or Claude for shopper and staff writing assist.', 'wallet-ready-gift-cards-for-woocommerce' ),
 					),
 					array(
 						'slug'        => 'wx-gift-cards-expiry-reminders',
 						'menu_title'  => __( 'Expiry reminders', 'wallet-ready-gift-cards-for-woocommerce' ),
-						'page_title'  => __( 'Gift Rocket Pro — Expiry reminders', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'page_title'  => __( 'GiftRocket Pro — Expiry reminders', 'wallet-ready-gift-cards-for-woocommerce' ),
 						'description' => __( 'Send automated emails before gift cards expire, with templates and a send log.', 'wallet-ready-gift-cards-for-woocommerce' ),
 					),
 					array(
 						'slug'        => 'wx-gift-cards-outstanding-balance-export',
 						'menu_title'  => __( 'Outstanding balance exports', 'wallet-ready-gift-cards-for-woocommerce' ),
-						'page_title'  => __( 'Gift Rocket Pro — Outstanding balance export', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'page_title'  => __( 'GiftRocket Pro — Outstanding balance export', 'wallet-ready-gift-cards-for-woocommerce' ),
 						'description' => __( 'Export outstanding gift card liability for accounting and reporting.', 'wallet-ready-gift-cards-for-woocommerce' ),
 					),
 				)
@@ -303,7 +303,7 @@ if ( ! class_exists( 'WALLREGI_Pro_Admin_Placeholders' ) ) {
 		}
 
 		/**
-		 * Register placeholder items on the native WP admin Gift Rocket menu.
+		 * Register placeholder items on the native WP admin GiftRocket menu.
 		 */
 		public static function wallregi_register_wp_admin_submenus() {
 			if ( ! self::wallregi_should_show_placeholders() ) {
@@ -372,7 +372,7 @@ if ( ! class_exists( 'WALLREGI_Pro_Admin_Placeholders' ) ) {
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen routing.
 			$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( (string) $_GET['page'] ) ) : '';
 
-			$wallregi_pro_placeholder_title       = __( 'Gift Rocket Pro', 'wallet-ready-gift-cards-for-woocommerce' );
+			$wallregi_pro_placeholder_title       = __( 'GiftRocket Pro', 'wallet-ready-gift-cards-for-woocommerce' );
 			$wallregi_pro_placeholder_description = '';
 
 			foreach ( self::wallregi_get_wp_admin_submenu_items() as $item ) {

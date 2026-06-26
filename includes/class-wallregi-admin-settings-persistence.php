@@ -299,6 +299,7 @@ function wallregi_admin_settings_save_email_from_request( array $request ) {
  */
 function wallregi_admin_settings_wallet_defaults() {
 	return [
+		'wallet_provider'           => 'none',
 		'epass_api_key'             => '', // Legacy plain key (migrated away on next Connect).
 		'epass_api_key_encrypted'   => '',
 		'epass_key_expires_utc'     => '',
@@ -472,6 +473,12 @@ function wallregi_admin_settings_save_wallet_from_request( array $request ) {
 	$saved    = get_option( 'wallregi_wallet_settings', [] );
 	$defaults = wallregi_admin_settings_wallet_defaults();
 	$merged   = wp_parse_args( is_array( $saved ) ? $saved : [], $defaults );
+
+	if ( isset( $request['wallregi_wallet_provider'] ) && function_exists( 'wallregi_sanitize_wallet_provider' ) ) {
+		$merged['wallet_provider'] = wallregi_sanitize_wallet_provider(
+			wp_unslash( (string) $request['wallregi_wallet_provider'] )
+		);
+	}
 
 	$pa = WALLREGI_PLUGIN_DIR . 'includes/class-wallregi-wallet-epass-product-admin.php';
 	if ( file_exists( $pa ) ) {

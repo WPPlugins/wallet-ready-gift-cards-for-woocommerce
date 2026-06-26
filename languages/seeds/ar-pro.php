@@ -1,6 +1,6 @@
 <?php
 /**
- * Starter Arabic (ar) translations — Gift Rocket Pro.
+ * Starter Arabic (ar) translations — GiftRocket Pro.
  *
  * @package Wallet_Ready_Gift_Cards_For_WooCommerce_Pro
  */
@@ -27,7 +27,7 @@ return [
 	'Search log' => 'بحث في السجل',
 	'AI assistant' => 'مساعد الذكاء الاصطناعي',
 	'AI' => 'ذكاء اصطناعي',
-	'Gift Rocket — AI assistant' => 'Gift Rocket — مساعد الذكاء الاصطناعي',
+	'GiftRocket — AI assistant' => 'GiftRocket — مساعد الذكاء الاصطناعي',
 	'Suggest message' => 'اقتراح رسالة',
 	'Improve my text' => 'تحسين نصي',
 	'Generate with AI' => 'إنشاء بالذكاء الاصطناعي',

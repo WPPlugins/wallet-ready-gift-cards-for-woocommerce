@@ -21,6 +21,7 @@ $wallregi_defaults = [
     'border_color'                  => '#7f54b3',
     'pseudo_color'                  => '#bb98e7',
     'coupon_pattren'                => '****-****-****-****',
+    'giftcard_code_length'          => 16,
     'giftcrd_layout'                => 'row',
     'background_style'              => 'solid',
     'solid_color'                   => '#f8fafb',
@@ -258,17 +259,25 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
 
                                                     <div class="wallregi_form__item">
                                                         <div class="wallregi_input_box">
-                                                            <span class="wallregi_placeholder__text"><?php echo esc_html($wallregi_settings['email_label']); ?><span>*</span></span>
+                                                            <span class="wallregi_placeholder__text wallregi_receiver_email_label"><?php echo esc_html($wallregi_settings['email_label']); ?><span class="wallregi_email_required_mark">*</span></span>
                                                             <input 
                                                             type="email" 
                                                             name="receiver_email[]" 
-                                                            class="wallregi_input__field"
+                                                            class="wallregi_input__field wallregi_receiver_email_field"
                                                             required
                                                             onfocus="wallregiHandleInputFocus(this)"
                                                             onblur="wallregiHandleInputBlur(this)"
                                                             />
                                                         </div>
                                                     </div>
+                                                    <?php
+                                                    /**
+                                                     * After recipient email field — SMS extension adds delivery method + phone.
+                                                     *
+                                                     * @param int $wallregi_product_id Gift card product ID.
+                                                     */
+                                                    do_action( 'wallregi_after_giftcard_receiver_email_field', (int) $wallregi_product_id );
+                                                    ?>
                                                     <?php 
                                                     //phpcs:ignore
                                                         do_action('wallregi_gift_card_allowed_form_item_info'); 

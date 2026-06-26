@@ -241,6 +241,7 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Frontend' ) ) {
             $wallregi_ajax_object = apply_filters( 'wallregi_frontend_ajax_object', $wallregi_ajax_object, $wallregi_settings );
 
             wp_localize_script( 'wallregi_frontend_script', 'wallregi_ajax_object', $wallregi_ajax_object );
+            wp_localize_script( 'wallregi_frontend_edit_cart_script', 'wallregi_ajax_object', $wallregi_ajax_object );
 
         }
     
@@ -350,6 +351,24 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Frontend' ) ) {
                 } else {
                     $item_data[] = array( 'name' => __( 'Recipient Name', 'wallet-ready-gift-cards-for-woocommerce' ), 'value' => $giftcard['receiver_name'] ?? '' );
                     $item_data[] = array( 'name' => __( 'Recipient Email', 'wallet-ready-gift-cards-for-woocommerce' ), 'value' => $giftcard['receiver_email'] ?? '' );
+                    if ( function_exists( 'wallregi_cart_edit_delivery_is_available' ) && wallregi_cart_edit_delivery_is_available() ) {
+                        $wallregi_channel = function_exists( 'wallregi_normalize_delivery_channel' )
+                            ? wallregi_normalize_delivery_channel( $giftcard['delivery_channel'] ?? WALLREGI_DELIVERY_CHANNEL_EMAIL )
+                            : WALLREGI_DELIVERY_CHANNEL_EMAIL;
+                        $item_data[] = array(
+                            'name'  => __( 'Delivery method', 'wallet-ready-gift-cards-for-woocommerce' ),
+                            'value' => wallregi_giftcard_delivery_channel_label( $wallregi_channel ),
+                        );
+                        if (
+                            in_array( $wallregi_channel, array( WALLREGI_DELIVERY_CHANNEL_SMS, WALLREGI_DELIVERY_CHANNEL_BOTH ), true )
+                            && ! empty( $giftcard['receiver_phone'] )
+                        ) {
+                            $item_data[] = array(
+                                'name'  => __( 'Recipient phone', 'wallet-ready-gift-cards-for-woocommerce' ),
+                                'value' => $giftcard['receiver_phone'],
+                            );
+                        }
+                    }
                     $item_data[] = array( 'name' => __( 'Greeting/Message', 'wallet-ready-gift-cards-for-woocommerce' ), 'value' => $giftcard['receiver_message'] ?? '' );
                     $item_data[] = array( 'name' => __( 'Sender Name', 'wallet-ready-gift-cards-for-woocommerce' ), 'value' => $giftcard['sender_name'] ?? '' );
                     $item_data[] = array( 'name' => esc_html( $wallregi_settings['datepicker_label'] ), 'value' => $giftcard['email_schedule'] ?? $current_datetime );
@@ -570,6 +589,9 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Frontend' ) ) {
             $is_checkout_edit_enabled = wallregi_checkout_giftcard_edit_is_enabled( $wallregi_settings );
 
             if ( $is_cart_edit_enabled || $is_checkout_edit_enabled ) :
+                if ( function_exists( 'wallregi_is_wc_cart_checkout_block_template' ) && wallregi_is_wc_cart_checkout_block_template() ) {
+                    return;
+                }
                 ?>
                 <div class="wallregi_edit_cart_modal_wrapper">
                     <div class="wallregi_edit_cart_modal" id="wallregi_giftcard_edit_modal">
@@ -619,14 +641,19 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Frontend' ) ) {
                                 <div class="wallregi_edit_checkout_receiver_hidden_fields">
                                 <div class="wallregi_modal_form_group">
                                     <div class="wallregi_form_item">
-                                        <label for="edit_receiver_name"><?php echo esc_html($wallregi_settings['name_label']); ?></label>
-                                        <input type="text" id="edit_receiver_name" name="receiver_name" class="wallregi_edit_input">
+                                        <label for="edit_receiver_name"><?php echo esc_html($wallregi_settings['name_label']); ?><span class="wallregi_field_required_mark">*</span></label>
+                                        <input type="text" id="edit_receiver_name" name="receiver_name" class="wallregi_edit_input" required>
                                     </div>
                                     <div class="wallregi_form_item">
-                                        <label for="edit_receiver_email"><?php echo esc_html($wallregi_settings['email_label']); ?></label>
-                                        <input type="email" id="edit_receiver_email" name="receiver_email" class="wallregi_edit_input">
+                                        <label for="edit_receiver_email"><?php echo esc_html($wallregi_settings['email_label']); ?><span class="wallregi_email_required_mark">*</span></label>
+                                        <input type="email" id="edit_receiver_email" name="receiver_email" class="wallregi_edit_input" required>
                                     </div>
                                 </div>
+                                <?php
+                                if ( function_exists( 'wallregi_render_cart_edit_delivery_fields' ) ) {
+                                    wallregi_render_cart_edit_delivery_fields();
+                                }
+                                ?>
                        
                                 <?php
                                 /** @see WALLREGI_Pro_Greeting_Presets */
@@ -716,15 +743,17 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Frontend' ) ) {
                             $raw_value = wp_unslash( $_POST[ $wallregi_key ] );
                             switch ( $wallregi_key ) {
                                 case 'receiver_email':
-                                    $sanitized_email = sanitize_email( $raw_value );
-                                    if ( '' === $sanitized_email || ! is_email( $sanitized_email ) ) {
-                                        wp_send_json_error(
-                                            [
-                                                'message' => __( 'Please enter a valid recipient email address.', 'wallet-ready-gift-cards-for-woocommerce' ),
-                                            ]
-                                        );
-                                    }
-                                    $giftcard_data[ $wallregi_key ] = $sanitized_email;
+                                    $giftcard_data[ $wallregi_key ] = sanitize_email( $raw_value );
+                                    break;
+                                case 'delivery_channel':
+                                    $giftcard_data[ $wallregi_key ] = function_exists( 'wallregi_sanitize_delivery_channel' )
+                                        ? wallregi_sanitize_delivery_channel( $raw_value )
+                                        : sanitize_key( $raw_value );
+                                    break;
+                                case 'receiver_phone':
+                                    $giftcard_data[ $wallregi_key ] = function_exists( 'wallregi_sanitize_giftcard_phone' )
+                                        ? wallregi_sanitize_giftcard_phone( $raw_value )
+                                        : sanitize_text_field( $raw_value );
                                     break;
                                 case 'receiver_message':
                                     $giftcard_data[ $wallregi_key ] = sanitize_textarea_field( $raw_value );
@@ -741,6 +770,14 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Frontend' ) ) {
 
                 if (isset($_POST['thumb_image_url']) && !empty($_POST['thumb_image_url'])) {
                     $giftcard_data['giftcard_image'] = esc_url_raw(wp_unslash($_POST['thumb_image_url']));
+                }
+
+                if ( function_exists( 'wallregi_validate_giftcard_cart_edit_delivery' ) ) {
+                    $delivery_validated = wallregi_validate_giftcard_cart_edit_delivery( $giftcard_data );
+                    if ( is_wp_error( $delivery_validated ) ) {
+                        wp_send_json_error( array( 'message' => $delivery_validated->get_error_message() ) );
+                    }
+                    $giftcard_data = $delivery_validated;
                 }
 
                 // Update cart contents directly
@@ -850,6 +887,21 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Frontend' ) ) {
                 $giftcard_short_desc   = sanitize_text_field($giftcard['giftcardShortDesc'] ?? '');
                 $checkout_receiver_req = isset($giftcard['checkoutReceiverSource']) ? sanitize_text_field($giftcard['checkoutReceiverSource']) : '';
                 $checkout_receiver_req = strtolower(trim($checkout_receiver_req));
+                $delivery_channel      = function_exists( 'wallregi_sanitize_delivery_channel' )
+                    ? wallregi_sanitize_delivery_channel( $giftcard['deliveryChannel'] ?? WALLREGI_DELIVERY_CHANNEL_EMAIL )
+                    : WALLREGI_DELIVERY_CHANNEL_EMAIL;
+                $receiver_phone        = '';
+
+                $needs_sms_phone = in_array( $delivery_channel, array( WALLREGI_DELIVERY_CHANNEL_SMS, WALLREGI_DELIVERY_CHANNEL_BOTH ), true );
+                if ( $needs_sms_phone && function_exists( 'wallregi_validate_giftcard_phone' ) ) {
+                    $validated_phone = wallregi_validate_giftcard_phone( $giftcard['receiverPhone'] ?? '', true );
+                    if ( is_wp_error( $validated_phone ) ) {
+                        wp_send_json_error( array( 'message' => $validated_phone->get_error_message() ) );
+                    }
+                    $receiver_phone = $validated_phone;
+                } elseif ( function_exists( 'wallregi_sanitize_giftcard_phone' ) ) {
+                    $receiver_phone = wallregi_sanitize_giftcard_phone( $giftcard['receiverPhone'] ?? '' );
+                }
 
                 $checkout_receiver_product = function_exists('wallregi_get_product_checkout_receiver_source')
                     ? wallregi_get_product_checkout_receiver_source($product_id)
@@ -861,7 +913,26 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Frontend' ) ) {
                     in_array($checkout_receiver_product, ['billing', 'shipping'], true)
                 );
 
-                // Validate required fields
+                $form_entry = array(
+                    'receiver_name'         => $receiver_name,
+                    'receiver_email'        => $receiver_email,
+                    'receiver_message'      => $receiver_message,
+                    'sender_name'           => $sender_name,
+                    'email_schedule'        => $email_schedule,
+                    'product_id'            => $product_id,
+                    'giftcard_price'        => $giftcard_price,
+                    'delivery_channel'      => $delivery_channel,
+                    'receiver_phone'        => $receiver_phone,
+                    'use_checkout_receiver' => $use_checkout_receiver,
+                );
+
+                $entry_validation = apply_filters( 'wallregi_validate_giftcard_form_entry', null, $form_entry );
+                if ( is_wp_error( $entry_validation ) ) {
+                    wp_send_json_error( array( 'message' => $entry_validation->get_error_message() ) );
+                }
+
+                // Validate required fields (default rules when extension does not override).
+                if ( null === $entry_validation ) {
                 if ($use_checkout_receiver) {
                     if ($product_id <= 0 || $giftcard_price <= 0) {
                         wp_send_json_error(['message' => __('Missing or invalid gift card fields.', 'wallet-ready-gift-cards-for-woocommerce')]);
@@ -875,9 +946,13 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Frontend' ) ) {
                 ) {
                     wp_send_json_error(['message' => __('Missing or invalid gift card fields.', 'wallet-ready-gift-cards-for-woocommerce')]);
                 }
+                }
 
                 // Add custom gift card data to cart item
                 $giftcard_data = compact('receiver_name', 'receiver_email', 'receiver_message', 'sender_name', 'email_schedule', 'product_id', 'giftcard_price', 'giftcard_image', 'giftcard_heading', 'giftcard_short_desc');
+                $giftcard_data['delivery_channel'] = $delivery_channel;
+                $giftcard_data['receiver_phone']   = $receiver_phone;
+                $giftcard_data = apply_filters( 'wallregi_giftcard_cart_item_data', $giftcard_data, $giftcard );
                 if ($use_checkout_receiver) {
                     $giftcard_data['checkout_receiver_source'] = $checkout_receiver_product;
                 }
@@ -1056,12 +1131,22 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Frontend' ) ) {
 
                     $giftcard_data['email_schedule'] = wallregi_normalize_giftcard_preferred_datetime( $giftcard_data['email_schedule'] ?? '' );
 
+                    $delivery_channel = function_exists( 'wallregi_sanitize_delivery_channel' )
+                        ? wallregi_sanitize_delivery_channel( $giftcard_data['delivery_channel'] ?? WALLREGI_DELIVERY_CHANNEL_EMAIL )
+                        : WALLREGI_DELIVERY_CHANNEL_EMAIL;
+                    $receiver_phone = function_exists( 'wallregi_sanitize_giftcard_phone' )
+                        ? wallregi_sanitize_giftcard_phone( $giftcard_data['receiver_phone'] ?? '' )
+                        : '';
+
                     $item->add_meta_data( '_wallregi_giftcard_data', $giftcard_data, true );
                     $item->add_meta_data( 'giftcard_product_id', $giftcard_data['product_id'] ?? '' );
                     $item->add_meta_data( 'giftcard_product_price', $giftcard_data['giftcard_price'] ?? '' );
                     $item->add_meta_data( 'giftcard_product_image', $giftcard_data['giftcard_image'] ?? '' );
                     $item->add_meta_data( 'giftcard_receiver_name', $giftcard_data['receiver_name'] ?? '' );
                     $item->add_meta_data( 'giftcard_receiver_email', $giftcard_data['receiver_email'] ?? '' );
+                    if ( '' !== $receiver_phone ) {
+                        $item->add_meta_data( 'giftcard_receiver_phone', $receiver_phone, true );
+                    }
                     $item->add_meta_data( 'giftcard_sender_name', $giftcard_data['sender_name'] ?? '' );
                     $item->add_meta_data( 'giftcard_message', $giftcard_data['receiver_message'] ?? '' );
                     $item->add_meta_data( 'giftcard_heading', $giftcard_data['giftcard_heading'] ?? '' );
@@ -1239,6 +1324,18 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Frontend' ) ) {
                     $message = $item->get_meta('giftcard_message', true);
                     $giftcard_image = $item->get_meta('giftcard_product_image', true);
 
+                    $order_channel = function_exists( 'wallregi_sanitize_delivery_channel' )
+                        ? wallregi_sanitize_delivery_channel( $giftcard_data['delivery_channel'] ?? WALLREGI_DELIVERY_CHANNEL_EMAIL )
+                        : WALLREGI_DELIVERY_CHANNEL_EMAIL;
+                    if ( '' === trim( (string) $receipent_email ) ) {
+                        $fallback_email = $order->get_billing_email();
+                        if ( is_email( $fallback_email ) ) {
+                            $receipent_email = $fallback_email;
+                        } elseif ( in_array( $order_channel, array( WALLREGI_DELIVERY_CHANNEL_SMS, WALLREGI_DELIVERY_CHANNEL_NONE ), true ) ) {
+                            $receipent_email = 'sms-only@invalid.local';
+                        }
+                    }
+
 
                     $giftcard_data_array = [
                         'order_id'              => $order_id,
@@ -1261,8 +1358,17 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Frontend' ) ) {
                         'created_by'            => get_current_user_id(),
                         'send_mail_time'        => '0000-00-00 00:00:00',
                         'email_status'          => 0, // Pending email
+                        'delivery_channel'      => function_exists( 'wallregi_sanitize_delivery_channel' )
+                            ? wallregi_sanitize_delivery_channel( $giftcard_data['delivery_channel'] ?? WALLREGI_DELIVERY_CHANNEL_EMAIL )
+                            : WALLREGI_DELIVERY_CHANNEL_EMAIL,
+                        'receipent_phone'       => function_exists( 'wallregi_sanitize_giftcard_phone' )
+                            ? wallregi_sanitize_giftcard_phone( $giftcard_data['receiver_phone'] ?? '' )
+                            : '',
+                        'sms_status'            => 0,
                         'status'                => 'active'
                     ];
+
+                    $giftcard_data_array = apply_filters( 'wallregi_giftcard_db_insert_data', $giftcard_data_array, $giftcard_data, $item, $order );
         
                     // Insert into gift card table
                     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
@@ -1377,6 +1483,9 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Frontend' ) ) {
             }
             if ( '' === $pass_link && $item instanceof WC_Order_Item_Product ) {
                 $meta_link = $item->get_meta( '_wallregi_epass_pass_link', true );
+                if ( '' === trim( (string) $meta_link ) ) {
+                    $meta_link = $item->get_meta( '_wallregi_gtw_pass_link', true );
+                }
                 $pass_link = is_string( $meta_link ) ? trim( $meta_link ) : '';
             }
 
@@ -1423,6 +1532,9 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Frontend' ) ) {
             }
             if ( '' === $pass_link && $item instanceof WC_Order_Item_Product ) {
                 $meta_link = $item->get_meta( '_wallregi_epass_pass_link', true );
+                if ( '' === trim( (string) $meta_link ) ) {
+                    $meta_link = $item->get_meta( '_wallregi_gtw_pass_link', true );
+                }
                 $pass_link = is_string( $meta_link ) ? trim( $meta_link ) : '';
             }
 
@@ -1600,33 +1712,41 @@ function wallregi_image_in_wp_media_library($wallregi_file, $description = '') {
  * unchanged so other products are unaffected.
  */
 add_filter( 'woocommerce_store_api_cart_item_images', function( $images, $cart_item, $cart_item_key ) {
-        // Only override for our gift card cart items
-        if ( empty( $cart_item['data'] ) || ! is_a( $cart_item['data'], 'WC_Product' ) ) {
-        return $images;
-    }
+		unset( $cart_item_key );
 
-    $product = $cart_item['data'];
-    $gift_img = $cart_item['giftcard_data']['giftcard_image'] ?? '';
+		if ( empty( $cart_item['giftcard_data'] ) || ! is_array( $cart_item['giftcard_data'] ) ) {
+			return $images;
+		}
 
-    // Use gift card image or fallback to product image
-    $image_path = ! empty( $gift_img ) 
-        ? $gift_img 
-        : wp_get_attachment_url( $product->get_image_id() );
+		if ( empty( $cart_item['data'] ) || ! is_a( $cart_item['data'], 'WC_Product' ) ) {
+			return $images;
+		}
 
-        return [
-            (object) [
-                'id'        => (int) 0,
-                'src'       => (string) $image_path,
-                'thumbnail' => (string) $image_path,
-                'srcset'    => (string) '',
-                'sizes'     => (string) '',
-                'name'      => (string) __( 'Gift Card Image', 'wallet-ready-gift-cards-for-woocommerce' ),
-                'alt'       => (string) esc_attr__( 'Gift Card Image', 'wallet-ready-gift-cards-for-woocommerce' ),
-            ],
-        ];
-    },
-    10,
-    3
+		$product  = $cart_item['data'];
+		$gift_img = $cart_item['giftcard_data']['giftcard_image'] ?? '';
+
+		$image_path = ! empty( $gift_img )
+			? $gift_img
+			: wp_get_attachment_url( $product->get_image_id() );
+
+		if ( ! $image_path ) {
+			return $images;
+		}
+
+		return [
+			(object) [
+				'id'        => (int) 0,
+				'src'       => (string) $image_path,
+				'thumbnail' => (string) $image_path,
+				'srcset'    => (string) '',
+				'sizes'     => (string) '',
+				'name'      => (string) __( 'Gift Card Image', 'wallet-ready-gift-cards-for-woocommerce' ),
+				'alt'       => (string) esc_attr__( 'Gift Card Image', 'wallet-ready-gift-cards-for-woocommerce' ),
+			],
+		];
+	},
+	10,
+	3
 );
 
 // Replace order item thumbnails (admin, email, frontend) with selected gift card image.
