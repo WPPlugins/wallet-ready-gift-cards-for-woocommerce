@@ -319,7 +319,7 @@ if ( ! class_exists( 'WALLREGI_Pro_Admin_Placeholders' ) ) {
 					$parent,
 					$item['page_title'],
 					$item['menu_title'],
-					'manage_woocommerce',
+					function_exists( 'wallregi_admin_capability' ) ? wallregi_admin_capability() : 'manage_woocommerce',
 					$item['slug'],
 					array( __CLASS__, 'wallregi_render_placeholder_admin_page' )
 				);
@@ -365,7 +365,8 @@ if ( ! class_exists( 'WALLREGI_Pro_Admin_Placeholders' ) ) {
 		 * Render placeholder screen for a Pro submenu slug.
 		 */
 		public static function wallregi_render_placeholder_admin_page() {
-			if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			$capability = function_exists( 'wallregi_admin_capability' ) ? wallregi_admin_capability() : 'manage_woocommerce';
+			if ( ! current_user_can( $capability ) ) {
 				wp_die( esc_html__( 'You do not have permission to access this page.', 'wallet-ready-gift-cards-for-woocommerce' ) );
 			}
 

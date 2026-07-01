@@ -4,7 +4,7 @@ Tags: gift card, gift certificates, gift vouchers, woocommerce gift card, store 
 Requires at least: 6.5
 Tested up to: 6.9
 Requires PHP: 8.1
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -260,3 +260,8 @@ If you enable **GiftRocket → AI** with a valid Pro license, your store sends p
 
 = 1.0.1 =
 * Gift card claim case sensitive issue fixed
+
+= 1.0.2 =
+* Fixed WooCommerce dependency fatal error and added an admin notice.
+* Fixed plugin menu visibility when WooCommerce is inactive.
+* Minor inpruvements & Bug fixes.

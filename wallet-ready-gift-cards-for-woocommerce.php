@@ -2,16 +2,16 @@
 /*
 Plugin Name:        Wallet Ready Gift Cards for WooCommerce
 Description:        A powerful and fully customizable solution for creating, selling, and managing WooCommerce gift cards with features like PDF delivery, personalized messages, image uploads, scheduled emails, and more. Designed, developed, and supported by WebCartisan.
-Version:            1.0.1
-Requires at least:  6.5
-Requires PHP:       8.1
-Tested up to:       6.9
 Author:             WebCartisan
 Author URI:         https://webcartisan.com/
 License:            GPL v3 or later
 License URI:        https://www.gnu.org/licenses/gpl-3.0.html
 Text Domain:        wallet-ready-gift-cards-for-woocommerce
 Domain Path:        /languages
+Requires at least:  6.5
+Requires PHP:       8.1
+Tested up to:       6.9
+Version:            1.0.2
 */
 
 // Exit if accessed directly
@@ -24,7 +24,7 @@ if ( ! defined( 'WALLREGI_PLUGIN_FILE' ) ) {
 }
 
 if ( ! defined( 'WALLREGI_VERSION' ) ) {
-	define( 'WALLREGI_VERSION', '1.0.1' );
+	define( 'WALLREGI_VERSION', '1.0.2' );
 }
 
 if ( ! defined( 'WALLREGI_PLUGIN_DIR' ) ) {
@@ -54,6 +54,7 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/wallregi-ai-hooks.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/wallregi-giftcard-code.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/wallregi-manual-giftcard-create.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wallregi-bulk-import.php';
+require_once plugin_dir_path( __FILE__ ) . 'backend/wallregi-welcome/giftrocket-welcome.php';
 
 // === Activation Hook ===
 register_activation_hook(__FILE__, 'wallregi_activation');
@@ -62,6 +63,34 @@ function wallregi_activation() {
     wallregi_create_database_tables();
     // Flush permalinks so My Account gift card endpoints register.
     add_option( 'wallregi_flush_rewrite_rules', '1' );
+
+    if ( get_option( 'wallregi_welcome_page_seen' ) ) {
+        set_transient( 'wallregi_activation_redirect_target', 'dashboard', 60 );
+    } else {
+        update_option( 'wallregi_welcome_page_seen', '1' );
+        set_transient( 'wallregi_activation_redirect_target', 'welcome', 60 );
+    }
+}
+
+add_action( 'admin_init', 'wallregi_maybe_redirect_after_activation' );
+function wallregi_maybe_redirect_after_activation() {
+    $redirect_target = get_transient( 'wallregi_activation_redirect_target' );
+    if ( ! $redirect_target ) {
+        return;
+    }
+
+    delete_transient( 'wallregi_activation_redirect_target' );
+
+    if ( ! current_user_can( 'manage_woocommerce' ) && ! current_user_can( 'manage_options' ) ) {
+        return;
+    }
+
+    $redirect_url = 'welcome' === $redirect_target
+        ? add_query_arg( array( 'page' => 'wallregi-welcome' ), admin_url( 'admin.php' ) )
+        : wallregi_gift_cards_admin_url( array( 'tab' => 'wallregi_dashboard' ) );
+
+    wp_safe_redirect( $redirect_url );
+    exit;
 }
 
 // === Deactivation Hook ===
@@ -103,7 +132,7 @@ function wallregi_missing_woocommerce_notice() {
         return;
     }
     echo '<div class="notice notice-warning"><p><strong>'
-        . esc_html__( 'Wallet Ready Gift Cards requires WooCommerce to run. Please install and activate WooCommerce.', 'wallet-ready-gift-cards-for-woocommerce' )
+        . esc_html__( 'Wallet Ready Gift Cards requires WooCommerce to be installed and activated to use the plugin\'s full functionality.', 'wallet-ready-gift-cards-for-woocommerce' )
         . '</strong></p></div>';
 }
 add_action( 'admin_notices', 'wallregi_missing_woocommerce_notice' );
@@ -359,3 +388,30 @@ if ( wallregi_is_woocommerce_active() ) {
      * End Add YouTube help link Function
      *******************/
 } // End if ( wallregi_is_woocommerce_active() )
+
+
+
+/**
+ * Initialize the plugin tracker
+ * @return  void
+ */
+
+function appsero_init_tracker_wallet_ready_gift_cards_for_woocommerce() {
+
+    if ( ! class_exists( 'Appsero\Client' ) ) {
+        $autoload = __DIR__ . '/vendor/autoload.php';
+        if ( is_readable( $autoload ) ) {
+            require_once $autoload;
+        } else {
+            require_once __DIR__ . '/vendor/appsero/client/src/Client.php';
+        }
+    }
+
+    $client = new Appsero\Client( 'f81a45d0-0044-4e2d-baf8-68a40e870adc', '(GiftRocket) Wallet Ready Gift Cards for WooCommerce', __FILE__ );
+
+    // Active insights
+    $client->insights()->init();
+
+}
+
+appsero_init_tracker_wallet_ready_gift_cards_for_woocommerce();

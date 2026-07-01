@@ -57,3 +57,93 @@ function wallregi_redirect_legacy_gift_cards_admin_url() {
 	exit;
 }
 add_action( 'admin_init', 'wallregi_redirect_legacy_gift_cards_admin_url', 1 );
+
+/**
+ * Capability required for GiftRocket admin screens.
+ *
+ * Uses manage_woocommerce when WooCommerce is active; otherwise manage_options
+ * so site administrators can access the menu without WooCommerce.
+ *
+ * @return string
+ */
+function wallregi_admin_capability() {
+	if ( function_exists( 'wallregi_is_woocommerce_active' ) && wallregi_is_woocommerce_active() ) {
+		return 'manage_woocommerce';
+	}
+
+	return 'manage_options';
+}
+
+/**
+ * Register the GiftRocket admin menu when WooCommerce is not active.
+ *
+ * WooCommerce-dependent screens are not loaded; the dashboard shows a notice
+ * that WooCommerce must be installed and activated for full functionality.
+ */
+function wallregi_register_admin_menu_without_woocommerce() {
+	if ( ! function_exists( 'wallregi_is_woocommerce_active' ) || wallregi_is_woocommerce_active() ) {
+		return;
+	}
+
+	$parent_slug = wallregi_gift_cards_parent_menu_slug();
+	$menu_title  = apply_filters(
+		'wallregi_gift_rocket_menu_title',
+		__( 'GiftRocket', 'wallet-ready-gift-cards-for-woocommerce' )
+	);
+	$capability  = wallregi_admin_capability();
+
+	add_menu_page(
+		$menu_title,
+		$menu_title,
+		$capability,
+		$parent_slug,
+		'wallregi_render_woocommerce_required_admin_page',
+		'dashicons-awards',
+		56
+	);
+
+	add_submenu_page(
+		$parent_slug,
+		__( 'Gift Cards', 'wallet-ready-gift-cards-for-woocommerce' ),
+		__( 'Gift Cards', 'wallet-ready-gift-cards-for-woocommerce' ),
+		$capability,
+		$parent_slug,
+		'wallregi_render_woocommerce_required_admin_page'
+	);
+}
+add_action( 'admin_menu', 'wallregi_register_admin_menu_without_woocommerce' );
+
+/**
+ * Admin page shown when WooCommerce is missing (menu shell only).
+ */
+function wallregi_render_woocommerce_required_admin_page() {
+	if ( ! current_user_can( wallregi_admin_capability() ) ) {
+		wp_die( esc_html__( 'You do not have permission to access this page.', 'wallet-ready-gift-cards-for-woocommerce' ) );
+	}
+
+	$install_url = admin_url( 'plugin-install.php?s=woocommerce&tab=search&type=term' );
+	?>
+	<div class="wrap">
+		<h1><?php echo esc_html( apply_filters( 'wallregi_gift_rocket_menu_title', __( 'GiftRocket', 'wallet-ready-gift-cards-for-woocommerce' ) ) ); ?></h1>
+		<div class="notice notice-warning">
+			<p>
+				<strong>
+					<?php
+					esc_html_e(
+						'Wallet Ready Gift Cards requires WooCommerce for full functionality. Please install and activate WooCommerce to create, sell, and manage gift cards.',
+						'wallet-ready-gift-cards-for-woocommerce'
+					);
+					?>
+				</strong>
+			</p>
+			<?php if ( current_user_can( 'install_plugins' ) ) : ?>
+				<p>
+					<a class="button button-primary" href="<?php echo esc_url( $install_url ); ?>">
+						<?php esc_html_e( 'Install WooCommerce', 'wallet-ready-gift-cards-for-woocommerce' ); ?>
+					</a>
+				</p>
+			<?php endif; ?>
+		</div>
+	</div>
+	<?php
+}
