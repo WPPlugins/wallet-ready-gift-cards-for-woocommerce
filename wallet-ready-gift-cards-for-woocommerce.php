@@ -1,7 +1,7 @@
 <?php 
 /*
-Plugin Name:        Wallet Ready Gift Cards for WooCommerce
-Description:        A powerful and fully customizable solution for creating, selling, and managing WooCommerce gift cards with features like PDF delivery, personalized messages, image uploads, scheduled emails, and more. Designed, developed, and supported by WebCartisan.
+Plugin Name:        GiftRocket – Ultimate Gift Cards for WooCommerce
+Description:        Unlock the full potential of gift cards with Wallet Ready Gift Cards for WooCommerce, a comprehensive plugin that enables you to create and manage gift card products, deliver PDFs via email, and facilitate seamless redemption at cart and checkout, including support for WooCommerce Cart and Checkout Blocks.
 Author:             WebCartisan
 Author URI:         https://webcartisan.com/
 License:            GPL v3 or later
@@ -10,8 +10,8 @@ Text Domain:        wallet-ready-gift-cards-for-woocommerce
 Domain Path:        /languages
 Requires at least:  6.5
 Requires PHP:       8.1
-Tested up to:       6.9
-Version:            1.0.2
+Tested up to:       7.0
+Version:            1.0.3
 */
 
 // Exit if accessed directly
@@ -24,7 +24,7 @@ if ( ! defined( 'WALLREGI_PLUGIN_FILE' ) ) {
 }
 
 if ( ! defined( 'WALLREGI_VERSION' ) ) {
-	define( 'WALLREGI_VERSION', '1.0.2' );
+	define( 'WALLREGI_VERSION', '1.0.3' );
 }
 
 if ( ! defined( 'WALLREGI_PLUGIN_DIR' ) ) {
@@ -34,6 +34,20 @@ if ( ! defined( 'WALLREGI_PLUGIN_DIR' ) ) {
 if ( ! defined( 'WALLREGI_PLUGIN_URL' ) ) {
 	define( 'WALLREGI_PLUGIN_URL', plugin_dir_url( WALLREGI_PLUGIN_FILE ) );
 }
+
+/**
+ * Declare WooCommerce feature compatibility (HPOS + Cart/Checkout Blocks).
+ */
+add_action(
+	'before_woocommerce_init',
+	static function () {
+		if ( ! class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
+			return;
+		}
+		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', WALLREGI_PLUGIN_FILE, true );
+		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', WALLREGI_PLUGIN_FILE, true );
+	}
+);
 
 require_once plugin_dir_path( __FILE__ ) . 'includes/wallregi-i18n.php';
 wallregi_register_i18n();
@@ -143,7 +157,7 @@ if ( wallregi_is_woocommerce_active() ) {
 
     // Initialize Gift Card functionality
     if ( class_exists( 'WALLREGI_Initialize_Giftcard_Class' ) ) {
-        new WALLREGI_Initialize_Giftcard_Class( plugin_dir_path( __FILE__ ), '1.0.1' );
+        new WALLREGI_Initialize_Giftcard_Class( plugin_dir_path( __FILE__ ), '1.0.3' );
     }
 
     add_action(
