@@ -569,9 +569,7 @@ div#wallregi_general .form-table th,
 }
 .wallregi_email_card .single_section_panel .panel_rows{
     align-items: center;
-}
-
-
+} 
 
 .wallregi_group_wrap {
     margin-top: 10px;
@@ -582,20 +580,22 @@ div#wallregi_general .form-table th,
     gap: 15px;
     flex-wrap: wrap;
 }
-.wallregi_group_row {
-    margin-bottom: 10px;
+
+.wallregi_group_row { 
     display: flex;
     flex-direction: column;
 }
-
-.wallregi_group_row input {
-    height: 30px;
-    max-width: 50px;
-    margin-top: 5px;
+.wallregi_group_row input{
+    width: 70px;
 }
 .wallregi_group_row select {
+    width: 100%;
+}
+.wallregi_group_row input,
+.wallregi_group_row select { 
+    height: 40px;
     margin-top: 5px;
-    max-width: 7rem;
+    box-sizing: border-box;
 }
 
 

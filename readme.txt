@@ -1,11 +1,11 @@
 === GiftRocket – Ultimate Gift Cards for WooCommerce ===
-Contributors: wooxperto
+Contributors: wooxperto,hasan350,mahmudul47
 Donate link: https://giftrocketwp.com/
 Tags: gift cards, digital gift cards, gift certificates, store credit, woocommerce, ecommerce
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -191,28 +191,35 @@ When listed on WordPress.org, community translations can ship via [translate.wor
 
 == Changelog ==
 
-= 1.0.2 =
+= 1.0.4 (August 4, 2026) =
 
-* Fixed WooCommerce dependency fatal error and added an admin notice.
-* Fixed plugin menu visibility when WooCommerce is inactive.
-* Minor improvements and bug fixes.
+* Fix: Improved Gift Card PDF and email card design.
+* Fix: Resolved Wallet integration display and configuration issues.
+* Fix: Improved multi-digit number input field display and usability.
 
-= 1.0.1 =
+= 1.0.3 (July 21, 2026) =
 
-* Fixed gift card claim case-sensitivity issue.
+* Fix: Gift card claim button not working on thank you page.
+* Update: Minor improvements and bug fixes.
 
-= 1.0.0 =
+= 1.0.2 (July 1, 2026) =
 
-* Initial release of GiftRocket (Wallet Ready Gift Cards for WooCommerce).
-* Gift Card product type, PDF/email delivery, scheduling, and cart/checkout redeem.
-* Fraud safeguards, ePasscard Wallet integration, and WooCommerce Blocks support.
-* GiftRocket admin hub (dashboard, settings, security log, feature overview).
-* Optional billing/shipping recipient at checkout. RTL styles. Translation locale stubs.
-* Pro add-on (separate): checkout edit, buyer images, presets, and partial redeem.
-* Also in Pro: order limits, bulk CSV, expiry reminders, balance exports, REST lookup, and multi-provider AI.
+* Fix: WooCommerce dependency fatal error and added an admin notice.
+* Fix: Plugin menu visibility when WooCommerce is inactive.
+* Update: Minor improvements and bug fixes.
 
-== Upgrade Notice ==
+= 1.0.1 (June 26, 2026) =
 
-= 1.0.2 =
+* Fix: Gift card claim case-sensitivity issue.
 
-Fixes WooCommerce dependency handling. Also fixes admin menu visibility when WooCommerce is inactive. Recommended for all sites.
+= 1.0.0 (May 16, 2026) =
+
+* New: Initial release of GiftRocket (Wallet Ready Gift Cards for WooCommerce).
+* New: Gift Card product type with PDF/email delivery, scheduling, and cart/checkout redeem.
+* New: Fraud safeguards, ePasscard Wallet integration, and WooCommerce Blocks support.
+* New: GiftRocket admin hub with dashboard, settings, security log, and feature overview.
+* New: Optional billing/shipping recipient support during checkout.
+* New: RTL support and translation locale stubs.
+* New: Pro add-on with checkout edit, buyer images, presets, and partial redeem.
+* New: Pro features including order limits, bulk CSV export, expiry reminders, balance exports, REST lookup, and multi-provider AI.
+ 

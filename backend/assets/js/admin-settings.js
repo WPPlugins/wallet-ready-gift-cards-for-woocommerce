@@ -25,6 +25,27 @@
         }, 3800);
     }
 
+    function restoreAlwaysVisibleHubPanels(tabKey) {
+        if (tabKey !== 'wallregi_email' && tabKey !== 'wallregi_wallet') {
+            return;
+        }
+        var hubPanel = document.querySelector(
+            '.wallregi-settings-hub-panel[data-settings-tab="' + tabKey + '"]'
+        );
+        if (!hubPanel) {
+            return;
+        }
+        hubPanel.querySelectorAll('.wodg_panels').forEach(function (p) {
+            p.style.display = 'block';
+        });
+        if (tabKey === 'wallregi_wallet') {
+            var providerSelect = document.getElementById('wallregi_wallet_provider');
+            if (providerSelect) {
+                providerSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        }
+    }
+
     function showPanel(tabKey) {
         var hubEl = document.getElementById('wallregi-settings-hub');
         if (!hubEl) {
@@ -41,6 +62,7 @@
             btn.setAttribute('aria-selected', on ? 'true' : 'false');
         });
         hubEl.setAttribute('data-active-tab', tabKey);
+        restoreAlwaysVisibleHubPanels(tabKey);
     }
 
     /**

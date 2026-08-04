@@ -592,11 +592,20 @@ function wallregiSectionToggleHandler(header) {
     const panel = wrapper.querySelector('.wodg_panels');
     const icon = header.querySelector('.dashicons');
 
+    const scope =
+        header.closest('.wallregi-settings-hub-panel') ||
+        header.closest('.wallregi_card') ||
+        document;
+
     const isOpen = panel.style.display === 'block';
 
-    // Collapse all sections
-    document.querySelectorAll('.wodg_panels').forEach(p => p.style.display = 'none');
-    document.querySelectorAll('.wallregi_switcher_icon .dashicons').forEach(i => i.classList.remove('rotate'));
+    // Collapse sections only within the same settings card (not other hub tabs).
+    scope.querySelectorAll('.wallregi_section_panel .wodg_panels').forEach(function (p) {
+        p.style.display = 'none';
+    });
+    scope.querySelectorAll('.wallregi_switcher_icon .dashicons').forEach(function (i) {
+        i.classList.remove('rotate');
+    });
 
     // Toggle current section
     if (!isOpen) {
