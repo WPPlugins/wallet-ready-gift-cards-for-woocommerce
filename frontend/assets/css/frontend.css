@@ -318,7 +318,8 @@ RIGHT COLUMN GIFT CARD STYLES START
     position: relative;    
     transition: all .3s ease-in-out;
 }
-.wallregi_textarea__item .wallregi_charcter_count{
+.wallregi_textarea__item .wallregi_charcter_count,
+.wallregi_form_item .wallregi_charcter_count {
     font-size: 13px;
     margin-top: 7px;
 }
@@ -497,6 +498,18 @@ li.wc-block-components-product-details__edit-gift-card {
     padding: 2px 15px;
     font-size: 13px;
 } */
+
+.wc-block-components-product-details {
+	word-break: break-all;
+	display: flex;
+    flex-direction: column;
+}
+
+.wc-item-meta {
+    display: flex;
+    flex-direction: column;
+    word-break: break-all;
+}
 
 
 

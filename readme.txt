@@ -5,7 +5,7 @@ Tags: gift cards, digital gift cards, gift certificates, store credit, woocommer
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -190,6 +190,15 @@ When listed on WordPress.org, community translations can ship via [translate.wor
 16. Gift card on thank you page
 
 == Changelog ==
+
+= 1.0.6 (August 11, 2026) =
+
+* New: new hooks for Gift Card single page fields to improve customization.
+* Fix: Resolved character limit handling for greeting messages on Cart & Checkout pages.
+* Update: Improved GiftRocket admin notice formatting for better clarity.
+* Fix: Fixed word wrapping in Gift Card single page message field to ensure proper display.
+* New: Free Setup notice for new users.
+
 
 = 1.0.5 (August 7, 2026) =
 

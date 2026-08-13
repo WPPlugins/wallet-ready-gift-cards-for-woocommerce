@@ -491,6 +491,7 @@ function wallregiHandleGiftcardEditButtonClick(data, event) {
     jQuery('#edit_receiver_email').val(giftcardData.receiver_email);
     jQuery('#edit_giftcard_price').text(giftcardData.giftcard_price);
     jQuery('#edit_receiver_message').val(giftcardData.receiver_message);
+    wallregiEnforceEditModalMessageLimit(jQuery('#edit_receiver_message'));
     jQuery('#edit_sender_name').val(giftcardData.sender_name);
     jQuery('#edit_email_schedule').val(giftcardData.email_schedule);
     jQuery('#edit_giftcard_image_preview').attr('src', giftcardData.giftcard_image);
@@ -625,6 +626,7 @@ jQuery(document).ready(function () {
         jQuery('#edit_receiver_email').val(giftcardData.receiver_email);
         jQuery('#edit_giftcard_price').text(giftcardData.giftcard_price);
         jQuery('#edit_receiver_message').val(giftcardData.receiver_message);
+        wallregiEnforceEditModalMessageLimit(jQuery('#edit_receiver_message'));
         jQuery('#edit_sender_name').val(giftcardData.sender_name);
         jQuery('#edit_email_schedule').val(giftcardData.email_schedule);
         jQuery('#edit_giftcard_image_preview').attr('src', giftcardData.giftcard_image);
@@ -645,6 +647,10 @@ jQuery(document).ready(function () {
         wallregiSyncEditModalDeliveryFields(jQuery(this));
     });
 
+    jQuery(document).on('input keyup paste change', '#edit_receiver_message, .wallregi_edit_textarea', function () {
+        wallregiEnforceEditModalMessageLimit(jQuery(this));
+    });
+
     // Handle form submission
     jQuery('#wallregi_edit_modal_form').on('submit', wallregiHandleUpdateGiftcardFormDataSubmit);
 
@@ -652,6 +658,32 @@ jQuery(document).ready(function () {
 });
 
 
+function wallregiEnforceEditModalMessageLimit($textarea) {
+    if (!$textarea || !$textarea.length) {
+        $textarea = jQuery('#edit_receiver_message');
+    }
+    if (!$textarea.length) {
+        return;
+    }
+    if (typeof window.wallregiGiftCardMessagePreview === 'function' && $textarea[0]) {
+        window.wallregiGiftCardMessagePreview($textarea[0]);
+        return;
+    }
+    const maxChars = parseInt($textarea.attr('data-maxlength') || $textarea.attr('maxlength')) || 250;
+    let text = $textarea.val() || '';
+    if (text.length > maxChars) {
+        text = text.substring(0, maxChars);
+        $textarea.val(text);
+    }
+    const $container = $textarea.closest('.wallregi_form_item, .wallregi_edit_cart_modal');
+    const $charCount = $container.find('.charCount');
+    if ($charCount.length) {
+        $charCount.text(text.length);
+        $charCount.css('color', text.length >= maxChars ? 'red' : 'inherit');
+    }
+}
+
+window.wallregiEnforceEditModalMessageLimit = wallregiEnforceEditModalMessageLimit;
 window.wallregiValidateEditModalDeliveryFields = wallregiValidateEditModalDeliveryFields;
 window.wallregiCollectEditModalDeliveryPayload = wallregiCollectEditModalDeliveryPayload;
 window.wallregiSyncEditModalDeliveryFields = wallregiSyncEditModalDeliveryFields;
@@ -736,6 +768,8 @@ function wallregiHandleUpdateGiftcardFormDataSubmit(event) {
 
     // Disable the button and show loading text/spinner
     submitBtn.prop('disabled', true).html('<span class="spinner is-active" style="float:none;margin:0 5px 0 0;"></span> Updating...');
+
+    wallregiEnforceEditModalMessageLimit($modal.find('#edit_receiver_message, [name="receiver_message"]').first());
 
     const data = {
         action: 'wallregi_update_giftcard_data',

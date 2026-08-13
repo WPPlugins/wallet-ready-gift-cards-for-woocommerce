@@ -667,6 +667,11 @@
             const $modal = typeof window.wallregiResolveEditModal === 'function'
                 ? window.wallregiResolveEditModal()
                 : $('#wallregi_giftcard_edit_modal').last();
+
+            if (typeof window.wallregiEnforceEditModalMessageLimit === 'function') {
+                window.wallregiEnforceEditModalMessageLimit($modal.find('#edit_receiver_message, [name="receiver_message"]').first());
+            }
+
             const deliveryPayload = typeof window.wallregiCollectEditModalDeliveryPayload === 'function'
                 ? window.wallregiCollectEditModalDeliveryPayload($modal)
                 : {};

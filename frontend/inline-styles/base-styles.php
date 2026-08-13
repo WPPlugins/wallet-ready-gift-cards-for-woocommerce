@@ -114,7 +114,7 @@ return "
     } 
 
     /* Giftcard Right Side Column Contents Styling */
-    .wallregi_right__contents .wallregi_giftcad_summary{
+    .wallregi_right__contents .wallregi_giftcard_summary{
         color: " . esc_attr($wallregi_giftcard_right_side_contents_group['giftcard_right_side_contents_text_color'] ?? '#333333') . ";
         font-size: " . intval($wallregi_giftcard_right_side_contents_group['giftcard_right_side_contents_font_size'] ?? 14) . "px;
         font-weight: " . esc_attr($wallregi_giftcard_right_side_contents_group['giftcard_right_side_contents_font_weight'] ?? 'normal') . ";

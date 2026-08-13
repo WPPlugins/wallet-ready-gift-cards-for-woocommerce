@@ -600,6 +600,7 @@ function wallregi_render_cart_edit_delivery_fields( array $giftcard_data = array
 			<?php if ( '' !== $phone_help ) : ?>
 				<p class="wallregi_field_help wallregi_receiver_phone_help"><?php echo esc_html( $phone_help ); ?></p>
 			<?php endif; ?>
+			<?php do_action( 'wallregi_after_receiver_phone_field', (int) $product_id ); ?>
 		</div>
 	</div>
 	<?php

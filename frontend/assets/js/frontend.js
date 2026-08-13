@@ -259,13 +259,13 @@ function wallregiGiftCardImagePreview(galleryItem) {
 
 // Handle gift card message preview
 function wallregiGiftCardMessagePreview(textarea) {
-  const parent = jQuery(textarea).closest('.wallregi_giftcard_contents');
+  const parent = jQuery(textarea).closest('.wallregi_giftcard_contents, .wallregi_form_item, #wallregi_giftcard_edit_modal, .wallregi_edit_cart_modal');
   const messageArea = parent.find(".wallregi_preview__mgs");
   const charCount = parent.find(".charCount");
-  const maxChars = parseInt(jQuery(textarea).data("maxlength")) || 250;
+  const maxChars = parseInt(jQuery(textarea).attr("data-maxlength") || jQuery(textarea).attr("maxlength") || jQuery(textarea).data("maxlength")) || 250;
 
 
-  let text = jQuery(textarea).val();
+  let text = jQuery(textarea).val() || '';
   let currentLength = text.length;
 
   // Trim if over limit

@@ -178,7 +178,7 @@ if ( ! class_exists( 'WALLREGI_Setup_Help_Notice' ) ) {
 							<span><?php echo esc_html( $days_text ); ?></span>
 						</div>
 					</div>
-					<h3 class="wallregi-setup-title"><?php esc_html_e( 'Get free setup help', 'wallet-ready-gift-cards-for-woocommerce' ); ?></h3>
+					<h3 class="wallregi-setup-title"><?php esc_html_e( 'Get free setup help For GiftRocket', 'wallet-ready-gift-cards-for-woocommerce' ); ?></h3>
 					<p class="wallregi-setup-desc"><?php esc_html_e( 'Get expert help at no cost — the (GiftRocket) Wallet Ready Gift Cards for WooCommerce plugin is here to support you!', 'wallet-ready-gift-cards-for-woocommerce' ); ?></p>
 				</div>
 			</div>

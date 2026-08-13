@@ -579,6 +579,7 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Frontend' ) ) {
                 'datepicker_label'              => 'Send at',
                 'gallery_label'                 => __( 'Choose a picture', 'wallet-ready-gift-cards-for-woocommerce' ),
                 'max_mgs_length'                => 250,
+                'character_counts'              => 'yes',
             ] );
 
             $is_cart_edit_enabled = (bool) apply_filters(
@@ -661,7 +662,14 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Frontend' ) ) {
                                 ?>
                                 <div class="wallregi_form_item">
                                     <label for="edit_receiver_message"><?php echo esc_html($wallregi_settings['greeting_label']); ?></label>
-                                    <textarea id="edit_receiver_message" name="receiver_message" class="wallregi_edit_textarea" data-maxlength="<?php echo esc_attr( (int) $wallregi_settings['max_mgs_length'] ); ?>"></textarea>
+                                    <textarea id="edit_receiver_message" name="receiver_message" class="wallregi_edit_textarea" maxlength="<?php echo esc_attr( (int) $wallregi_settings['max_mgs_length'] ); ?>" data-maxlength="<?php echo esc_attr( (int) $wallregi_settings['max_mgs_length'] ); ?>" onkeyup="wallregiGiftCardMessagePreview(this)" oninput="wallregiGiftCardMessagePreview(this)"></textarea>
+                                    <?php $wallregi_show_char_counts = ( ! isset( $wallregi_settings['character_counts'] ) || $wallregi_settings['character_counts'] === 'yes' ); ?>
+                                    <div id="edit_max_lenght" class="wallregi_edit_max_lenght" <?php echo $wallregi_show_char_counts ? 'style="display:block;"' : 'style="display:none;"'; ?>>
+                                        <div class="wallregi_charcter_count">
+                                            <span><?php esc_html_e( 'Character count:', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span> 
+                                            (<span class="charCount"><?php esc_html_e( '0', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>/<?php echo esc_html( (int) $wallregi_settings['max_mgs_length'] ); ?>)
+                                        </div>
+                                    </div>
                                 </div>
                                 <div class="wallregi_modal_form_group">
                                     <div class="wallregi_form_item">
@@ -756,7 +764,13 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Frontend' ) ) {
                                         : sanitize_text_field( $raw_value );
                                     break;
                                 case 'receiver_message':
-                                    $giftcard_data[ $wallregi_key ] = sanitize_textarea_field( $raw_value );
+                                    $wallregi_global_settings = get_option( 'wallregi_settings', [] );
+                                    $max_mgs_length           = isset( $wallregi_global_settings['max_mgs_length'] ) ? intval( $wallregi_global_settings['max_mgs_length'] ) : 250;
+                                    $sanitized_msg            = sanitize_textarea_field( $raw_value );
+                                    if ( $max_mgs_length > 0 && mb_strlen( $sanitized_msg ) > $max_mgs_length ) {
+                                        $sanitized_msg = mb_substr( $sanitized_msg, 0, $max_mgs_length );
+                                    }
+                                    $giftcard_data[ $wallregi_key ] = $sanitized_msg;
                                     break;
                                 case 'giftcard_price':
                                     $giftcard_data[ $wallregi_key ] = max( 0, intval( sanitize_text_field( $raw_value ) ) );

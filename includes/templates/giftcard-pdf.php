@@ -156,6 +156,9 @@ if ( ! function_exists( 'wallregi_sanitize_css_declaration_block' ) ) {
         $css .= "body {\n";
         $css .= "    margin: 0;\n";
         $css .= "    font-family: 'DejaVu Sans', sans-serif;\n";
+        $css .= "    word-wrap: break-word;\n";
+        $css .= "    overflow-wrap: break-word;\n";
+        $css .= "    word-break: break-word;\n";
         $css .= "}\n";
         $css .= "table.table_wrap {\n";
         $css .= "    width: 100%;\n";
@@ -191,6 +194,10 @@ if ( ! function_exists( 'wallregi_sanitize_css_declaration_block' ) ) {
         $css .= "    font-weight: " . esc_attr($wallregi_pdf_title_text_style_group['pdf_title_text_style_font_weight'] ?? 'bold') . ";\n";
         $css .= "    text-align: " . esc_attr($wallregi_pdf_title_text_style_group['pdf_title_text_style_text_align'] ?? 'center') . ";\n";
         $css .= "    text-transform: " . esc_attr($wallregi_pdf_title_text_style_group['pdf_title_text_style_text_transform'] ?? 'none') . ";\n";
+        $css .= "    word-wrap: break-word;\n";
+        $css .= "    overflow-wrap: break-word;\n";
+        $css .= "    word-break: break-word;\n";
+        $css .= "    word-break: break-all;\n";
         $css .= "    " . $wallregi_pdf_title_text_style_margin_css . "\n";
         $css .= "}\n";
 
@@ -219,6 +226,10 @@ if ( ! function_exists( 'wallregi_sanitize_css_declaration_block' ) ) {
         $css .= "    text-align: center;\n";
         $css .= "    font-size: 14px;\n";
         $css .= "    margin-bottom: 5px;\n";
+        $css .= "    word-wrap: break-word;\n";
+        $css .= "    overflow-wrap: break-word;\n";
+        $css .= "    word-break: break-word;\n";
+        $css .= "    word-break: break-all;\n";
         $css .= "}\n";
         $css .= ".pdf_extra_info .label_text {\n";
         $css .= "    color: #909090;\n";
@@ -235,6 +246,10 @@ if ( ! function_exists( 'wallregi_sanitize_css_declaration_block' ) ) {
         $css .= "    font-weight: " . esc_attr($wallregi_pdf_preview_mgs_style_group['pdf_preview_mgs_style_font_weight'] ?? 'normal') . ";\n";
         $css .= "    text-align: " . esc_attr($wallregi_pdf_preview_mgs_style_group['pdf_preview_mgs_style_text_align'] ?? 'center') . ";\n";
         $css .= "    text-transform: " . esc_attr($wallregi_pdf_preview_mgs_style_group['pdf_preview_mgs_style_text_transform'] ?? 'none') . ";\n";
+        $css .= "    word-wrap: break-word;\n";
+        $css .= "    overflow-wrap: break-word;\n";
+        $css .= "    word-break: break-word;\n";
+        $css .= "    word-break: " . esc_attr($wallregi_pdf_preview_mgs_style_group['pdf_preview_mgs_style_word_break'] ?? 'break-all') . ";\n";
         $css .= "    " . $wallregi_pdf_preview_mgs_style_border_css . "\n";
         $css .= "    " . $wallregi_pdf_preview_mgs_style_padding_css . "\n";
         $css .= "    " . $wallregi_pdf_preview_mgs_style_margin_css . "\n";
@@ -246,6 +261,10 @@ if ( ! function_exists( 'wallregi_sanitize_css_declaration_block' ) ) {
         $css .= "    font-weight: " . esc_attr($wallregi_pdf_footer_styles_group['pdf_footer_font_weight'] ?? 'normal') . ";\n";
         $css .= "    text-align: " . esc_attr($wallregi_pdf_footer_styles_group['pdf_footer_text_align'] ?? 'center') . ";\n";
         $css .= "    text-transform: " . esc_attr($wallregi_pdf_footer_styles_group['pdf_footer_text_transform'] ?? 'none') . ";\n";
+        $css .= "    word-wrap: break-word;\n";
+        $css .= "    overflow-wrap: break-word;\n";
+        $css .= "    word-break: break-word;\n";
+        $css .= "    word-break: break-all;\n";
         $css .= "    " . $wallregi_pdf_footer_border_css . "\n";
         $css .= "    " . $wallregi_pdf_footer_padding_css . "\n";
         $css .= "    " . $wallregi_pdf_footer_margin_css . "\n";

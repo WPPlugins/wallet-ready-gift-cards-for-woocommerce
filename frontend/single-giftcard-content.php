@@ -223,12 +223,14 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
                                         </div>
                                         <div class="wallregi_giftcard__column wallregi_right__contents">
                                             <article class="wallregi_box_contents">
-                                                <div class="wallregi_giftcad_summary" <?php echo ($wallregi_settings['giftcard_summary_text'] === 'yes') ? 'style="display:block;"' : 'style="display:none;"'; ?>>
+                                                <?php do_action( 'wallregi_before_giftcard_summary', (int) $wallregi_product_id ); ?>
+                                                <div class="wallregi_giftcard_summary" <?php echo ($wallregi_settings['giftcard_summary_text'] === 'yes') ? 'style="display:block;"' : 'style="display:none;"'; ?>>
                                                     <div class="wallregi_desc">
                                                         <?php echo wp_kses_post($wallregi_product->get_description()); ?>
                                                     </div>
                                                 </div>
-
+                                                <?php do_action( 'wallregi_after_giftcard_summary', (int) $wallregi_product_id ); ?>
+                                                <?php do_action( 'wallregi_before_custom_price_box', (int) $wallregi_product_id ); ?>
                                                 <?php if ($wallregi_enable_variation_price === 'yes' && !empty($wallregi_custom_prices) && is_array($wallregi_custom_prices)) : ?>
                                                     <div class="wallregi_custom_price_box">
                                                         <h4 class="wallregi_heading"><?php echo esc_html( $wallregi_settings['price_label'] ); ?></h4>
@@ -243,7 +245,7 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
                                                                 <?php endforeach; ?>
                                                             </ul>
                                                         <?php endif; ?>
-                                                        
+                                                         
                                                         <?php if ($wallregi_enable_manual_price === 'yes') : ?>
                                                             <div class="wallregi_custom_price_wraper" style="display: <?php echo $wallregi_enable_manual_price ? 'block' : 'none'; ?>;">
                                                                 
@@ -254,6 +256,8 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
 
 
                                                 <?php endif; ?>
+                                                <?php do_action( 'wallregi_after_custom_price_box', (int) $wallregi_product_id ); ?>
+                                                <?php do_action( 'wallregi_before_gallery_images_content_box', (int) $wallregi_product_id ); ?>
                                                 <div class="wallregi_gallery_images_content_box">
                                                     <h4 class="wallregi_heading"><?php echo esc_html( $wallregi_settings['gallery_label'] ); ?></h4>
 
@@ -271,6 +275,7 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
                                                     <?php endif; ?>
 
                                                 </div>
+                                                <?php do_action( 'wallregi_after_gallery_images_content_box', (int) $wallregi_product_id ); ?>
                                                 
                                             </article>
                                             <?php if ( '' === $wallregi_checkout_receiver_address ) : ?>
@@ -281,7 +286,7 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
                                                 <div class="wallregi_form_items">
                                                     <?php
                                                     //phpcs:ignore
-                                                    do_action('wallregi_gift_card_allowed_form_item'); ?>
+                                                    do_action( 'wallregi_gift_card_allowed_form_item', (int) $wallregi_product_id ); ?>
                                                     <div class="wallregi_form__item">
                                                         <div class="wallregi_input_box">
                                                             <span class="wallregi_placeholder__text"><?php echo esc_html($wallregi_settings['name_label']); ?> <span>*</span></span>
@@ -321,7 +326,7 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
                                                     ?>
                                                     <?php 
                                                     //phpcs:ignore
-                                                        do_action('wallregi_gift_card_allowed_form_item_info'); 
+                                                        do_action( 'wallregi_gift_card_allowed_form_item_info', (int) $wallregi_product_id ); 
                                                         
                                                         $wallregi_max_length = isset($wallregi_settings['max_mgs_length']) ? intval($wallregi_settings['max_mgs_length']) : 250;
                                                     ?>
@@ -336,6 +341,7 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
                                                     <div class="wallregi_form__item wallregi_textarea__item">
                                                         <div class="wallregi_text_box">
                                                             <span class="wallregi_placeholder__text"><?php echo esc_html($wallregi_settings['greeting_label']); ?></span>
+                                                            <?php do_action( 'wallregi_textarea_shorttext_field', (int) $wallregi_product_id );  ?>
                                                             <textarea rows="3" class="wallregi_textarea__field" name="receiver_message[]" 
                                                             data-maxlength="<?php echo esc_attr($wallregi_max_length); ?>" 
                                                             onfocus="wallregiHandleInputFocus(this)"
@@ -351,6 +357,8 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
                                                             </div>
                                                         </div>
                                                     </div>
+                                                    <?php do_action('wallregi_after_greeting_textarea', (int) $wallregi_product_id); ?>
+                                                    <?php do_action( 'wallregi_before_sender_name_field', (int) $wallregi_product_id ); ?>
                                                     <div class="wallregi_item_wrap">
                                                     <div class="wallregi_form__item wallregi_sender_item">
                                                         <div class="wallregi_input_box">
@@ -375,6 +383,7 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
                                                         </div>
                                                     </div>
                                                     <?php endif; ?>
+                                                    <?php do_action('wallregi_after_sender_name_field', (int) $wallregi_product_id); ?>
                                                     </div>
                                                     <div class="showErrorMgs" style="display:none"></div>
 

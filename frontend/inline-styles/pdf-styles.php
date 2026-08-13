@@ -122,6 +122,7 @@ return "
         font-weight: " . esc_attr($wallregi_pdf_preview_mgs_style_group['pdf_preview_mgs_style_font_weight'] ?? 'normal') . ";
         text-align: " . esc_attr($wallregi_pdf_preview_mgs_style_group['pdf_preview_mgs_style_text_align'] ?? 'center') . ";
         text-transform: " . esc_attr($wallregi_pdf_preview_mgs_style_group['pdf_preview_mgs_style_text_transform'] ?? 'none') . ";
+        word-break: " . esc_attr($wallregi_pdf_preview_mgs_style_group['pdf_preview_mgs_style_word_break'] ?? 'break-all') . ";
         {$wallregi_pdf_preview_mgs_style_border_css};
         {$wallregi_pdf_preview_mgs_style_padding_css};
         {$wallregi_pdf_preview_mgs_style_margin_css};

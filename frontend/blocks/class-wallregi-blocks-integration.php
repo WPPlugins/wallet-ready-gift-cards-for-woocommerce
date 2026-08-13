@@ -517,7 +517,13 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
                             : sanitize_text_field( $raw_value );
                         break;
                     case 'receiver_message':
-                        $giftcard_data[ $field ] = sanitize_textarea_field( $raw_value );
+                        $wallregi_global_settings = get_option( 'wallregi_settings', [] );
+                        $max_mgs_length           = isset( $wallregi_global_settings['max_mgs_length'] ) ? intval( $wallregi_global_settings['max_mgs_length'] ) : 250;
+                        $sanitized_msg            = sanitize_textarea_field( $raw_value );
+                        if ( $max_mgs_length > 0 && mb_strlen( $sanitized_msg ) > $max_mgs_length ) {
+                            $sanitized_msg = mb_substr( $sanitized_msg, 0, $max_mgs_length );
+                        }
+                        $giftcard_data[ $field ] = $sanitized_msg;
                         break;
                     case 'giftcard_price':
                         $giftcard_data[ $field ] = max( 0, intval( sanitize_text_field( $raw_value ) ) );
