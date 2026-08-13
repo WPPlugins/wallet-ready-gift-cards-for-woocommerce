@@ -152,6 +152,42 @@ return [
             'help_link'   => 'https://youtu.be/P-NpsuD-UrI',
         ],
 
+        // Gift Card (page & PDF) Preview area settings
+
+        [
+            'name'        => 'wallregi_giftcrd_layout',
+            'key'         => 'giftcrd_layout',
+            'sec_name'    => __( 'Gift Card (page & PDF) Preview area settings', 'wallet-ready-gift-cards-for-woocommerce' ),
+            'sec_key'     => 'single_giftcard_layout_contents_body_styles',
+            'label'       => __( 'Two-column order (preview vs form)', 'wallet-ready-gift-cards-for-woocommerce' ),
+            'description' => __( 'Flip whether the illustrated card appears on the left or right relative to price & options (product page and PDF preview).', 'wallet-ready-gift-cards-for-woocommerce' ),
+            'type'        => 'select',
+            'default'     => 'row',
+            'help_link'   => 'https://youtu.be/66J1ewTwqxg',
+            'options'     => [
+                'row'         => __( 'Card preview on the left', 'wallet-ready-gift-cards-for-woocommerce' ),
+                'row-reverse' => __( 'Card preview on the right', 'wallet-ready-gift-cards-for-woocommerce' ),
+            ],
+        ],
+        [
+            'name'         => 'wallregi_background_style',
+            'key'          => 'background_style',
+            'sec_name'    => __( 'Gift Card (page & PDF) Preview area settings', 'wallet-ready-gift-cards-for-woocommerce' ),
+            'sec_key'     => 'single_giftcard_layout_contents_body_styles',
+            'label'        => __( 'Behind the card preview', 'wallet-ready-gift-cards-for-woocommerce' ),
+            'description'  => __( 'Background fill for the illustrated gift card region (product page and PDF).', 'wallet-ready-gift-cards-for-woocommerce' ),
+            'type'         => 'select', 
+            'default'      => 'solid',
+            'help_link'    => 'https://youtu.be/Hk20nKgyUgY',
+            'extra_render' => 'background_options',
+            'options'      => [
+                'none'     => __('None', 'wallet-ready-gift-cards-for-woocommerce'),
+                'solid'    => __('Solid color', 'wallet-ready-gift-cards-for-woocommerce'),
+                'image'    => __('Background image', 'wallet-ready-gift-cards-for-woocommerce'),
+                'gradient' => __('Gradient', 'wallet-ready-gift-cards-for-woocommerce'),
+            ],
+        ],
+
         // Giftcard form heading fields
         [
             'name'        => 'wallregi_giftcard_form_items_heading_group',

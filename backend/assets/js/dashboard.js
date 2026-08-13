@@ -357,7 +357,11 @@ function wallregiToggleContent(checkbox) {
 * Gift card product backgroud styles
 */
 function wallregiToggleBackgroundOptions() {
-    var backgroundStyle = document.getElementById('wallregi_background_style').value;
+    var backgroundSelect = document.getElementById('wallregi_background_style');
+    if (!backgroundSelect) {
+        return;
+    }
+    var backgroundStyle = backgroundSelect.value;
     
     // Get option containers
     var solidOptions = document.getElementById('solid_color_options');
@@ -365,16 +369,16 @@ function wallregiToggleBackgroundOptions() {
     var gradientOptions = document.getElementById('gradient_options');
     
     // Hide all options by default
-    solidOptions.style.display = 'none';
-    imageOptions.style.display = 'none';
-    gradientOptions.style.display = 'none';
+    if (solidOptions) solidOptions.style.display = 'none';
+    if (imageOptions) imageOptions.style.display = 'none';
+    if (gradientOptions) gradientOptions.style.display = 'none';
     
     // Show the relevant option based on the selected background style
-    if (backgroundStyle === 'solid') {
+    if (backgroundStyle === 'solid' && solidOptions) {
         solidOptions.style.display = 'block';
-    } else if (backgroundStyle === 'image') {
+    } else if (backgroundStyle === 'image' && imageOptions) {
         imageOptions.style.display = 'block';
-    } else if (backgroundStyle === 'gradient') {
+    } else if (backgroundStyle === 'gradient' && gradientOptions) {
         gradientOptions.style.display = 'block';
     }
 }
@@ -632,3 +636,74 @@ function wallregiDownloadPDF(element, event) {
 
     open(url, '_self'); 
 }
+
+
+// ============================================================
+// WP Media Library picker — used by image_upload field type
+// ============================================================
+document.querySelectorAll('.wallregi-media-upload-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var targetId = this.getAttribute('data-target');
+        if (typeof wp === 'undefined' || typeof wp.media === 'undefined') {
+            return;
+        }
+        var frame = wp.media({
+            title: wallregi_dashboard_obj.strings && wallregi_dashboard_obj.strings.select_image
+                ? wallregi_dashboard_obj.strings.select_image
+                : 'Select or Upload Image',
+            button: {
+                text: wallregi_dashboard_obj.strings && wallregi_dashboard_obj.strings.use_image
+                    ? wallregi_dashboard_obj.strings.use_image
+                    : 'Use this image'
+            },
+            multiple: false,
+            library: { type: 'image' }
+        });
+        frame.on('select', function () {
+            var attachment = frame.state().get('selection').first().toJSON();
+            var hiddenInput = document.getElementById(targetId);
+            var preview     = document.getElementById(targetId + '_preview');
+            var removeBtn   = document.querySelector('.wallregi-media-remove-btn[data-target="' + targetId + '"]');
+            if (hiddenInput) { hiddenInput.value = attachment.url; }
+            if (preview)     { preview.src = attachment.url; preview.style.display = 'block'; }
+            if (removeBtn)   { removeBtn.style.display = 'block'; }
+        });
+        frame.open();
+    });
+});
+
+// Remove image handler
+document.querySelectorAll('.wallregi-media-remove-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var targetId    = this.getAttribute('data-target');
+        var hiddenInput = document.getElementById(targetId);
+        var preview     = document.getElementById(targetId + '_preview');
+        if (hiddenInput) { hiddenInput.value = ''; }
+        if (preview)     { preview.src = ''; preview.style.display = 'none'; }
+        this.style.display = 'none';
+    });
+});
+
+
+// ============================================================
+// Conditional field visibility — data-depends-on support
+// Hides .panel_rows that carry data-depends-on="checkboxId"
+// when the referenced checkbox is unchecked, and shows them
+// when it is checked.
+// ============================================================
+function wallregiToggleDependentRows(checkboxId) {
+    var checkbox   = document.getElementById(checkboxId);
+    if (!checkbox) { return; }
+    var dependents = document.querySelectorAll('[data-depends-on="' + checkboxId + '"]');
+    function toggle() {
+        dependents.forEach(function (row) {
+            row.style.display = checkbox.checked ? '' : 'none';
+        });
+    }
+    toggle(); // apply on page load
+    checkbox.addEventListener('change', toggle);
+}
+
+// Initialise for logo and date checkboxes
+wallregiToggleDependentRows('wallregi_show_card_logo');
+wallregiToggleDependentRows('wallregi_show_card_date');

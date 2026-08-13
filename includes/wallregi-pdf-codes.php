@@ -218,7 +218,7 @@ function wallregi_get_product_placeholder_scannable_html( $settings ) {
 	$type = isset( $settings['pdf_scannable_code_type'] ) ? sanitize_text_field( (string) $settings['pdf_scannable_code_type'] ) : 'none';
 	$show = isset( $settings['pdf_show_placeholder_scannable_product'] ) ? sanitize_text_field( (string) $settings['pdf_show_placeholder_scannable_product'] ) : 'no';
 
-	if ( 'yes' !== $show || ! in_array( $type, array( 'barcode', 'qr', 'pdf417' ), true ) ) {
+	if ( 'yes' !== $show || ! in_array( $type, array( 'barcode', 'qr', 'pdf417', 'barcode_qr' ), true ) ) {
 		return '';
 	}
 
@@ -253,6 +253,20 @@ function wallregi_get_product_placeholder_scannable_html( $settings ) {
 		$uri = wallregi_giftcard_pdf_pdf417_data_uri( $placeholder_code );
 		if ( '' !== $uri ) {
 			$html = '<div class="wallregi-preview-scannable wallregi-preview-scannable--pdf417" aria-hidden="true"><img src="' . esc_attr( $uri ) . '" alt="" width="260" height="88" decoding="async" loading="lazy" /></div>';
+		}
+	} elseif ( 'barcode_qr' === $type ) {
+		$bc_uri    = wallregi_giftcard_pdf_barcode_data_uri( $placeholder_code, $sym );
+		$apply_url = wallregi_giftcard_get_apply_checkout_url( $placeholder_code );
+		$qr_uri    = wallregi_giftcard_pdf_qrcode_data_uri( $apply_url );
+		if ( '' !== $bc_uri || '' !== $qr_uri ) {
+			$html  = '<div class="wallregi-preview-scannable wallregi-preview-scannable--both" aria-hidden="true" style="display:flex;align-items:center;justify-content:center;gap:15px;flex-wrap:wrap;">';
+			if ( '' !== $qr_uri ) {
+				$html .= '<img src="' . esc_attr( $qr_uri ) . '" alt="" width="90" height="90" decoding="async" loading="lazy" />';
+			}
+			if ( '' !== $bc_uri ) {
+				$html .= '<img src="' . esc_attr( $bc_uri ) . '" alt="" width="200" height="45" decoding="async" loading="lazy" />';
+			}
+			$html .= '</div>';
 		}
 	}
 

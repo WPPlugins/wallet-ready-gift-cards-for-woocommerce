@@ -179,6 +179,34 @@ figure.wallregi_card__header.image_box > .wallregi_image_thumb {
 .wallregi_card__body #wallregi_preview__mgs {
     min-height: 50px;
 }
+
+/* Card Logo — inside wallregi_giftcard__card, before card header */
+.wallregi_card__logo {
+    padding: 15px 10px;
+    line-height: 1;
+}
+.wallregi_card__logo img {
+    max-height: 50px;
+    max-width: 140px;
+    width: auto;
+    height: auto;
+    display: inline-block;
+    object-fit: contain;
+}
+
+/* Card Date — inside wallregi_card__body, before wallregi_title */
+.wallregi_card__date {
+    font-size: 12px;
+    padding: 4px 8px 2px;
+    line-height: 1.4;
+}
+.wallregi_card__date .wallregi_date_label {
+    color: #888;
+}
+.wallregi_card__date .wallregi_date_value {
+    color: #333;
+    font-weight: 600;
+}
 /* ==================================
 LEFT COLUMN GIFT CARD STYLES END  
 =======================================*/

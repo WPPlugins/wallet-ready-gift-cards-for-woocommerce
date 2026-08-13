@@ -16,6 +16,29 @@ function wallregi_register_welcome_page() {
 }
 add_action( 'admin_menu', 'wallregi_register_welcome_page', 99 );
 
+add_action( 'current_screen', 'wallregi_set_welcome_page_title' );
+add_action( 'admin_head', 'wallregi_set_welcome_page_title', 1 );
+function wallregi_set_welcome_page_title() {
+    if ( isset( $_GET['page'] ) && 'wallregi-welcome' === $_GET['page'] ) {
+        global $title;
+        if ( empty( $title ) ) {
+            $title = __( 'GiftRocket Welcome', 'wallet-ready-gift-cards-for-woocommerce' );
+        }
+    }
+}
+
+/**
+ * Disable all admin notices on the Single Product Customizer Welcome page.
+ */
+function wallregi_disable_welcome_page_notices() {
+
+	if ( isset( $_GET['page'] ) && 'wallregi-welcome' === sanitize_key( wp_unslash( $_GET['page'] ) ) ) {
+		remove_all_actions( 'admin_notices' );
+		remove_all_actions( 'all_admin_notices' );
+	}
+}
+add_action( 'admin_head', 'wallregi_disable_welcome_page_notices', 1 );
+
 function wallregi_welcome_page_callback() {
     $capability = function_exists( 'wallregi_admin_capability' ) ? wallregi_admin_capability() : 'manage_options';
     if ( ! current_user_can( $capability ) ) {
@@ -39,6 +62,12 @@ function wallregi_enqueue_welcome_page_assets( $hook_suffix ) {
         [],
         WALLREGI_VERSION,
         'all'
+    );
+    wp_enqueue_style(
+        'wallregi-setup-notice-style',
+        WALLREGI_PLUGIN_URL . 'backend/assets/css/wallregi-setup-notice.css',
+        array(),
+        WALLREGI_VERSION
     );
 
     wp_enqueue_script( 'jquery' );
@@ -110,25 +139,30 @@ function wallregi_welcome_content() {
                 </div>
             </form>
 
-            <div class="webcartisan-another-plugins">
-                <h2 class="wallregi-section-title"><?php esc_html_e('Our Other Products', 'wallet-ready-gift-cards-for-woocommerce'); ?></h2>
-                <div class="wallregi-features">
-                    <div class="wallregi-feature">
-                        <h3><?php esc_html_e('Variation Monster for WooCommerce', 'wallet-ready-gift-cards-for-woocommerce'); ?></h3>
-                        <p><?php esc_html_e('Manage all variation products including variation swatches, quick view, variation gallery, and variation table.', 'wallet-ready-gift-cards-for-woocommerce'); ?></p>
-                    </div>
-                    <div class="wallregi-feature">
-                        <h3><?php esc_html_e('Giveaway Lottery', 'wallet-ready-gift-cards-for-woocommerce'); ?></h3>
-                        <p><?php esc_html_e('Ultimate giveaway lottery plugin for WooCommerce to run contests, raffles & campaigns.', 'wallet-ready-gift-cards-for-woocommerce'); ?></p>
-                    </div>
-                    <div class="wallregi-feature">
-                        <h3><?php esc_html_e('Teachable Enrollment for WooCommerce', 'wallet-ready-gift-cards-for-woocommerce'); ?></h3>
-                        <p><?php esc_html_e('Seamlessly integrate Teachable courses with your WooCommerce store for automated enrollments.', 'wallet-ready-gift-cards-for-woocommerce'); ?></p>
-                    </div>
-                    <div class="wallregi-feature">
-                        <h3><?php esc_html_e('Single Product Page Customizer', 'wallet-ready-gift-cards-for-woocommerce'); ?></h3>
-                        <p><?php esc_html_e('Customize the appearance and layout of individual product pages in WooCommerce.', 'wallet-ready-gift-cards-for-woocommerce'); ?></p>
-                    </div>
+        </div>
+        <?php if ( class_exists( 'WALLREGI_Setup_Help_Notice' ) && ! WALLREGI_Setup_Help_Notice::is_dismissed() ) : ?>
+            <div class="wallregi-content wallregi-notice-warning">
+                <?php WALLREGI_Setup_Help_Notice::render_card( false ); ?>
+            </div>
+        <?php endif; ?>
+        <div class="wallregi-content webcartisan-another-plugins">
+            <h2 class="wallregi-section-title"><?php esc_html_e('Our Other Products', 'wallet-ready-gift-cards-for-woocommerce'); ?></h2>
+            <div class="wallregi-features">
+                <div class="wallregi-feature">
+                    <h3><?php esc_html_e('Variation Monster for WooCommerce', 'wallet-ready-gift-cards-for-woocommerce'); ?></h3>
+                    <p><?php esc_html_e('Manage all variation products including variation swatches, quick view, variation gallery, and variation table.', 'wallet-ready-gift-cards-for-woocommerce'); ?></p>
+                </div>
+                <div class="wallregi-feature">
+                    <h3><?php esc_html_e('Giveaway Lottery', 'wallet-ready-gift-cards-for-woocommerce'); ?></h3>
+                    <p><?php esc_html_e('Ultimate giveaway lottery plugin for WooCommerce to run contests, raffles & campaigns.', 'wallet-ready-gift-cards-for-woocommerce'); ?></p>
+                </div>
+                <div class="wallregi-feature">
+                    <h3><?php esc_html_e('Teachable Enrollment for WooCommerce', 'wallet-ready-gift-cards-for-woocommerce'); ?></h3>
+                    <p><?php esc_html_e('Seamlessly integrate Teachable courses with your WooCommerce store for automated enrollments.', 'wallet-ready-gift-cards-for-woocommerce'); ?></p>
+                </div>
+                <div class="wallregi-feature">
+                    <h3><?php esc_html_e('Single Product Page Customizer', 'wallet-ready-gift-cards-for-woocommerce'); ?></h3>
+                    <p><?php esc_html_e('Customize the appearance and layout of individual product pages in WooCommerce.', 'wallet-ready-gift-cards-for-woocommerce'); ?></p>
                 </div>
             </div>
         </div>

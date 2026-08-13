@@ -143,6 +143,8 @@ if ( ! function_exists( 'wallregi_sanitize_css_declaration_block' ) ) {
             $pdf_preview_mgs_height_px = 350;
         } elseif ( 'pdf417' === $wallregi_pdf_scannable_code_type ) {
             $pdf_preview_mgs_height_px = 310;
+        } elseif ( 'barcode_qr' === $wallregi_pdf_scannable_code_type ) {
+            $pdf_preview_mgs_height_px = 240;
         } else {
             $pdf_preview_mgs_height_px = 400;
         }
@@ -283,6 +285,45 @@ if ( ! function_exists( 'wallregi_sanitize_css_declaration_block' ) ) {
         $css .= "    max-height: 88px;\n";
         $css .= "    height: auto;\n";
         $css .= "    object-fit: contain;\n";
+        $css .= "}\n";
+
+        /* Gift Card Logo — PDF styling matching frontend .wallregi_card__logo */
+        $css .= ".wallregi_card__logo {\n";
+        $css .= "    padding: 15px 10px;\n";
+        $css .= "    line-height: 1;\n";
+        $css .= "}\n";
+        $css .= ".wallregi_card__logo img {\n";
+        $css .= "    max-height: 50px;\n";
+        $css .= "    max-width: 140px;\n";
+        $css .= "    width: auto;\n";
+        $css .= "    height: auto;\n";
+        $css .= "    display: inline-block;\n";
+        $css .= "    object-fit: contain;\n";
+        $css .= "}\n";
+
+        /* Gift Card Date — PDF styling matching frontend .wallregi_card__date */
+        $css .= ".wallregi_card__date {\n";
+        $css .= "    font-size: 12px;\n";
+        $css .= "    padding: 4px 8px 2px;\n";
+        $css .= "    line-height: 1.4;\n";
+        $css .= "}\n";
+        $css .= ".wallregi_card__date .wallregi_date_label {\n";
+        $css .= "    color: #888;\n";
+        $css .= "}\n";
+        $css .= ".wallregi_card__date .wallregi_date_value {\n";
+        $css .= "    color: #333;\n";
+        $css .= "    font-weight: 600;\n";
+        $css .= "}\n";
+
+        /* Scannable Both (Barcode + QR) — PDF layout compatible with Dompdf */
+        $css .= ".wallregi-preview-scannable--both, .wallregi-preview-scannable--both {\n";
+        $css .= "    display: flex;\n";
+        $css .= "    flex-direction: column;\n";
+        $css .= "    align-items: center;\n";
+        $css .= "    justify-content: center;\n";
+        $css .= "    gap: 15px;\n";
+        $css .= "    flex-wrap: wrap;\n";
+        $css .= "    margin-bottom: 8px;\n";
         $css .= "}\n";
 
         /**
@@ -472,6 +513,35 @@ function wallregi_generate_giftcard_pdf($giftcode, $attach_pdf = null) {
 
     $pdf_scannable_code_type = isset( $wallregi_settings['pdf_scannable_code_type'] ) ? sanitize_text_field( (string) $wallregi_settings['pdf_scannable_code_type'] ) : 'none';
     $pdf_barcode_symbology   = isset( $wallregi_settings['pdf_barcode_symbology'] ) ? sanitize_text_field( (string) $wallregi_settings['pdf_barcode_symbology'] ) : 'C128';
+
+    // --- Gift Card Logo for PDF ---
+    $wallregi_show_logo     = ( $wallregi_settings['show_card_logo'] ?? 'no' ) === 'yes';
+    $wallregi_logo_align    = esc_attr( $wallregi_settings['card_logo_position'] ?? 'center' );
+    $wallregi_pdf_logo_html = '';
+    if ( $wallregi_show_logo && ! empty( $wallregi_settings['card_custom_logo'] ) ) {
+        // Only render logo in PDF if a custom logo has been explicitly uploaded
+        $wallregi_pdf_logo_url = $wallregi_settings['card_custom_logo'];
+        $wallregi_safe_logo    = wallregi_getImageDataUri( $wallregi_pdf_logo_url );
+        if ( $wallregi_safe_logo ) {
+            $wallregi_pdf_logo_html =
+                '<div class="wallregi_card__logo" style="text-align:' . $wallregi_logo_align . ';">'
+                . '<img src="' . esc_attr( $wallregi_safe_logo ) . '" alt="Logo" />'
+                . '</div>';
+        }
+    }
+
+    // --- Current Date for PDF ---
+    $wallregi_show_date     = ( $wallregi_settings['show_card_date'] ?? 'no' ) === 'yes';
+    $wallregi_date_align    = esc_attr( $wallregi_settings['card_date_position'] ?? 'left' );
+    $wallregi_date_label    = esc_html( $wallregi_settings['card_date_label'] ?? 'Date:' );
+    $wallregi_pdf_date_html = '';
+    if ( $wallregi_show_date ) {
+        $wallregi_pdf_date_html =
+            '<div class="wallregi_card__date" style="text-align:' . $wallregi_date_align . ';">'
+            . '<span class="wallregi_date_label">' . $wallregi_date_label . ' </span>'
+            . '<span class="wallregi_date_value">' . esc_html( date_i18n( 'd-m-Y' ) ) . '</span>'
+            . '</div>';
+    }
     $wallregi_pdf_scannable_html = '';
     if ( 'barcode' === $pdf_scannable_code_type ) {
         $bc_uri = wallregi_giftcard_pdf_barcode_data_uri( $gift_code, $pdf_barcode_symbology );
@@ -506,10 +576,39 @@ function wallregi_generate_giftcard_pdf($giftcode, $attach_pdf = null) {
         if ( '' !== $pdf417_uri ) {
             $wallregi_pdf_scannable_html = '<div class="wallregi-pdf-scannable wallregi-pdf-scannable--pdf417"><img src="' . esc_attr( $pdf417_uri ) . '" alt="' . esc_attr__( 'Gift card PDF417', 'wallet-ready-gift-cards-for-woocommerce' ) . '" /></div>';
         }
+    } elseif ( 'barcode_qr' === $pdf_scannable_code_type ) {
+        $bc_uri = wallregi_giftcard_pdf_barcode_data_uri( $gift_code, $pdf_barcode_symbology );
+        $apply_url = '';
+        if ( ! empty( $giftcard_data->epass_data ) && is_string( $giftcard_data->epass_data ) ) {
+            $wallregi_epass_decoded = json_decode( $giftcard_data->epass_data, true );
+            if ( is_array( $wallregi_epass_decoded ) && ! empty( $wallregi_epass_decoded['passLink'] ) ) {
+                $apply_url = trim( (string) $wallregi_epass_decoded['passLink'] );
+            }
+        }
+        if ( '' === $apply_url ) {
+            $apply_url = wallregi_giftcard_get_apply_checkout_url( $gift_code );
+        }
+        $apply_url = apply_filters( 'wallregi_giftcard_pdf_qr_target_url', $apply_url, $gift_code, $giftcard_data );
+        $qr_uri    = wallregi_giftcard_pdf_qrcode_data_uri( $apply_url );
+        if ( '' !== $bc_uri || '' !== $qr_uri ) {
+            $wallregi_pdf_scannable_html = '<div class="wallregi-preview-scannable wallregi-preview-scannable--both" style="text-align: center; margin-top: 12px; margin-bottom: 8px;">';
+            if ( '' !== $qr_uri ) {
+                $wallregi_pdf_scannable_html .= '<div style="text-align: center;">';
+                $wallregi_pdf_scannable_html .= '<img src="' . esc_attr( $qr_uri ) . '" alt="' . esc_attr__( 'Gift card QR code', 'wallet-ready-gift-cards-for-woocommerce' ) . '" width="90" height="90" style="display: inline-block; margin: 0 auto;" />';
+                $wallregi_pdf_scannable_html .= '</div>';
+            }
+            if ( '' !== $bc_uri ) {
+                $wallregi_pdf_scannable_html .= '<div style="text-align: center; margin-bottom: 10px;">';
+                $wallregi_pdf_scannable_html .= '<img src="' . esc_attr( $bc_uri ) . '" alt="' . esc_attr__( 'Gift card barcode', 'wallet-ready-gift-cards-for-woocommerce' ) . '" width="200" height="45" style="display: inline-block; margin: 0 auto;" />';
+                $wallregi_pdf_scannable_html .= '</div>';
+            }
+            $wallregi_pdf_scannable_html .= '</div>';
+        }
     }
 
     $pdfBody = '<table class="table_wrap" cellspacing="0" cellpadding="0" align="center" style="width: 100%;">
     <tbody>
+        ' . ( $wallregi_pdf_logo_html ? '<tr><td>' . $wallregi_pdf_logo_html . '</td></tr>' : '' ) . '
         <tr>
         <td class="image-container">
             '.$image.'
@@ -519,6 +618,7 @@ function wallregi_generate_giftcard_pdf($giftcode, $attach_pdf = null) {
         <td>
             <table style="width: 100%;">
             <tbody class="pdf_content_body">
+                ' . ( $wallregi_pdf_date_html ? '<tr><td>' . $wallregi_pdf_date_html . '</td></tr>' : '' ) . '
                 '.($safe_heading ? '<tr><td><div class="pdf_heading">'.$safe_heading.'</div></td></tr>' : '').'
                 <tr>
                 <td>

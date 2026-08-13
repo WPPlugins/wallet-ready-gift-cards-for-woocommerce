@@ -43,6 +43,14 @@ $wallregi_defaults = [
     'max_giftcard_qty'              => 5,
     'min_cprice'                    => 1,
     'max_cprice'                    => 9990,
+    // Gift card preview: logo
+    'show_card_logo'                => 'no',
+    'card_logo_position'            => 'center',
+    'card_custom_logo'              => '',
+    // Gift card preview: date
+    'show_card_date'                => 'no',
+    'card_date_position'            => 'left',
+    'card_date_label'               => 'Date:',
 ];
 
 // Merge saved settings with defaults
@@ -144,6 +152,27 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
                                     <article class="wallregi_giftcard__row" style="flex-direction: <?php echo esc_html( $wallregi_settings['giftcrd_layout'] ); ?>">
                                         <div class="wallregi_giftcard__column wallregi_left__contents">
                                             <article class="wallregi_giftcard__card">
+                                                <?php
+                                                // --- Gift Card Logo ---
+                                                $wallregi_show_logo  = ( $wallregi_settings['show_card_logo'] ?? 'no' ) === 'yes';
+                                                $wallregi_logo_url   = '';
+                                                if ( $wallregi_show_logo ) :
+                                                    if ( ! empty( $wallregi_settings['card_custom_logo'] ) ) {
+                                                        // Custom logo is set: visible to everyone
+                                                        $wallregi_logo_url = esc_url( $wallregi_settings['card_custom_logo'] );
+                                                    } elseif ( current_user_can( 'manage_options' ) || current_user_can( 'edit_pages' ) || current_user_can( 'administrator' ) || current_user_can( 'editor' ) ) {
+                                                        // Default logo asset: visible ONLY to Administrator and Editor
+                                                        $wallregi_logo_url = esc_url( WALLREGI_PLUGIN_URL . 'frontend/assets/default-logo.png' );
+                                                    }
+                                                    $wallregi_logo_align = esc_attr( $wallregi_settings['card_logo_position'] ?? 'center' );
+                                                endif;
+                                                ?>
+                                                <?php if ( $wallregi_show_logo && $wallregi_logo_url ) : ?>
+                                                <div class="wallregi_card__logo" style="text-align:<?php echo $wallregi_logo_align; ?>;">
+                                                    <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                                    <img src="<?php echo $wallregi_logo_url; ?>" alt="<?php esc_attr_e( 'Logo', 'wallet-ready-gift-cards-for-woocommerce' ); ?>">
+                                                </div>
+                                                <?php endif; ?>
                                                 <figure class="wallregi_card__header image_box">
                                                     <!-- Display the first image as the default active image -->
                                                     <?php 
@@ -155,6 +184,18 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
                                                     ?>
                                                 </figure>
                                                 <div class="wallregi_card__body content_box">
+                                                    <?php
+                                                    // --- Gift Card Date ---
+                                                    $wallregi_show_date  = ( $wallregi_settings['show_card_date'] ?? 'no' ) === 'yes';
+                                                    $wallregi_date_align = esc_attr( $wallregi_settings['card_date_position'] ?? 'left' );
+                                                    $wallregi_date_label = esc_html( $wallregi_settings['card_date_label'] ?? 'Date:' );
+                                                    if ( $wallregi_show_date ) :
+                                                    ?>
+                                                    <div class="wallregi_card__date" style="text-align:<?php echo $wallregi_date_align; ?>;">
+                                                        <span class="wallregi_date_label"><?php echo $wallregi_date_label; ?></span>
+                                                        <span class="wallregi_date_value"><?php echo esc_html( date_i18n( 'd-m-Y' ) ); ?></span>
+                                                    </div>
+                                                    <?php endif; ?>
                                                     <span class="wallregi_title"><?php the_title(); ?></span>
                                                     <div class="wallregi_card__price">
                                                         <span class="wallregi_price">

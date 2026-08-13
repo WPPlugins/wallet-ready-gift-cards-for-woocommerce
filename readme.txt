@@ -5,7 +5,7 @@ Tags: gift cards, digital gift cards, gift certificates, store credit, woocommer
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -190,6 +190,17 @@ When listed on WordPress.org, community translations can ship via [translate.wor
 16. Gift card on thank you page
 
 == Changelog ==
+
+= 1.0.5 (August 7, 2026) =
+
+* Fix: WooCommerce wc_enqueue_js deprecation issue resolved.
+* Fix: Database creation bugs fixed.
+* Change: Barcode and QR settings moved to a separate menu.
+* Change: Gift Card Preview area settings moved to a separate menu.
+* New: Option to display both Barcode and QR code features.
+* New: Gift Card Preview area Logo option added.
+* New: Gift Card Preview area Date option added.
+
 
 = 1.0.4 (August 4, 2026) =
 

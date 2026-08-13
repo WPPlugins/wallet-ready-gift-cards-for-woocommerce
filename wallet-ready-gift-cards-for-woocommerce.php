@@ -11,7 +11,7 @@ Domain Path:        /languages
 Requires at least:  6.5
 Requires PHP:       8.1
 Tested up to:       7.0
-Version:            1.0.4
+Version:            1.0.5
 */
 
 // Exit if accessed directly
@@ -24,7 +24,7 @@ if ( ! defined( 'WALLREGI_PLUGIN_FILE' ) ) {
 }
 
 if ( ! defined( 'WALLREGI_VERSION' ) ) {
-	define( 'WALLREGI_VERSION', '1.0.4' );
+	define( 'WALLREGI_VERSION', '1.0.5' );
 }
 
 if ( ! defined( 'WALLREGI_PLUGIN_DIR' ) ) {
@@ -69,6 +69,8 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/wallregi-giftcard-code.php'
 require_once plugin_dir_path( __FILE__ ) . 'includes/wallregi-manual-giftcard-create.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-wallregi-bulk-import.php';
 require_once plugin_dir_path( __FILE__ ) . 'backend/wallregi-welcome/giftrocket-welcome.php';
+require_once plugin_dir_path( __FILE__ ) . 'backend/wallregi-welcome/giftrocket-notice.php';
+require_once plugin_dir_path( __FILE__ ) . 'backend/wallregi-welcome/wallregi-setup-notice.php';
 
 // === Activation Hook ===
 register_activation_hook(__FILE__, 'wallregi_activation');
@@ -77,6 +79,10 @@ function wallregi_activation() {
     wallregi_create_database_tables();
     // Flush permalinks so My Account gift card endpoints register.
     add_option( 'wallregi_flush_rewrite_rules', '1' );
+
+    if ( ! get_option( 'wallregi_first_activated_time' ) ) {
+        add_option( 'wallregi_first_activated_time', time() );
+    }
 
     if ( get_option( 'wallregi_welcome_page_seen' ) ) {
         set_transient( 'wallregi_activation_redirect_target', 'dashboard', 60 );
@@ -205,6 +211,7 @@ if ( wallregi_is_woocommerce_active() ) {
             'datepicker_label'              => 'Send at',
             'gallery_label'                 => __( 'Choose a picture', 'wallet-ready-gift-cards-for-woocommerce' ),
             'max_mgs_length'                => 250,
+            'character_counts'              => 'yes',
         ] );
 
         $is_cart_edit_enabled = (bool) apply_filters(
@@ -288,7 +295,14 @@ if ( wallregi_is_woocommerce_active() ) {
                         ?>
                         <div class="wallregi_form_item">
                             <label for="edit_receiver_message"><?php echo esc_html($wallregi_settings['greeting_label']); ?></label>
-                            <textarea id="edit_receiver_message" name="receiver_message" class="wallregi_edit_textarea" data-maxlength="<?php echo esc_attr( (int) $wallregi_settings['max_mgs_length'] ); ?>"></textarea>
+                            <textarea id="edit_receiver_message" name="receiver_message" class="wallregi_edit_textarea" maxlength="<?php echo esc_attr( (int) $wallregi_settings['max_mgs_length'] ); ?>" data-maxlength="<?php echo esc_attr( (int) $wallregi_settings['max_mgs_length'] ); ?>" onkeyup="wallregiGiftCardMessagePreview(this)" oninput="wallregiGiftCardMessagePreview(this)"></textarea>
+                            <?php $wallregi_show_char_counts = ( ! isset( $wallregi_settings['character_counts'] ) || $wallregi_settings['character_counts'] === 'yes' ); ?>
+                            <div id="edit_max_lenght" class="wallregi_edit_max_lenght" <?php echo $wallregi_show_char_counts ? 'style="display:block;"' : 'style="display:none;"'; ?>>
+                                <div class="wallregi_charcter_count">
+                                    <span><?php esc_html_e( 'Character count:', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span> 
+                                    (<span class="charCount"><?php esc_html_e( '0', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>/<?php echo esc_html( (int) $wallregi_settings['max_mgs_length'] ); ?>)
+                                </div>
+                            </div>
                         </div>
                         <div class="wallregi_modal_form_group">
                             <div class="wallregi_form_item">

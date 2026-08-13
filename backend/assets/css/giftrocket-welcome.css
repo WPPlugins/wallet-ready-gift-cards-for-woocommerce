@@ -49,6 +49,19 @@
     border: 1px solid #e1e1e1;
 }
 
+.wallregi-content.wallregi-notice-warning {
+    margin-top: 30px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid #22C55E;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
 .wallregi-form-group {
     margin-bottom: 25px;
 }

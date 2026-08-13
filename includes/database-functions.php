@@ -219,6 +219,33 @@ function wallregi_giftcard_db_table_sql() {
 }
 
 /**
+ * Check whether a column exists in the gift card table.
+ *
+ * @param string $column_name Column name.
+ * @return bool
+ */
+function wallregi_giftcard_table_has_column( $column_name ) {
+    global $wpdb;
+
+    $column_name = is_string( $column_name ) ? trim( $column_name ) : '';
+    if ( '' === $column_name ) {
+        return false;
+    }
+
+    $table = wallregi_giftcard_db_table_name();
+    if ( '' === $table ) {
+        return false;
+    }
+
+    $escaped_table = esc_sql( $table );
+    $escaped_column = esc_sql( $column_name );
+
+    $columns = $wpdb->get_col( "SHOW COLUMNS FROM `{$escaped_table}` LIKE '{$escaped_column}'" );
+
+    return ! empty( $columns );
+}
+
+/**
  * Transaction table name including prefix (for $wpdb->insert/update/delete).
  *
  * @return string

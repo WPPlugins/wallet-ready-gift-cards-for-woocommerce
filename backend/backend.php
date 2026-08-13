@@ -385,7 +385,9 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Backend' ) ) {
 
             echo '</div>'; // Close wallet-ready-gift-cards-for-woocommerce-admin-product-settings
             // Save custom prices scripts 
-            wc_enqueue_js("
+
+            ?>
+            <script>
                 jQuery(function($) {
                     const container = $('.wallregi-price-fields');
 
@@ -414,76 +416,69 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Backend' ) ) {
                         container.show();
                     }
                 });
-            ");
 
-            // Show & Hide price options    
-            wc_enqueue_js("
                 jQuery(function($) {
-                const productType = $('#product-type').val();
-                if (productType === 'wxgiftcard') {
-                    $('#wallet-ready-gift-cards-for-woocommerce-admin-product-settings').show();
-                } else {
-                    $('#wallet-ready-gift-cards-for-woocommerce-admin-product-settings').hide();
-                }
-                
-                $('#product-type').on('change', function() {
-                    const productType = $(this).val();
+                    const productType = $('#product-type').val();
                     if (productType === 'wxgiftcard') {
                         $('#wallet-ready-gift-cards-for-woocommerce-admin-product-settings').show();
                     } else {
                         $('#wallet-ready-gift-cards-for-woocommerce-admin-product-settings').hide();
                     }
-                });
-                const container = $('.wallregi-price-fields');
-                const variationCheckbox = $('#wallregi_enable_variation_price');
-                const regularPriceRow = $('._regular_price_field');
-                const salePriceRow = $('._sale_price_field');
-                const customPriceWrapper = $('.wallregi_custom_price_contents');
+                    
+                    $('#product-type').on('change', function() {
+                        const productType = $(this).val();
+                        if (productType === 'wxgiftcard') {
+                            $('#wallet-ready-gift-cards-for-woocommerce-admin-product-settings').show();
+                        } else {
+                            $('#wallet-ready-gift-cards-for-woocommerce-admin-product-settings').hide();
+                        }
+                    });
+                    const container = $('.wallregi-price-fields');
+                    const variationCheckbox = $('#wallregi_enable_variation_price');
+                    const regularPriceRow = $('._regular_price_field');
+                    const salePriceRow = $('._sale_price_field');
+                    const customPriceWrapper = $('.wallregi_custom_price_contents');
 
 
-                function toggleCustomPriceFields() {
-                    if (variationCheckbox.is(':checked')) {
-                        container.show();
-                        regularPriceRow.hide();
-                        //salePriceRow.hide();
-                        customPriceWrapper.show();
+                    function toggleCustomPriceFields() {
+                        if (variationCheckbox.is(':checked')) {
+                            container.show();
+                            regularPriceRow.hide();
+                            //salePriceRow.hide();
+                            customPriceWrapper.show();
 
-                    } else {
-                        regularPriceRow.show();
-                        //salePriceRow.show();
-                        customPriceWrapper.hide();
+                        } else {
+                            regularPriceRow.show();
+                            //salePriceRow.show();
+                            customPriceWrapper.hide();
 
+                        }
                     }
-                }
 
-                // Initial call
-                toggleCustomPriceFields();
-
-                // On checkbox change
-                variationCheckbox.on('change', function() {
+                    // Initial call
                     toggleCustomPriceFields();
-                });
+
+                    // On checkbox change
+                    variationCheckbox.on('change', function() {
+                        toggleCustomPriceFields();
+                    });
 
 
 
-                // Remove price row
-                $(document).on('click', '.remove_custom_price_row', function(e) {
-                    e.preventDefault();
-                    $(this).closest('.wallregi-price-input').remove();
-                    if (container.children('.wallregi-price-input').length === 0) {
-                        container.hide();
+                    // Remove price row
+                    $(document).on('click', '.remove_custom_price_row', function(e) {
+                        e.preventDefault();
+                        $(this).closest('.wallregi-price-input').remove();
+                        if (container.children('.wallregi-price-input').length === 0) {
+                            container.hide();
+                        }
+                    });
+
+                    if (container.children('.wallregi-price-input').length > 0) {
+                        container.show();
                     }
                 });
 
-                if (container.children('.wallregi-price-input').length > 0) {
-                    container.show();
-                }
-                });
-            ");
-
-
-            // Custom Expiry date script 
-            wc_enqueue_js("
                 jQuery(document).ready(function($) {
 
                     // Toggle custom expiry wrapper
@@ -517,11 +512,7 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Backend' ) ) {
                     });
 
                 });
-            ");
 
-
-            // JavaScript to modify the WooCommerce product type behavior
-            wc_enqueue_js("
                 jQuery(document).ready(function($) {
                     const productType = $('#product-type').val();
                     if (productType === 'wxgiftcard') {
@@ -554,10 +545,9 @@ if ( ! class_exists( 'WALLREGI_Gift_Card_Backend' ) ) {
                         }
                     });
                 });
-            ");
 
-
-
+               </script>
+               <?php
         }
 
     

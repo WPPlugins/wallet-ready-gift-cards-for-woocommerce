@@ -107,6 +107,14 @@ return "
         height: auto;
         object-fit: contain;
     }
+    .wallregi_card__body .wallregi-preview-scannable--both {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
 
     .wallregi_card__body .wallregi_preview__mgs {
         color: " . esc_attr($wallregi_pdf_preview_mgs_style_group['pdf_preview_mgs_style_text_color'] ?? '#333333') . ";

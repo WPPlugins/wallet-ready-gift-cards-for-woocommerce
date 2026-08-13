@@ -1155,56 +1155,6 @@ return [
 
     ],
 
-    'select_fields' => [
-        [
-            'name'        => 'wallregi_pdf_scannable_code_type',
-            'key'         => 'pdf_scannable_code_type',
-            'sec_name'    => __( 'PDF: title, price & message', 'wallet-ready-gift-cards-for-woocommerce' ),
-            'sec_key'     => 'pdf_template_content_styles',
-            'label'       => __( 'Barcode, QR, or PDF417 on PDF', 'wallet-ready-gift-cards-for-woocommerce' ),
-            'description' => __( 'Optional code on the PDF. Barcode and PDF417 encode the card number; QR opens checkout to apply the card.', 'wallet-ready-gift-cards-for-woocommerce' ),
-            'type'        => 'select',
-            'default'     => 'none',
-            'options'     => [
-                'none'    => __( 'None', 'wallet-ready-gift-cards-for-woocommerce' ),
-                'barcode' => __( 'Barcode (gift card number)', 'wallet-ready-gift-cards-for-woocommerce' ),
-                'pdf417'  => __( 'PDF417 (gift card number)', 'wallet-ready-gift-cards-for-woocommerce' ),
-                'qr'      => __( 'QR code (apply at checkout URL)', 'wallet-ready-gift-cards-for-woocommerce' ),
-            ],
-        ],
-        [
-            'name'        => 'wallregi_pdf_barcode_symbology',
-            'key'         => 'pdf_barcode_symbology',
-            'sec_name'    => __( 'PDF: title, price & message', 'wallet-ready-gift-cards-for-woocommerce' ),
-            'sec_key'     => 'pdf_template_content_styles',
-            'label'       => __( 'Barcode format', 'wallet-ready-gift-cards-for-woocommerce' ),
-            'description' => __( 'Used when linear barcode is enabled; ignored for QR, PDF417, or none.', 'wallet-ready-gift-cards-for-woocommerce' ),
-            'type'        => 'select',
-            'default'     => 'C128',
-            'options'     => [
-                'C128'    => 'CODE 128',
-                'C128B'   => 'CODE 128 B',
-                'C39'     => 'CODE 39',
-                'C39+'    => 'CODE 39 + checksum',
-                'C93'     => 'CODE 93',
-                'I25'     => __( 'Interleaved 2 of 5', 'wallet-ready-gift-cards-for-woocommerce' ),
-                'CODABAR' => 'Codabar',
-            ],
-        ],
-        [
-            'name'        => 'wallregi_pdf_show_placeholder_scannable_product',
-            'key'         => 'pdf_show_placeholder_scannable_product',
-            'sec_name'    => __( 'PDF: title, price & message', 'wallet-ready-gift-cards-for-woocommerce' ),
-            'sec_key'     => 'pdf_template_content_styles',
-            'label'       => __( 'Show sample scannable code on product page', 'wallet-ready-gift-cards-for-woocommerce' ),
-            'description' => __( 'When a barcode, PDF417, or QR on PDF is enabled, show a centered sample on the gift card product preview (illustrative only, not a real card).', 'wallet-ready-gift-cards-for-woocommerce' ),
-            'type'        => 'select',
-            'default'     => 'no',
-            'options'     => [
-                'no'  => __( 'No', 'wallet-ready-gift-cards-for-woocommerce' ),
-                'yes' => __( 'Yes', 'wallet-ready-gift-cards-for-woocommerce' ),
-            ],
-        ],
-    ],
+    'select_fields' => [],
 ];
 

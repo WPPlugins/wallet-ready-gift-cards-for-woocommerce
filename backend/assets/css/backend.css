@@ -6,15 +6,15 @@
     --wallregi-accent-color: rgba(126, 96, 169, 1);
 
     /* Backgrounds */
-    --wallregi-background-primary: rgba(255, 255, 255, 1); 
-    --wallregi-background-secondary: rgba(234, 238, 246, 1); 
-    --wallregi-background-light: rgba(248, 250, 251, 1); 
-    --wallregi-background-dark: rgba(125, 96, 169, 1); 
+    --wallregi-background-primary: rgba(255, 255, 255, 1);
+    --wallregi-background-secondary: rgba(234, 238, 246, 1);
+    --wallregi-background-light: rgba(248, 250, 251, 1);
+    --wallregi-background-dark: rgba(125, 96, 169, 1);
 
     /* Border */
     --wallregi-border-light: rgba(224, 229, 239, 1);
     /* --wallregi-border-dark: rgba(125, 96, 169, 1);  */
-    --wallregi-border-dark: rgba(127, 84, 179, 1); 
+    --wallregi-border-dark: rgba(127, 84, 179, 1);
 
     /* Border Radius */
     --wallregi-radius-sm: 2px;
@@ -48,12 +48,12 @@
     --wallregi-spacing-3xl: 48px;
     --wallregi-spacing-3xx: 60px;
 
-     /* Outer shadow */
-    --wallregi-shadow-outer: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px; 
+    /* Outer shadow */
+    --wallregi-shadow-outer: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;
 
     /* Inner shadow */
-    --wallregi-shadow-inner: inset rgba(0, 0, 0, 0.2) 0px 1px 5px, inset rgba(0, 0, 0, 0.3) 0px -1px 5px; 
-    
+    --wallregi-shadow-inner: inset rgba(0, 0, 0, 0.2) 0px 1px 5px, inset rgba(0, 0, 0, 0.3) 0px -1px 5px;
+
     /* Text Shadow Variables */
     --wallregi-text-shadow-light: 2px 2px 4px rgba(0, 0, 0, 0.1);
     --wallregi-text-shadow-dark: 3px 3px 6px rgba(0, 0, 0, 0.3);
@@ -61,16 +61,17 @@
 }
 
 
-*{
+* {
     padding: 0;
     margin: 0;
     box-sizing: border-box;
 }
 
 
-.giftcard-dashboard{
+.giftcard-dashboard {
     padding-top: 50px;
 }
+
 .wallregi_giftcard__panel {
     display: flex;
     align-items: flex-start;
@@ -83,19 +84,22 @@
 
 
 
-.wallregi_card_header{
+.wallregi_card_header {
     padding: 30px;
     border-bottom: 1px solid var(--wallregi-border-light);
 }
-.wallregi_header_group{
+
+.wallregi_header_group {
     display: flex;
     align-items: center;
     justify-content: space-between;
 }
+
 .notice.notice-success.is-dismissible.wallregi_save_notice {
     margin: 10px 30px;
 }
-.wallregi_card_footer{
+
+.wallregi_card_footer {
     padding: 30px;
     /* background: #f1f5f9; */
     background: transparent;
@@ -108,7 +112,7 @@
 =============== */
 
 /* Basic button  */
-.wallregi_button{
+.wallregi_button {
     color: #333333;
     font-size: 14px;
     padding: 8px 25px;
@@ -143,20 +147,20 @@
 
 /* Gradient style button */
 .btn_grad {
-    color: white;     
+    color: white;
     transition: 0.5s;
     background-size: 200% auto;
     background-image: linear-gradient(to right, #6534c0 0%, #c28ced 51%, #661af3 100%);
 }
 
 .btn_grad:hover {
-    background-position: right center; 
+    background-position: right center;
     color: #fff;
     text-decoration: none;
 }
 
 
-         
+
 /* ==============
 * BUTTON STYLES START
 ======================== */
@@ -176,12 +180,13 @@ GIFT CARD DASHBOARD BASIC TYPOGRAPHY IN CSS STYLES END
 /* ==================================
 LEFT COLUMN DASHBOARD STYLES START  
 =======================================*/
-.wallregi_panel_sidebar{
-    flex: 1 0 220px;
+.wallregi_panel_sidebar {
+    flex: 1 0 250px;
     display: flex;
     flex-direction: column;
     line-height: 1.5;
 }
+
 .wallregi_sidebar_header {
     min-height: 88px;
     display: flex;
@@ -189,24 +194,32 @@ LEFT COLUMN DASHBOARD STYLES START
     margin-bottom: 30px;
     margin-top: 30px;
 }
-.wallregi_card_header > .inline_wrap {
+
+.wallregi_card_header>.inline_wrap {
     display: flex;
     align-items: center;
     gap: 10px;
 }
-.wallregi_card_header > .inline_wrap > h1{
+
+.wallregi_card_header>.inline_wrap>h1 {
     padding: 0;
     font-size: 24px;
     font-weight: 500;
 }
 
-.inline_wrap > .button_groups > button {
+.inline_wrap>.button_groups>button {
     margin-right: 5px;
     transition: all .3s linear;
 }
 
+.wallregi_remove_image {
+    display: flex;
+    padding: 10px 0px;
+    flex-direction: column;
+    align-items: flex-end;
+}
 
-.wallregi_sidebar_menu a{
+.wallregi_sidebar_menu a {
     display: flex;
     align-items: center;
     text-decoration: none;
@@ -215,20 +228,23 @@ LEFT COLUMN DASHBOARD STYLES START
     border-radius: 4px;
     text-transform: capitalize;
 }
-.wallregi_sidebar_menu a > .dashicons{
+
+.wallregi_sidebar_menu a>.dashicons {
     width: 24px;
     margin-right: 12px;
     margin-left: -4px;
     color: #94a3b8;
 }
-.wallregi_sidebar_menu a > .name{
+
+.wallregi_sidebar_menu a>.name {
     flex: 1;
 }
-.wallregi_sidebar_menu a:hover{
+
+.wallregi_sidebar_menu a:hover {
     background: #f8fafc;
 }
 
-.active-item > a{
+.active-item>a {
     background: #e2e8f0;
 }
 
@@ -239,6 +255,7 @@ LEFT COLUMN DASHBOARD STYLES START
     margin: 0px 16px 0 0;
     font-weight: 500;
 }
+
 .wallregi_sidebar_menu {
     display: flex;
     flex-direction: column;
@@ -261,27 +278,30 @@ LEFT COLUMN DASHBOARD STYLES START
 .wallregi_panel_submenu.open {
     visibility: visible;
     opacity: 1;
-    max-height: 500px; 
+    max-height: 500px;
 }
 
 /* Submenu items */
 .wallregi_panel_submenu .submenu-item {
     margin: 7px 0;
 }
+
 li.submenu-item.active-submenu-item {
     background: #f8fafc;
     border: 1px solid var(--wallregi-border-dark);
     border-radius: var(--wallregi-radius-md);
-   
+
 }
-li.submenu-item.active-submenu-item a{
+
+li.submenu-item.active-submenu-item a {
     color: inherit;
     padding: 8px 12px;
     text-transform: capitalize;
     display: inline-block;
     cursor: pointer;
 }
-li.submenu-item > a{
+
+li.submenu-item>a {
     box-shadow: none;
     outline: none;
 }
@@ -306,7 +326,7 @@ li.submenu-item > a{
     padding-right: 10px;
 }
 
-.collapsed .wallregi_sidebar_header img{
+.collapsed .wallregi_sidebar_header img {
     width: 70px;
     height: auto;
 }
@@ -328,6 +348,7 @@ li.submenu-item > a{
     display: block;
     width: 100%;
 }
+
 .wallregi_panel_sidebar.collapsed .menu-item .arrow-icon {
     display: none;
 }
@@ -343,6 +364,7 @@ li.submenu-item > a{
     transform: translate(-40px);
     margin-top: -36px;
 }
+
 .wallregi_panel_sidebar.collapsed .wallregi_panel_submenu {
     display: block !important;
 }
@@ -357,7 +379,7 @@ LEFT COLUMN DASHBOARD STYLES END
 RIGHT COLUMN DASHBOARD STYLES START  
 =======================================*/
 
-.wallregi_giftcard__panel_content{
+.wallregi_giftcard__panel_content {
     display: flex;
     flex-direction: column;
     flex: 1 1 100%;
@@ -370,24 +392,28 @@ RIGHT COLUMN DASHBOARD STYLES START
 }
 
 .wallregi_card_body.posts-filter,
-.wallregi_card_body .wallregi_manual_form{
+.wallregi_card_body .wallregi_manual_form {
     position: relative;
     padding: var(--wallregi-spacing-xl);
 }
-.wallregi_section_panel{
+
+.wallregi_section_panel {
     border-bottom: 1px solid var(--wallregi-border-light);
     position: relative;
     padding: 0px var(--wallregi-spacing-lg);
 }
+
 .wallregi_section_panel .wallregi_sec_flexbox {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: var(--wallregi-spacing-2xl) 0px;
 }
-.sec_header .sec_title{
+
+.sec_header .sec_title {
     margin: 0;
 }
+
 .wallregi_sec_flexbox .wallregi_switcher_icon .dashicons {
     transition: transform 0.3s ease;
 }
@@ -395,47 +421,55 @@ RIGHT COLUMN DASHBOARD STYLES START
 .wallregi_sec_flexbox .wallregi_switcher_icon .dashicons.rotate {
     transform: rotate(180deg);
 }
-.wallregi_card_body .wodg_panels{
+
+.wallregi_card_body .wodg_panels {
     position: relative;
     width: 100%;
 }
-.wodg_panels .panel_rows{
+
+.wodg_panels .panel_rows {
     display: flex;
     gap: 30px;
 }
-.panel_rows > .left_part {
+
+.panel_rows>.left_part {
     width: 30%;
     display: flex;
     flex-direction: row;
     gap: 10px;
 
 }
+
 .wwallregi_youtube-link {
     margin: 1.3em 0em;
 }
-.panel_rows > .right_part {
+
+.panel_rows>.right_part {
     padding: 10px 15px;
     flex: 1;
 }
 
 
-.wallregi_options{
+.wallregi_options {
     margin-bottom: var(--wallregi-spacing-md);
 }
+
 .wallregi_options .wallregi_option_label {
     display: flex;
     align-items: center;
     justify-content: space-between;
 }
-.wallregi_option_label label{
+
+.wallregi_option_label label {
     font-size: 13px;
     font-weight: 500;
 }
 
-.wallregi_option_content{
+.wallregi_option_content {
     margin: 10px 0;
 }
-.wallregi_option_content > input{
+
+.wallregi_option_content>input {
     outline: none;
     border: 1px solid var(--wallregi-border-light);
     border-radius: var(--wallregi-radius-md);
@@ -443,11 +477,13 @@ RIGHT COLUMN DASHBOARD STYLES START
     box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
     color: var(--wallregi-primary-color);
 }
-.wallregi_option_content > input[type="number"]{
+
+.wallregi_option_content>input[type="number"] {
     width: 70px;
     min-width: 70px;
 }
-.wallregi_option_content > input[type="text"]{
+
+.wallregi_option_content>input[type="text"] {
     width: 400px;
     max-width: 100%;
 }
@@ -466,8 +502,8 @@ RIGHT COLUMN DASHBOARD STYLES END
     width: 60px;
     height: 30px;
 }
-  
-.wallregi_switch input { 
+
+.wallregi_switch input {
     opacity: 0;
     width: 0;
     height: 0;
@@ -481,7 +517,7 @@ RIGHT COLUMN DASHBOARD STYLES END
 .wallregi_switch--disabled .slider {
     cursor: not-allowed;
 }
-  
+
 .slider {
     position: absolute;
     cursor: pointer;
@@ -493,7 +529,7 @@ RIGHT COLUMN DASHBOARD STYLES END
     -webkit-transition: .4s;
     transition: .4s;
 }
-  
+
 .slider:before {
     position: absolute;
     content: "";
@@ -505,29 +541,30 @@ RIGHT COLUMN DASHBOARD STYLES END
     -webkit-transition: .4s;
     transition: .4s;
 }
-  
-input:checked + .slider {
+
+input:checked+.slider {
     background-color: var(--wallregi-background-dark);
 }
-  
-input:focus + .slider {
+
+input:focus+.slider {
     box-shadow: 0 0 1px #2196F3;
 }
-  
-input:checked + .slider:before {
+
+input:checked+.slider:before {
     -webkit-transform: translateX(22px);
     -ms-transform: translateX(22px);
     transform: translateX(22px);
 }
-  
+
 /* Rounded sliders */
 .slider.round {
     border-radius: 34px;
 }
-  
+
 .slider.round:before {
     border-radius: 50%;
 }
+
 /* Switcher button styles end */
 
 .notice.wallregi_giftcard_notice,
@@ -535,41 +572,50 @@ input:checked + .slider:before {
     margin: 15px 30px;
     padding: 10px 20px;
 }
-.notice.wallregi_giftcard_notice .notice-dismiss:before{
+
+.notice.wallregi_giftcard_notice .notice-dismiss:before {
     position: absolute;
     content: '';
 }
-.notice.wallregi_giftcard_notice .notice-dismiss{
+
+.notice.wallregi_giftcard_notice .notice-dismiss {
     top: 10px;
     right: 10px;
     transition: all .3s ease-in-out;
 }
-.notice.wallregi_giftcard_notice .notice-dismiss:hover{
+
+.notice.wallregi_giftcard_notice .notice-dismiss:hover {
     background: #f1f5f9;
     border-radius: 50%;
     box-shadow: 1px 2px 1px #ddd;
 }
+
 div#wallregi_general .form-table th,
-.wallregi_email_card .form-table th{
+.wallregi_email_card .form-table th {
     font-size: 13px;
 }
+
 .wallregi_email_card .option_showhide.full_width_body {
     width: 100%;
 }
+
 .wallregi_email_card .form-table tr.wallregi-form-field {
     display: flex;
     gap: 30px;
     width: 100%;
 }
+
 .wallregi_email_card .form-table th {
     width: 30%;
 }
+
 .wallregi_email_card .form-table td {
     flex: 1;
 }
-.wallregi_email_card .single_section_panel .panel_rows{
+
+.wallregi_email_card .single_section_panel .panel_rows {
     align-items: center;
-} 
+}
 
 .wallregi_group_wrap {
     margin-top: 10px;
@@ -581,18 +627,21 @@ div#wallregi_general .form-table th,
     flex-wrap: wrap;
 }
 
-.wallregi_group_row { 
+.wallregi_group_row {
     display: flex;
     flex-direction: column;
 }
-.wallregi_group_row input{
+
+.wallregi_group_row input {
     width: 70px;
 }
+
 .wallregi_group_row select {
     width: 100%;
 }
+
 .wallregi_group_row input,
-.wallregi_group_row select { 
+.wallregi_group_row select {
     height: 40px;
     margin-top: 5px;
     box-sizing: border-box;
@@ -605,30 +654,38 @@ div#wallregi_general .form-table th,
     align-items: flex-start;
     gap: 20px;
 }
+
 .wallregi-price-row-wrapper label {
     min-width: 180px;
     margin-top: 6px;
 }
+
 .wallregi-price-right {
     flex: 1;
 }
+
 .wallregi-price-input {
     margin-bottom: 8px;
 }
+
 .small-price-input {
     width: 100px !important;
     display: inline-block;
     margin-right: 5px;
 }
+
 .wallregi-price-fields {
     margin-left: 1%;
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
 }
-.woocommerce_options_panel label, .woocommerce_options_panel legend {
+
+.woocommerce_options_panel label,
+.woocommerce_options_panel legend {
     width: 177px !important;
 }
+
 .wallregi-price-row-wrapper {
     gap: 0px;
 }
@@ -637,41 +694,49 @@ div#wallregi_general .form-table th,
     margin-bottom: 30px;
     padding: 30px 0px;
 }
-.wallregi_expiry_date_wrapper > .wallregi_flexbox_top{
+
+.wallregi_expiry_date_wrapper>.wallregi_flexbox_top {
     display: flex;
     align-items: center;
     gap: 10px;
 }
-.wallregi_expiry_date_wrapper label{
+
+.wallregi_expiry_date_wrapper label {
     display: block;
     margin: 0px !important;
     padding-left: 10px !important;
 }
-.wallregi_flexbox_contents{
-    display: flex; 
-    align-items: center; 
+
+.wallregi_flexbox_contents {
+    display: flex;
+    align-items: center;
     gap: 20px;
     flex: 1;
 }
+
 .wallregi_seperator {
     text-align: center;
     padding: 10px 0px;
 }
+
 .woocommerce_options_panel .wallregi_expiry_date_wrapper p.form-field {
     padding: 0px !important;
 }
-.woocommerce_options_panel .wallregi_flexbox_contents > p.form-field {
+
+.woocommerce_options_panel .wallregi_flexbox_contents>p.form-field {
     display: flex;
     flex-direction: column;
     align-items: center;
     padding: 0px !important;
 }
-.woocommerce_options_panel .wallregi_flexbox_contents > p.form-field label {
+
+.woocommerce_options_panel .wallregi_flexbox_contents>p.form-field label {
     padding: 0px !important;
     width: 100% !important;
 }
-.woocommerce_options_panel .wallregi_flexbox_contents > p.form-field input,
-.woocommerce_options_panel .wallregi_flexbox_contents > p.form-field select {
+
+.woocommerce_options_panel .wallregi_flexbox_contents>p.form-field input,
+.woocommerce_options_panel .wallregi_flexbox_contents>p.form-field select {
     padding: 0px 10px !important;
     width: 150px !important;
 }
@@ -788,3 +853,89 @@ div#wallregi_general .form-table th,
         transform: rotate(360deg);
     }
 }
+
+/* Sidebar Setup Help Notice Card */
+.wallregi-sidebar-setup-card {
+    position: sticky;
+    bottom: 12px;
+    z-index: 10;
+    display: block;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-decoration: none !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+    margin: 24px 12px 12px 12px;
+}
+.wallregi-sidebar-setup-card:hover {
+    border-color: #CBD5E1;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    transform: translateY(-2px);
+}
+.wallregi-sidebar-setup-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.wallregi-sidebar-avatar-wrap {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+}
+.wallregi-sidebar-avatar-img {
+    border-radius: 50%;
+}
+.wallregi-sidebar-status-dot {
+    position: absolute;
+    top: 0px;
+    right: 0px;
+    width: 10px;
+    height: 10px;
+    background: #22C55E;
+    border: 2px solid #FFFFFF;
+    border-radius: 50%;
+}
+.wallregi-sidebar-badge {
+    background: #F3E8FF;
+    color: #6D28D9;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+.wallregi-sidebar-setup-content {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.wallregi-sidebar-setup-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0F172A !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1.3;
+}
+.wallregi-sidebar-setup-desc {
+    font-size: 12px;
+    color: #64748B !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1.45;
+}
+.wallregi_panel_sidebar.collapsed .wallregi-sidebar-setup-card {
+    padding: 10px 8px;
+    margin: 16px 6px;
+}
+.wallregi_panel_sidebar.collapsed .wallregi-sidebar-setup-content,
+.wallregi_panel_sidebar.collapsed .wallregi-sidebar-badge {
+    display: none !important;
+}
+

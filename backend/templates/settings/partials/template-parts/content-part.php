@@ -42,7 +42,7 @@ if (!defined('ABSPATH')) {
                     $wallregi_value             = esc_attr($wallregi_raw_stored);
 
                     ?>
-                    <div class="panel_rows<?php echo ! empty( $wallregi_field['pro_placeholder'] ) ? ' panel_rows--pro-placeholder' : ''; ?>">
+                    <div class="panel_rows<?php echo ! empty( $wallregi_field['pro_placeholder'] ) ? ' panel_rows--pro-placeholder' : ''; ?>"<?php echo ! empty( $wallregi_field['depends_on'] ) ? ' data-depends-on="' . esc_attr( $wallregi_field['depends_on'] ) . '"' : ''; ?>>
                         <div class="left_part">
                             <h4 class="heading">
                                 <?php echo esc_html( $wallregi_field['label'] ); ?>
@@ -115,7 +115,7 @@ if (!defined('ABSPATH')) {
 
                                 case 'select':
                                     ?>
-                                    <select name="<?php echo esc_attr($wallregi_name); ?>" id="<?php echo esc_attr($wallregi_name); ?>" class="regular-text" onchange="wallregiToggleBackgroundOptions();">
+                                    <select name="<?php echo esc_attr($wallregi_name); ?>" id="<?php echo esc_attr($wallregi_name); ?>" class="regular-text"<?php echo ( 'wallregi_background_style' === $wallregi_name ) ? ' onchange="wallregiToggleBackgroundOptions();"' : ''; ?>>
                                         <?php
                                         // Priority: Use 'options' from field definition if available
                                         $wallregi_options = [];
@@ -208,6 +208,34 @@ if (!defined('ABSPATH')) {
                                         echo '</div>';
                                     }
 
+                                    break;
+
+                                case 'image_upload':
+                                    $wallregi_img_url = esc_url( $wallregi_raw_stored );
+                                    ?>
+                                    <div class="wallregi_select_image">
+                                        <input type="hidden"
+                                               id="<?php echo esc_attr( $wallregi_name ); ?>"
+                                               name="<?php echo esc_attr( $wallregi_name ); ?>"
+                                               value="<?php echo $wallregi_img_url; ?>" />
+                                        <button type="button" class="button wallregi-media-upload-btn"
+                                                data-target="<?php echo esc_attr( $wallregi_name ); ?>">
+                                            <?php esc_html_e( 'Choose Image', 'wallet-ready-gift-cards-for-woocommerce' ); ?>
+                                        </button>
+                                    </div>
+                                    <div class="wallregi_image_preview" style="margin-top:8px;">
+                                        <div class="wallregi_remove_image" style="text-align:right;">
+                                            <span class="wallregi-media-remove-btn dashicons dashicons-no-alt"
+                                                data-target="<?php echo esc_attr( $wallregi_name ); ?>"
+                                                style="cursor:pointer; vertical-align:middle; margin-left:6px; <?php echo $wallregi_img_url ? '' : 'display:none;'; ?>">
+                                            </span>
+                                        </div>
+                                        <?php // phpcs:ignore WordPress.Security.EscapeOutput ?>
+                                        <img src="<?php echo esc_attr( $wallregi_img_url ); ?>"
+                                             id="<?php echo esc_attr( $wallregi_name ); ?>_preview"
+                                             style="max-width:180px; max-height:70px; border:1px solid #ddd; padding:4px; <?php echo $wallregi_img_url ? '' : 'display:none;'; ?>" />
+                                    </div>
+                                    <?php
                                     break;
 
                                 default:

@@ -50,15 +50,21 @@ class WALLREGI_Cron_Schedule {
     public function wallregi_cron_email_handler() {
         global $wpdb;
         $now = current_time('mysql');
+        
+        $query = "SELECT `giftcard_number` FROM %i
+            WHERE `email_status` = 0
+            AND `preferred_date_time` <= %s";
+
+        if ( function_exists( 'wallregi_giftcard_table_has_column' ) && wallregi_giftcard_table_has_column( 'delivery_channel' ) ) {
+            $query .= "
+                AND COALESCE( NULLIF( `delivery_channel`, '' ), 'email' ) IN ( 'email', 'both' )";
+        }
 
         // Select scheduled gift cards
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
         $giftcards = $wpdb->get_results(
             $wpdb->prepare(
-                "SELECT `giftcard_number` FROM %i
-                WHERE `email_status` = 0
-                AND `preferred_date_time` <= %s
-                AND COALESCE( NULLIF( `delivery_channel`, '' ), 'email' ) IN ( 'email', 'both' )",
+                $query,
                 wallregi_giftcard_db_table_name(),
                 $now
             )
