@@ -5,7 +5,7 @@ Tags: gift cards, digital gift cards, gift certificates, store credit, woocommer
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -190,6 +190,11 @@ When listed on WordPress.org, community translations can ship via [translate.wor
 16. Gift card on thank you page
 
 == Changelog ==
+
+### 1.0.7 (August 20, 2026)
+- **Fix:** backend critical bug Solve.
+- **Update:** Frontend UI updated.
+- **Update:** welcome page updated.
 
 = 1.0.6 (August 11, 2026) =
 
