@@ -43,7 +43,7 @@ if (!defined('ABSPATH')) {
                                         <?php elseif ($wallregi_field['type'] === 'placeholders'): ?>
                                             <div class="placeholder_data" style="display: flex; flex-wrap: wrap; gap: 8px;">
                                                 <?php foreach ($wallregi_field['placeholders'] as $tag): ?>
-                                                    <span class="wallregi-placeholder-tag" draggable="true"><?php echo esc_html($tag); ?></span>
+                                                    <span class="wallregi-placeholder-tag" draggable="true" data-placeholder="<?php echo esc_attr(trim($tag)); ?>" title="<?php esc_attr_e('Click to copy or drag into text field', 'wallet-ready-gift-cards-for-woocommerce'); ?>"><?php echo esc_html(trim($tag)); ?></span>
                                                 <?php endforeach; ?>
                                             </div>
                                         <?php elseif ($wallregi_field['type'] === 'text'): ?>

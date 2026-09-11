@@ -188,7 +188,7 @@ td.column-actions {
     flex-wrap: wrap;
 }
 td.column-actions > a,
-td.column-actions > span {
+td.column-actions > span.dashicons {
     background: #e2e8f0;
     display: inline-block;
     padding: 5px;
@@ -203,9 +203,27 @@ td.column-actions > span {
     transition: background 0.3s ease-in-out, color 0.3s ease-in-out;
 }
 td.column-actions > a:hover,
-td.column-actions > span:hover {
+td.column-actions > span.dashicons:hover {
     background: #7d60a9;
     color:#fff;
+}
+td.column-actions > span.description {
+    background: none;
+    color: #646970;
+    width: auto;
+    height: auto;
+    padding: 0;
+    font-size: 13px;
+    font-style: italic;
+    line-height: 1.4;
+    border-radius: 0;
+    cursor: default;
+    display: inline-block;
+    transition: none;
+}
+td.column-actions > span.description:hover {
+    background: none;
+    color: #646970;
 }
 
 td.column-actions > .button-link.wallregi-epass-issue-missing-pass {
@@ -543,20 +561,34 @@ EMAIL SETTINGS SECTION STYLES FOR ADMIN PANEL START
 .wallregi-placeholder-tag {
     background: #f0f0f0;
     border: 1px solid #ccc;
-    padding: 4px 8px;
+    padding: 4px 10px;
     border-radius: 4px;
-    cursor: grab;
-    user-select: none;
+    cursor: pointer;
+    user-select: all;
+    -webkit-user-select: all;
+    transition: all 0.2s ease;
+    display: inline-block;
+}
+.wallregi-placeholder-tag:hover {
+    background: #ede6f6;
+    border-color: #7d60a9;
+    color: #553c7b;
 }
 .wallregi-placeholder-tag:active {
     cursor: grabbing;
+    transform: scale(0.97);
+}
+.wallregi-placeholder-tag.wallregi-tag-copied {
+    background: #46b450 !important;
+    border-color: #46b450 !important;
+    color: #fff !important;
 }
 table#wallregi_email_settings ,
 table#wallregi_email_settings .placeholder_data{
     position: relative;
 }
 #wallregi-toast {
-    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
 }
 
 /* ===============================================
@@ -942,8 +974,74 @@ STATUS SECTION FOR ADMIN PANEL START
     background-color: #ffebee;
 }
 
+#wallregi_scheduled_deliveries_table th.column-actions,
+.wallregi_scheduled_deliveries_table th.column-actions {
+    width: 140px;
+    min-width: 130px;
+    text-align: center;
+}
+#wallregi_scheduled_deliveries_table td.column-actions,
+.wallregi_scheduled_deliveries_table td.column-actions {
+    display: table-cell;
+    vertical-align: middle;
+    text-align: center;
+}
+#wallregi_scheduled_deliveries_table .column-actions .button,
 .wallregi_scheduled_deliveries_table .column-actions .button {
-    margin: 0 4px 4px 0;
+    margin: 2px 4px;
+    white-space: nowrap;
+}
+
+#wallregi_scheduled_deliveries_table .column-actions .description,
+.wallregi_scheduled_deliveries_table .column-actions .description,
+#wallregi_scheduled_deliveries_table .column-actions .wallregi-no-delivery-contact,
+.wallregi_scheduled_deliveries_table .column-actions .wallregi-no-delivery-contact {
+    background: none;
+    color: #646970;
+    width: auto;
+    height: auto;
+    padding: 0;
+    font-size: 13px;
+    font-style: italic;
+    line-height: 1.4;
+    border-radius: 0;
+    cursor: default;
+    display: inline-block;
+    transition: none;
+}
+#wallregi_scheduled_deliveries_table .column-actions .description:hover,
+.wallregi_scheduled_deliveries_table .column-actions .description:hover,
+#wallregi_scheduled_deliveries_table .column-actions .wallregi-no-delivery-contact:hover,
+.wallregi_scheduled_deliveries_table .column-actions .wallregi-no-delivery-contact:hover {
+    background: none;
+    color: #646970;
+}
+@media screen and (min-width: 1440px) {
+    #wallregi_scheduled_deliveries_table.widefat th.column-code,
+    .wallregi_scheduled_deliveries_table.widefat th.column-code {
+        width: 14%;
+    }
+    #wallregi_scheduled_deliveries_table.widefat th.column-order,
+    .wallregi_scheduled_deliveries_table.widefat th.column-order {
+        width: 8%;
+    }
+    #wallregi_scheduled_deliveries_table.widefat th.column-delivery-method,
+    .wallregi_scheduled_deliveries_table.widefat th.column-delivery-method {
+        width: 14%;
+    }
+    #wallregi_scheduled_deliveries_table.widefat th.column-recipient,
+    .wallregi_scheduled_deliveries_table.widefat th.column-recipient {
+        width: 14%;
+    }
+    #wallregi_scheduled_deliveries_table.widefat th.column-scheduled,
+    .wallregi_scheduled_deliveries_table.widefat th.column-scheduled {
+        width: 14%;
+    }
+    #wallregi_scheduled_deliveries_table.widefat th.column-actions,
+    .wallregi_scheduled_deliveries_table.widefat th.column-actions {
+        width: 13%;
+        min-width: 130px;
+    }
 }
 
 .status-unknown {

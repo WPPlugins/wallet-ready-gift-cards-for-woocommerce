@@ -136,8 +136,12 @@
             }
         });
 
-        if (window.tinymce && window.tinymce.get('wallregi_email_body')) {
-            window.tinymce.get('wallregi_email_body').save();
+        if (window.tinymce) {
+            if (typeof window.tinymce.triggerSave === 'function') {
+                window.tinymce.triggerSave();
+            } else if (window.tinymce.get('wallregi_email_body')) {
+                window.tinymce.get('wallregi_email_body').save();
+            }
         }
 
         if (tab === 'wallregi_wallet' && window.jQuery) {

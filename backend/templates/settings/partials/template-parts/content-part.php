@@ -113,6 +113,33 @@ if (!defined('ABSPATH')) {
                                     <?php
                                     break;
 
+                                case 'placeholders':
+                                    if ( ! empty( $wallregi_field['placeholders'] ) && is_array( $wallregi_field['placeholders'] ) ) {
+                                        ?>
+                                        <div class="wallregi-placeholders-wrapper" style="display:flex; flex-wrap:wrap; gap:6px; margin: 4px 0;">
+                                            <?php foreach ( $wallregi_field['placeholders'] as $tag ) : ?>
+                                                <span class="wallregi-placeholder-tag" draggable="true" data-placeholder="<?php echo esc_attr( trim( $tag ) ); ?>" title="<?php esc_attr_e( 'Click to copy or drag into text field', 'wallet-ready-gift-cards-for-woocommerce' ); ?>" style="cursor:pointer; display:inline-block; padding:4px 8px; background:#f0f0f1; border:1px solid #c3c4c7; border-radius:4px; font-size:12px; font-family:monospace;"><?php echo esc_html( trim( $tag ) ); ?></span>
+                                            <?php endforeach; ?>
+                                        </div>
+                                        <?php
+                                    }
+                                    break;
+
+                                case 'editor':
+                                    $wallregi_editor_rows = isset( $wallregi_field['rows'] ) ? (int) $wallregi_field['rows'] : 16;
+                                    wp_editor(
+                                        $wallregi_raw_stored,
+                                        $wallregi_name,
+                                        [
+                                            'textarea_name' => $wallregi_name,
+                                            'textarea_rows' => max( 5, min( 40, $wallregi_editor_rows ) ),
+                                            'media_buttons' => true,
+                                            'teeny'         => false,
+                                            'quicktags'     => true,
+                                        ]
+                                    );
+                                    break;
+
                                 case 'select':
                                     ?>
                                     <select name="<?php echo esc_attr($wallregi_name); ?>" id="<?php echo esc_attr($wallregi_name); ?>" class="regular-text"<?php echo ( 'wallregi_background_style' === $wallregi_name ) ? ' onchange="wallregiToggleBackgroundOptions();"' : ''; ?>>

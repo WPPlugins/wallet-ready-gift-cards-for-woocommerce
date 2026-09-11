@@ -40,7 +40,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                     <p><?php esc_html_e('Get instant support by chatting with us on WhatsApp. We’re here to help!','wallet-ready-gift-cards-for-woocommerce'); ?></p>        
                 </div>        
                 <div class="support-item">            
-                    <strong><span class="dashicons dashicons-email-alt"></span> <?php esc_html_e('Email:','wallet-ready-gift-cards-for-woocommerce'); ?></strong><a href="mailto:support@webcartisan.com"><?php esc_html_e('hello@webcartisan.com','wallet-ready-gift-cards-for-woocommerce'); ?></a>            
+                    <strong><span class="dashicons dashicons-email-alt"></span> <?php esc_html_e('Email:','wallet-ready-gift-cards-for-woocommerce'); ?></strong><a href="mailto:support@webcartisan.com"><?php esc_html_e('support@webcartisan.com','wallet-ready-gift-cards-for-woocommerce'); ?></a>            
                     <p><?php esc_html_e('Feel free to reach out to us via email for any inquiries or support requests.','wallet-ready-gift-cards-for-woocommerce'); ?></p>        
                 </div>        
                 <div class="support-item">            

@@ -192,3 +192,15 @@ GIFT CARD RESPONSIVE STYLES START HERE
     }
 
 }
+
+/* Flatpickr AM/PM interactive toggle styling */
+.flatpickr-calendar .flatpickr-am-pm {
+    cursor: pointer;
+    user-select: none;
+    font-weight: 600;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.flatpickr-calendar .flatpickr-am-pm:hover {
+    background: #e2e2e2;
+    color: #111;
+}

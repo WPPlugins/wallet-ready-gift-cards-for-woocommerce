@@ -170,14 +170,20 @@ function wallregi_admin_settings_save_from_request( $data_file_path, array $requ
 					$wallregi_settings[ $wallregi_field_key ][ $wallregi_sub_key ] = sanitize_text_field( wp_unslash( (string) $wallregi_sub_val ) );
 				}
 			}
-		} elseif ( in_array( $wallregi_field_type, [ 'color', 'text', 'number', 'textarea', 'select', 'image_upload' ], true ) ) {
+		} elseif ( in_array( $wallregi_field_type, [ 'color', 'text', 'number', 'textarea', 'select', 'image_upload', 'editor' ], true ) ) {
 			$wallregi_value = isset( $request[ $wallregi_field_name ] ) ? $request[ $wallregi_field_name ] : '';
 			if ( 'color' === $wallregi_field_type ) {
 				$wallregi_settings[ $wallregi_field_key ] = sanitize_hex_color( wp_unslash( (string) $wallregi_value ) );
 			} elseif ( 'number' === $wallregi_field_type ) {
 				$wallregi_settings[ $wallregi_field_key ] = intval( $wallregi_value );
+			} elseif ( 'editor' === $wallregi_field_type ) {
+				$wallregi_settings[ $wallregi_field_key ] = wp_kses_post( wp_unslash( (string) $wallregi_value ) );
 			} elseif ( 'textarea' === $wallregi_field_type ) {
-				$wallregi_settings[ $wallregi_field_key ] = sanitize_textarea_field( wp_unslash( (string) $wallregi_value ) );
+				if ( 'custom_pdf_css' === $wallregi_field_key ) {
+					$wallregi_settings[ $wallregi_field_key ] = wp_strip_all_tags( wp_unslash( (string) $wallregi_value ) );
+				} else {
+					$wallregi_settings[ $wallregi_field_key ] = sanitize_textarea_field( wp_unslash( (string) $wallregi_value ) );
+				}
 			} elseif ( 'image_upload' === $wallregi_field_type ) {
 				$wallregi_settings[ $wallregi_field_key ] = esc_url_raw( wp_unslash( (string) $wallregi_value ) );
 			} else {

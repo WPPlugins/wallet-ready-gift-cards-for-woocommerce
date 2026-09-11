@@ -704,6 +704,16 @@ function wallregiToggleDependentRows(checkboxId) {
     checkbox.addEventListener('change', toggle);
 }
 
-// Initialise for logo and date checkboxes
+// Initialise for logo, date, and custom pdf layout checkboxes
 wallregiToggleDependentRows('wallregi_show_card_logo');
 wallregiToggleDependentRows('wallregi_show_card_date');
+wallregiToggleDependentRows('wallregi_enable_custom_pdf_layout');
+
+var wallregiCheckedDeps = {};
+document.querySelectorAll('[data-depends-on]').forEach(function (el) {
+    var dep = el.getAttribute('data-depends-on');
+    if (dep && !wallregiCheckedDeps[dep]) {
+        wallregiCheckedDeps[dep] = true;
+        wallregiToggleDependentRows(dep);
+    }
+});

@@ -105,15 +105,38 @@
             return;
         }
     
+        // Retrieve gift card message
+        $giftcard_message = $giftcard_data->message ?? '';
+        if ( '' === trim( (string) $giftcard_message ) && ! empty( $item_id ) && function_exists( 'wc_get_order_item_meta' ) ) {
+            $meta_message = wc_get_order_item_meta( $item_id, 'giftcard_message', true );
+            if ( ! empty( $meta_message ) ) {
+                $giftcard_message = $meta_message;
+            }
+        }
+        if ( '' === trim( (string) $giftcard_message ) && ! empty( $extra_data['message'] ) ) {
+            $giftcard_message = $extra_data['message'];
+        }
+
+        $giftcard_message_formatted = ! empty( $giftcard_message ) ? nl2br( esc_html( (string) $giftcard_message ) ) : '';
+
+        // Retrieve pass link
+        $pass_link = function_exists( 'wallregi_giftcard_get_pass_link_for_row' )
+            ? wallregi_giftcard_get_pass_link_for_row( $giftcard_data )
+            : '';
+
         // Build placeholder replacement array
         $placeholders = [
-            '[giftcard_code]'    => $giftcard_code,
-            '[giftcard_value]'   => $giftcard_value,
-            '[expiry_date]'      => $wallregi_expiry_date,
-            '[sender_name]'      => $sender_name,
-            '[receiver_name]'    => $receipent_name,
-            '[receiver_email]'   => $receipent_email,
-            '[email_heading]'    => $email_heading
+            '[giftcard_code]'      => $giftcard_code,
+            '[giftcard_value]'     => $giftcard_value,
+            '[expiry_date]'        => $wallregi_expiry_date,
+            '[sender_name]'        => $sender_name,
+            '[receiver_name]'      => $receipent_name,
+            '[receiver_email]'     => $receipent_email,
+            '[email_heading]'      => $email_heading,
+            '[gift_card_message]'  => $giftcard_message_formatted,
+            '[giftcard_message]'   => $giftcard_message_formatted,
+            '[pass_link]'          => $pass_link,
+            '[wallet_pass_url]'    => $pass_link,
         ];
 
         /**
@@ -126,9 +149,12 @@
         $placeholders = apply_filters( 'wallregi_giftcard_email_placeholders', $placeholders, $giftcard_data, is_array( $extra_data ) ? $extra_data : [] );
 
         // Replace in subject, heading, and message
-        $subject = str_replace(array_keys($placeholders), array_values($placeholders), $email_subject);
+        $subject = wp_strip_all_tags( str_replace(array_keys($placeholders), array_values($placeholders), $email_subject) );
         $heading = str_replace(array_keys($placeholders), array_values($placeholders), $email_heading);
         $body = str_replace(array_keys($placeholders), array_values($placeholders), $email_message);
+        if ( function_exists( 'do_shortcode' ) ) {
+            $body = do_shortcode( $body );
+        }
 
         if ( function_exists( 'wallregi_wrap_email_html_for_locale' ) ) {
             $body = wallregi_wrap_email_html_for_locale( $body );
@@ -228,6 +254,58 @@
         }
     }, 10, 2);
 
+    /**
+     * Shortcode callback for [gift_card_message] or [giftcard_message].
+     *
+     * Usage: [gift_card_message] or [gift_card_message code="WGC-XXXX"]
+     *
+     * @param array $atts Shortcode attributes.
+     * @return string
+     */
+    function wallregi_gift_card_message_shortcode($atts = []) {
+        global $wpdb;
+        $atts = shortcode_atts([
+            'code' => '',
+        ], $atts, 'gift_card_message');
 
+        $code = sanitize_text_field($atts['code'] ?? '');
+        if (!empty($code) && function_exists('wallregi_giftcard_db_table_name')) {
+            $table = wallregi_giftcard_db_table_name();
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $row = $wpdb->get_row($wpdb->prepare('SELECT message FROM %i WHERE `giftcard_number` = %s', $table, $code));
+            if ($row && !empty($row->message)) {
+                return nl2br(esc_html((string) $row->message));
+            }
+        }
+        return '';
+    }
+    add_shortcode('gift_card_message', 'wallregi_gift_card_message_shortcode');
+    add_shortcode('giftcard_message', 'wallregi_gift_card_message_shortcode');
 
+    /**
+     * Shortcode callback for [pass_link].
+     *
+     * Usage: [pass_link] or [pass_link code="WGC-XXXX"]
+     *
+     * @param array $atts Shortcode attributes.
+     * @return string
+     */
+    function wallregi_gift_card_pass_link_shortcode($atts = []) {
+        global $wpdb;
+        $atts = shortcode_atts([
+            'code' => '',
+        ], $atts, 'pass_link');
+
+        $code = sanitize_text_field($atts['code'] ?? '');
+        if (!empty($code) && function_exists('wallregi_giftcard_db_table_name') && function_exists('wallregi_giftcard_get_pass_link_for_row')) {
+            $table = wallregi_giftcard_db_table_name();
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $row = $wpdb->get_row($wpdb->prepare('SELECT * FROM %i WHERE `giftcard_number` = %s', $table, $code));
+            if ($row) {
+                return esc_url(wallregi_giftcard_get_pass_link_for_row($row));
+            }
+        }
+        return '';
+    }
+    add_shortcode('pass_link', 'wallregi_gift_card_pass_link_shortcode');
 

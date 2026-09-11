@@ -15,7 +15,8 @@ $email_fields = [
         'description'       => __( 'Insert placeholder tags like [giftcard_code] into the subject, heading, or email body fields.', 'wallet-ready-gift-cards-for-woocommerce' ),
         'placeholders'      => [
             '[giftcard_code]', '[giftcard_value]', '[expiry_date]',
-            '[sender_name]', '[receiver_name]', '[receiver_email]', '[email_heading]'
+            '[sender_name]', '[receiver_name]', '[receiver_email]', '[email_heading]',
+            '[gift_card_message]', '[pass_link]'
         ],
         'type'              => 'placeholders',
     ],

@@ -156,7 +156,7 @@ $wallregi_sms_available = function_exists( 'wallregi_giftcard_sms_delivery_avail
 		</form>
 
 		<?php if ( ! empty( $wallregi_deliveries ) ) : ?>
-			<table class="wallregi_table wp-list-table widefat fixed striped table-view-list posts" id="wallregi_scheduled_deliveries_table">
+			<table class="wallregi_table wallregi_scheduled_deliveries_table wp-list-table widefat fixed striped table-view-list posts" id="wallregi_scheduled_deliveries_table">
 				<thead>
 					<tr>
 						<th scope="col" class="manage-column column-code column-primary"><?php esc_html_e( 'Code', 'wallet-ready-gift-cards-for-woocommerce' ); ?></th>
@@ -287,7 +287,7 @@ $wallregi_sms_available = function_exists( 'wallregi_giftcard_sms_delivery_avail
 									</button>
 								<?php endif; ?>
 								<?php if ( ! $wallregi_can_resend_email && ! $wallregi_can_resend_sms ) : ?>
-									<span class="description"><?php esc_html_e( 'No delivery contact', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
+									<span class="description wallregi-no-delivery-contact"><?php esc_html_e( 'No delivery contact', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
 								<?php endif; ?>
 							</td>
 						</tr>

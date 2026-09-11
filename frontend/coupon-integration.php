@@ -50,7 +50,10 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
             add_action( 'wp_ajax_wallregi_apply_giftcard_coupon', [$this, 'wallregi_apply_giftcard_coupon_callback'] );
             add_action( 'wp_ajax_nopriv_wallregi_apply_giftcard_coupon', [$this, 'wallregi_apply_giftcard_coupon_callback'] );
 
-            add_action('woocommerce_cart_calculate_fees', [$this, 'wallregi_apply_giftcards_discount']);
+            add_action('woocommerce_cart_calculate_fees', [$this, 'wallregi_apply_giftcards_discount'], 999);
+            add_filter('woocommerce_cart_totals_get_fees_from_cart_taxes', [$this, 'wallregi_zero_giftcard_fee_taxes'], 10, 3);
+            add_action('woocommerce_checkout_create_order_fee_item', [$this, 'wallregi_fix_checkout_fee_item_taxes'], 10, 4);
+            add_action('woocommerce_order_item_fee_after_calculate_taxes', [$this, 'wallregi_order_item_fee_after_calculate_taxes'], 10, 2);
 
             add_action( 'woocommerce_cart_loaded_from_session', 'wallregi_normalize_session_applied_giftcards', 5 );
 
@@ -417,7 +420,9 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
         }
 
         /**
-         * Apply gift card discount to the cart
+         * Apply gift card discount to the cart.
+         * The gift card acts as a payment method, reducing from the total order price (items + taxes + shipping + other fees), not just subtotal.
+         * Tax is NOT included with/discounted from the gift card fee.
          */
         public function wallregi_apply_giftcards_discount($cart) {
 
@@ -426,15 +431,26 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
 
                 // Retrieve applied gift cards from session
                 $applied_giftcards = WC()->session->get('applied_giftcards', []);
-                $applied_amounts = WC()->session->get('applied_giftcard_amounts', []);
+                $applied_amounts   = WC()->session->get('applied_giftcard_amounts', []);
 
                 // Ensure $applied_amounts is always an array
                 if (!is_array($applied_amounts)) {
                     $applied_amounts = [];
                 }
 
-                $total_discount = 0;
-                $subtotal = (int) WC()->cart->subtotal;
+                $total_discount = 0.0;
+                $decimals       = function_exists( 'wc_get_price_decimals' ) ? wc_get_price_decimals() : 2;
+
+                // Gift cards act as a payment method reducing the full payable total (items + taxes + shipping + other fees), not just subtotal.
+                $order_total = function_exists( 'wallregi_get_cart_total_for_giftcard' )
+                    ? wallregi_get_cart_total_for_giftcard( $cart )
+                    : ( (float) $cart->get_cart_contents_total() + (float) $cart->get_cart_contents_tax() + (float) $cart->get_shipping_total() + (float) $cart->get_shipping_tax() );
+
+                if ( $order_total <= 0.0 && isset( $cart->subtotal ) ) {
+                    $order_total = (float) $cart->subtotal;
+                }
+
+                $order_total = max( 0.0, round( (float) $order_total, $decimals ) );
 
                 /**
                  * Cap total wallet gift card discount for this cart run (e.g. Pro per-order max combined redemption).
@@ -467,39 +483,43 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
 
                     // Fetch gift card details from DB
                     $giftcard = $this->wallregi_database_query_data( $canonical );
+                    $card_balance = ( $giftcard && isset( $giftcard->current_amount ) ) ? (float) $giftcard->current_amount : 0.0;
 
-                    if ($giftcard && (int) $giftcard->current_amount > 0 && $subtotal > 0) {
-                        $buyer_amount = 0;
+                    if ($card_balance > 0 && $order_total > 0) {
+                        $buyer_amount = 0.0;
                         foreach ( $buyer_amounts as $buyer_key => $buyer_value ) {
                             if ( wallregi_normalize_giftcard_number( $buyer_key ) === $norm ) {
-                                $buyer_amount = (int) $buyer_value;
+                                $buyer_amount = (float) $buyer_value;
                                 break;
                             }
                         }
 
                         if ( $buyer_ui && $buyer_amount > 0 ) {
-                            $discount = min( $buyer_amount, (int) $giftcard->current_amount, $subtotal );
+                            $discount = min( $buyer_amount, $card_balance, $order_total );
                         } else {
-                            $discount = min((int) $giftcard->current_amount, $subtotal);
+                            $discount = min( $card_balance, $order_total );
                         }
 
                         if ( null !== $max_combined ) {
-                            $remaining_cap = $max_combined - $combined_applied;
+                            $remaining_cap = (float) $max_combined - $combined_applied;
                             if ( $remaining_cap <= 0 ) {
-                                $discount = 0;
+                                $discount = 0.0;
                             } else {
-                                $discount = min( $discount, max( 0, (int) round( $remaining_cap ) ) );
+                                $discount = min( $discount, max( 0.0, (float) $remaining_cap ) );
                             }
                         }
 
+                        $discount = max( 0.0, round( (float) $discount, $decimals ) );
+
                         $combined_applied += (float) $discount;
-                        $total_discount += $discount;
+                        $total_discount   += (float) $discount;
 
                         // Store the final applied amount for this coupon code.
-                        $applied_amounts[ $canonical ] = (int) $discount;
+                        $applied_amounts[ $canonical ] = $discount;
 
-                        // Reduce remaining subtotal after applying this gift card.
-                        $subtotal -= (int) $discount;
+                        // Reduce remaining order total after applying this gift card.
+                        $order_total -= $discount;
+                        $order_total  = max( 0.0, round( (float) $order_total, $decimals ) );
                     } else {
                         $applied_amounts[ $canonical ] = 0;
                     }
@@ -509,12 +529,96 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                 WC()->session->set('applied_giftcard_amounts', $applied_amounts);
 
                 if ($total_discount > 0) {
-                    $cart->add_fee(__('Gift card used', 'wallet-ready-gift-cards-for-woocommerce'), -$total_discount);
+                    $cart->add_fee(__('Gift card used', 'wallet-ready-gift-cards-for-woocommerce'), -$total_discount, false);
                 }
 
             }
         }
-        
+
+        /**
+         * Ensure gift card fee does not carry taxes and restore uncapped total.
+         * Gift cards act as a payment method, so taxes on cart items and shipping must remain intact.
+         *
+         * @param array    $taxes       Array of taxes.
+         * @param object   $fee         Fee object from cart totals.
+         * @param object   $cart_totals WC_Cart_Totals instance.
+         * @return array
+         */
+        public function wallregi_zero_giftcard_fee_taxes( $taxes, $fee, $cart_totals ) {
+            if ( ! empty( $fee->object ) ) {
+                $fee_id      = isset( $fee->object->id ) ? (string) $fee->object->id : '';
+                $fee_name    = isset( $fee->object->name ) ? (string) $fee->object->name : '';
+                $target_name = __( 'Gift card used', 'wallet-ready-gift-cards-for-woocommerce' );
+
+                if (
+                    $fee_id === 'gift-card-used'
+                    || $fee_id === 'wallregi_gift_card_used'
+                    || strpos( $fee_id, 'gift-card' ) !== false
+                    || strpos( $fee_id, 'wallregi' ) !== false
+                    || $fee_name === $target_name
+                    || sanitize_title( $fee_name ) === sanitize_title( $target_name )
+                ) {
+                    // Restore fee->total so WooCommerce core's ex-tax cap doesn't truncate the gift card payment
+                    if ( isset( $fee->object->amount ) && (float) $fee->object->amount < 0 ) {
+                        $fee->total = wc_add_number_precision_deep( (float) $fee->object->amount );
+                    }
+                    return [];
+                }
+            }
+            return $taxes;
+        }
+
+        /**
+         * Ensure order fee line item for gift card has no tax assigned during checkout order creation.
+         *
+         * @param WC_Order_Item_Fee $item
+         * @param string            $fee_key
+         * @param object            $fee
+         * @param WC_Order          $order
+         */
+        public function wallregi_fix_checkout_fee_item_taxes( $item, $fee_key, $fee, $order ) {
+            $fee_id      = isset( $fee->id ) ? (string) $fee->id : '';
+            $fee_name    = isset( $fee->name ) ? (string) $fee->name : '';
+            $target_name = __( 'Gift card used', 'wallet-ready-gift-cards-for-woocommerce' );
+
+            if (
+                $fee_id === 'gift-card-used'
+                || $fee_id === 'wallregi_gift_card_used'
+                || strpos( $fee_id, 'gift-card' ) !== false
+                || strpos( $fee_id, 'wallregi' ) !== false
+                || $fee_name === $target_name
+                || sanitize_title( $fee_name ) === sanitize_title( $target_name )
+            ) {
+                $item->set_tax_status( 'none' );
+                $item->set_tax_class( '' );
+                $item->set_total_tax( 0 );
+                $item->set_taxes( [ 'total' => [] ] );
+            }
+        }
+
+        /**
+         * Ensure order fee line item taxes remain zero if order taxes are recalculated.
+         *
+         * @param WC_Order_Item_Fee $item
+         * @param array             $calculate_tax_for
+         */
+        public function wallregi_order_item_fee_after_calculate_taxes( $item, $calculate_tax_for ) {
+            if ( is_a( $item, 'WC_Order_Item_Fee' ) ) {
+                $name        = (string) $item->get_name();
+                $target_name = __( 'Gift card used', 'wallet-ready-gift-cards-for-woocommerce' );
+                if (
+                    $name === $target_name
+                    || sanitize_title( $name ) === sanitize_title( $target_name )
+                    || strpos( $name, 'Gift card' ) !== false
+                    || strpos( $name, 'gift_card' ) !== false
+                ) {
+                    $item->set_tax_status( 'none' );
+                    $item->set_tax_class( '' );
+                    $item->set_total_tax( 0 );
+                    $item->set_taxes( [ 'total' => [] ] );
+                }
+            }
+        }
         
         /**
         * Show gift card amount usage on cart totals
@@ -546,8 +650,21 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
 
                                     $remove_url = esc_url(add_query_arg(['remove_giftcard' => $coupon_code, 'remove_nonce' => $wallregi_nonce], $base_url));
 
-									$amount_used_val = isset( $applied_amounts[ $coupon_code ] ) ? (int) $applied_amounts[ $coupon_code ] : 0;
-									$amount_used = wc_price( $amount_used_val );
+                                    $amount_used_val = 0.0;
+                                    $canonical_code  = wallregi_get_canonical_giftcard_number( $coupon_code );
+                                    if ( isset( $applied_amounts[ $coupon_code ] ) ) {
+                                        $amount_used_val = (float) $applied_amounts[ $coupon_code ];
+                                    } elseif ( isset( $applied_amounts[ $canonical_code ] ) ) {
+                                        $amount_used_val = (float) $applied_amounts[ $canonical_code ];
+                                    } else {
+                                        foreach ( $applied_amounts as $amt_code => $amt_val ) {
+                                            if ( wallregi_normalize_giftcard_number( $amt_code ) === wallregi_normalize_giftcard_number( $coupon_code ) ) {
+                                                $amount_used_val = (float) $amt_val;
+                                                break;
+                                            }
+                                        }
+                                    }
+                                    $amount_used = wc_price( $amount_used_val );
                                     ?>
 
                                         <li class="wallregi_coupon_item">
@@ -670,7 +787,7 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                     $gtw_redeemed = [];
                 }
                 foreach ( $applied_giftcards as $coupon_code ) {
-                    $discount_amount = isset( $applied_amounts[ $coupon_code ] ) ? (int) $applied_amounts[ $coupon_code ] : 0;
+                    $discount_amount = isset( $applied_amounts[ $coupon_code ] ) ? (float) $applied_amounts[ $coupon_code ] : 0.0;
                     if ( $discount_amount <= 0 ) {
                         continue;
                     }
@@ -701,14 +818,27 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
         
             if (!empty($applied_giftcards) && !empty($applied_amounts)) {
                 foreach ($applied_giftcards as $coupon_code) {
-                    $discount_amount = isset($applied_amounts[$coupon_code]) ? $applied_amounts[$coupon_code] : 0;
+                    $discount_amount = 0.0;
+                    $canonical_code  = wallregi_get_canonical_giftcard_number( $coupon_code );
+                    if ( isset( $applied_amounts[ $coupon_code ] ) ) {
+                        $discount_amount = (float) $applied_amounts[ $coupon_code ];
+                    } elseif ( isset( $applied_amounts[ $canonical_code ] ) ) {
+                        $discount_amount = (float) $applied_amounts[ $canonical_code ];
+                    } else {
+                        foreach ( $applied_amounts as $amt_code => $amt_val ) {
+                            if ( wallregi_normalize_giftcard_number( $amt_code ) === wallregi_normalize_giftcard_number( $coupon_code ) ) {
+                                $discount_amount = (float) $amt_val;
+                                break;
+                            }
+                        }
+                    }
         
                     if ($discount_amount > 0) {
                         // Deduct balance (ensure it never goes below 0)
                         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
                         $wpdb->query(
                             $wpdb->prepare(
-                                'UPDATE %i SET `current_amount` = GREATEST(0, `current_amount` - %d), `total_redeem` = `total_redeem` + %d WHERE `giftcard_number` = %s',
+                                'UPDATE %i SET `current_amount` = GREATEST(0, `current_amount` - %f), `total_redeem` = `total_redeem` + %f WHERE `giftcard_number` = %s',
                                 wallregi_giftcard_db_table_name(),
                                 $discount_amount,
                                 $discount_amount,
@@ -726,7 +856,7 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                             )
                         );
 
-                        if ((int) $current_balance <= 0) {
+                        if ((float) $current_balance <= 0) {
                             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
                             $wpdb->query(
                                 $wpdb->prepare(
@@ -783,7 +913,7 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                                 [
                                     'order_id'         => (int) $order_id,
                                     'coupon_code'      => (string) $coupon_code,
-                                    'discount_amount'  => (int) $discount_amount,
+                                    'discount_amount'  => (float) $discount_amount,
                                     'context'          => 'checkout_redeem',
                                 ]
                             );
@@ -834,7 +964,7 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
         
                     if (strpos($meta_key, '_giftcard_discount_') !== false) {
                         $giftcard_number = str_replace('_giftcard_discount_', '', $meta_key);
-                        $refund_amount = (int) $meta->value;
+                        $refund_amount = (float) $meta->value;
         
                         if ($refund_amount > 0) {
         
@@ -856,7 +986,7 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
                             $wpdb->query(
                                 $wpdb->prepare(
-                                    'UPDATE %i SET `current_amount` = `current_amount` + %d, `total_redeem` = `total_redeem` - %d WHERE `giftcard_number` = %s',
+                                    'UPDATE %i SET `current_amount` = `current_amount` + %f, `total_redeem` = `total_redeem` - %f WHERE `giftcard_number` = %s',
                                     wallregi_giftcard_db_table_name(),
                                     $refund_amount,
                                     $refund_amount,
@@ -874,7 +1004,7 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                                 )
                             );
 
-                            if ((int) $new_balance > 0) {
+                            if ((float) $new_balance > 0) {
                                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
                                 $wpdb->query(
                                     $wpdb->prepare(

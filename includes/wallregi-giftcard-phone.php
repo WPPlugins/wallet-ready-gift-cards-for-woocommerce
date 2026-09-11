@@ -9,80 +9,168 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/**
- * Example placeholders keyed by WooCommerce base country (ISO).
- *
- * @return array<string, array{intl:string,local:string}>
- */
-function wallregi_giftcard_phone_country_examples() {
-	$examples = array(
-		'US' => array(
-			'intl'  => '+14155552671',
-			'local' => '4155552671',
-		),
-		'CA' => array(
-			'intl'  => '+14165551234',
-			'local' => '4165551234',
-		),
-		'GB' => array(
-			'intl'  => '+447911123456',
-			'local' => '07911123456',
-		),
-		'AU' => array(
-			'intl'  => '+61412345678',
-			'local' => '0412345678',
-		),
-		'IN' => array(
-			'intl'  => '+919876543210',
-			'local' => '9876543210',
-		),
-		'DE' => array(
-			'intl'  => '+491701234567',
-			'local' => '01701234567',
-		),
-		'FR' => array(
-			'intl'  => '+33612345678',
-			'local' => '0612345678',
-		),
-	);
-
-	/**
-	 * Filter default international/local phone examples by store country.
-	 *
-	 * @param array<string, array{intl:string,local:string}> $examples Country => examples.
-	 */
-	return (array) apply_filters( 'wallregi_giftcard_phone_country_examples', $examples );
-}
 
 /**
- * Store base country for phone examples.
+ * Store base country for phone examples (dynamically detects WooCommerce store base or customer country).
  *
+ * @param string $override_country Optional ISO 3166-1 alpha-2 override.
  * @return string ISO 3166-1 alpha-2.
  */
-function wallregi_giftcard_phone_store_country() {
-	$country = 'US';
+function wallregi_giftcard_phone_store_country( $override_country = '' ) {
+	if ( ! empty( $override_country ) && is_string( $override_country ) ) {
+		return strtoupper( trim( $override_country ) );
+	}
 
-	if ( function_exists( 'wc_get_base_location' ) ) {
-		$base    = wc_get_base_location();
-		$country = isset( $base['country'] ) ? strtoupper( (string) $base['country'] ) : 'US';
+	$country = '';
+
+	// 1. If customer has a selected billing or shipping country in WooCommerce session:
+	if ( function_exists( 'WC' ) && WC() && isset( WC()->customer ) && is_object( WC()->customer ) ) {
+		$customer_country = WC()->customer->get_billing_country();
+		if ( empty( $customer_country ) ) {
+			$customer_country = WC()->customer->get_shipping_country();
+		}
+		if ( ! empty( $customer_country ) && is_string( $customer_country ) ) {
+			$country = strtoupper( trim( $customer_country ) );
+		}
+	}
+
+	// 2. Base store country from WooCommerce settings:
+	if ( empty( $country ) && function_exists( 'wc_get_base_location' ) ) {
+		$base = wc_get_base_location();
+		if ( ! empty( $base['country'] ) && is_string( $base['country'] ) ) {
+			$country = strtoupper( trim( $base['country'] ) );
+		}
+	}
+
+	// 3. WC_Countries base country:
+	if ( empty( $country ) && function_exists( 'WC' ) && WC() && isset( WC()->countries ) && is_callable( array( WC()->countries, 'get_base_country' ) ) ) {
+		$base_country = WC()->countries->get_base_country();
+		if ( ! empty( $base_country ) && is_string( $base_country ) ) {
+			$country = strtoupper( trim( $base_country ) );
+		}
+	}
+
+	// 4. Raw woocommerce_default_country option fallback (e.g. "IS", "US:CA", "BD:BD-13"):
+	if ( empty( $country ) ) {
+		$raw = (string) get_option( 'woocommerce_default_country', '' );
+		if ( '' !== $raw ) {
+			$parts   = explode( ':', $raw );
+			$country = strtoupper( trim( $parts[0] ) );
+		}
 	}
 
 	if ( '' === $country ) {
 		$country = 'US';
 	}
 
-	return $country;
+	/**
+	 * Filter WooCommerce store country for phone examples.
+	 *
+	 * @param string $country ISO 3166-1 alpha-2 country code.
+	 */
+	return (string) apply_filters( 'wallregi_giftcard_phone_store_country', $country );
+}
+
+/**
+ * Calling code for a given ISO country code (derived dynamically from WooCommerce).
+ *
+ * @param string $country ISO 3166-1 alpha-2.
+ * @return string Calling code prefixed with '+' (e.g. '+354', '+1'), or empty string.
+ */
+function wallregi_giftcard_phone_get_country_calling_code( $country = '' ) {
+	if ( '' === $country ) {
+		$country = wallregi_giftcard_phone_store_country();
+	}
+	$country      = strtoupper( trim( (string) $country ) );
+	$calling_code = '';
+
+	if ( function_exists( 'WC' ) && WC() && isset( WC()->countries ) && is_callable( array( WC()->countries, 'get_country_calling_code' ) ) ) {
+		$code = WC()->countries->get_country_calling_code( $country );
+		if ( is_array( $code ) ) {
+			$code = ! empty( $code[0] ) ? $code[0] : '';
+		}
+		if ( is_string( $code ) && '' !== trim( $code ) ) {
+			$calling_code = trim( $code );
+		}
+	}
+
+	// Direct fallback from WooCommerce i18n phone table if available.
+	if ( '' === $calling_code && function_exists( 'WC' ) && WC() && is_callable( array( WC(), 'plugin_path' ) ) ) {
+		$phone_file = WC()->plugin_path() . '/i18n/phone.php';
+		if ( file_exists( $phone_file ) ) {
+			$codes = include $phone_file;
+			if ( is_array( $codes ) && isset( $codes[ $country ] ) ) {
+				$code = is_array( $codes[ $country ] ) ? $codes[ $country ][0] : $codes[ $country ];
+				if ( is_string( $code ) ) {
+					$calling_code = trim( $code );
+				}
+			}
+		}
+	}
+
+	if ( '' !== $calling_code && '+' !== $calling_code[0] ) {
+		$calling_code = '+' . ltrim( $calling_code, '+' );
+	}
+
+	/**
+	 * Filter calling code for gift card phone validation and examples.
+	 *
+	 * @param string $calling_code e.g. '+354'.
+	 * @param string $country      ISO country code.
+	 */
+	return (string) apply_filters( 'wallregi_giftcard_phone_country_calling_code', $calling_code, $country );
+}
+
+/**
+ * Retrieve phone example (intl and local) dynamically for a country or store country.
+ *
+ * @param string $country ISO 3166-1 alpha-2 country code.
+ * @return array{intl:string,local:string}
+ */
+function wallregi_giftcard_phone_example_for_country( $country = '' ) {
+	if ( '' === $country ) {
+		$country = wallregi_giftcard_phone_store_country();
+	}
+	$country = strtoupper( trim( (string) $country ) );
+
+	// Dynamically build example from WooCommerce's calling code for this selected country.
+	$calling_code = wallregi_giftcard_phone_get_country_calling_code( $country );
+	if ( '' === $calling_code ) {
+		$calling_code = '+1';
+	}
+
+	$digits       = preg_replace( '/\D/', '', $calling_code );
+	$sample_local = '1234567';
+	$sample_intl  = '+' . $digits . $sample_local;
+
+	$example = array(
+		'intl'  => $sample_intl,
+		'local' => $sample_local,
+	);
+
+	/**
+	 * Filter generated recipient phone example for store country.
+	 *
+	 * @param array{intl:string,local:string} $example Phone example.
+	 * @param string                          $country ISO country code.
+	 */
+	return (array) apply_filters( 'wallregi_giftcard_phone_example_for_country', $example, $country );
 }
 
 /**
  * Admin + storefront phone validation configuration.
  *
+ * @param string $country Optional ISO country code override.
  * @return array<string, mixed>
  */
-function wallregi_get_giftcard_phone_validation_rules() {
-	$country   = wallregi_giftcard_phone_store_country();
-	$examples  = wallregi_giftcard_phone_country_examples();
-	$defaults  = $examples[ $country ] ?? $examples['US'];
+function wallregi_get_giftcard_phone_validation_rules( $country = '' ) {
+	if ( empty( $country ) ) {
+		$country = wallregi_giftcard_phone_store_country();
+	} else {
+		$country = strtoupper( trim( (string) $country ) );
+	}
+
+	$defaults  = wallregi_giftcard_phone_example_for_country( $country );
 	$require   = 'yes';
 	$intl_ph   = (string) $defaults['intl'];
 	$local_ph  = (string) $defaults['local'];
@@ -126,6 +214,8 @@ function wallregi_get_giftcard_phone_validation_rules() {
 	);
 
 	$rules = array(
+		'country'              => $country,
+		'calling_code'         => wallregi_giftcard_phone_get_country_calling_code( $country ),
 		'require_country_code' => $require,
 		'placeholder'          => $intl_ph,
 		'local_placeholder'    => $local_ph,
@@ -163,16 +253,17 @@ function wallregi_get_giftcard_phone_validation_rules() {
 /**
  * Validate and normalize a recipient phone for SMS delivery.
  *
- * @param mixed $raw      Raw input.
- * @param bool  $required Whether empty is an error.
+ * @param mixed  $raw      Raw input.
+ * @param bool   $required Whether empty is an error.
+ * @param string $country  Optional ISO country code override.
  * @return string|\WP_Error Sanitized phone or error.
  */
-function wallregi_validate_giftcard_phone( $raw, $required = true ) {
+function wallregi_validate_giftcard_phone( $raw, $required = true, $country = '' ) {
 	$clean = wallregi_sanitize_giftcard_phone( $raw );
 
 	if ( '' === $clean ) {
 		if ( $required ) {
-			$rules = wallregi_get_giftcard_phone_validation_rules();
+			$rules = wallregi_get_giftcard_phone_validation_rules( $country );
 			return new WP_Error(
 				'wallregi_phone_required',
 				$rules['messages']['required'] ?? __( 'Please enter a recipient phone number.', 'wallet-ready-gift-cards-for-woocommerce' )
@@ -181,7 +272,7 @@ function wallregi_validate_giftcard_phone( $raw, $required = true ) {
 		return '';
 	}
 
-	$rules         = wallregi_get_giftcard_phone_validation_rules();
+	$rules         = wallregi_get_giftcard_phone_validation_rules( $country );
 	$require_intl  = ( 'yes' === ( $rules['require_country_code'] ?? 'yes' ) );
 	$min_local     = max( 1, (int) ( $rules['min_digits'] ?? 7 ) );
 	$max_local     = max( $min_local, (int) ( $rules['max_digits'] ?? 15 ) );

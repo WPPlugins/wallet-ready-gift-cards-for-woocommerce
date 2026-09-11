@@ -1,4 +1,3 @@
-
 function wallregiHandleInputFocus(element) {
 
   const placeholderText = element.previousElementSibling;
@@ -33,36 +32,134 @@ function wallregiHandleInputBlur(element) {
 }
 
 
-// Helper: Update the gift card price display (dynamic formatting)
-function wallregiUpdateGiftCardPriceDisplay(container, amount) {
-  const amountThumb = container.find('.wallregi_price .woocommerce-Price-amount');
-
-  const currencySymbol = wallregi_ajax_object.currency_symbol || '$';
-  const currencyPosition = wallregi_ajax_object.currency_position || 'left';
-
-  const displayAmount = Number.isInteger(amount) ? amount : amount.toFixed(2);
-
-  let formattedPrice = '';
-
-  switch (currencyPosition) {
-    case 'left':
-      formattedPrice = `${currencySymbol}${displayAmount}`;
-      break;
-    case 'right':
-      formattedPrice = `${displayAmount}${currencySymbol}`;
-      break;
-    case 'left_space':
-      formattedPrice = `${currencySymbol} ${displayAmount}`;
-      break;
-    case 'right_space':
-      formattedPrice = `${displayAmount} ${currencySymbol}`;
-      break;
-    default:
-      formattedPrice = `${currencySymbol}${displayAmount}`;
-      break;
+// Helper: Parse localized or raw price string into a standard float based on WooCommerce settings
+function wallregiParseLocalizedPrice(rawVal) {
+  if (typeof rawVal === 'number') {
+    return isNaN(rawVal) ? 0 : rawVal;
+  }
+  if (!rawVal) {
+    return 0;
   }
 
-  amountThumb.html(formattedPrice);
+  let str = String(rawVal).trim();
+  const decSep = (typeof wallregi_ajax_object !== 'undefined' && typeof wallregi_ajax_object.decimal_separator !== 'undefined')
+    ? wallregi_ajax_object.decimal_separator
+    : '.';
+  const thousandSep = (typeof wallregi_ajax_object !== 'undefined' && typeof wallregi_ajax_object.thousand_separator !== 'undefined')
+    ? wallregi_ajax_object.thousand_separator
+    : ',';
+
+  // 1. Remove WooCommerce thousand separator (e.g. '.', ',', ' ', "'")
+  if (thousandSep && thousandSep !== '') {
+    str = str.split(thousandSep).join('');
+  }
+
+  // 2. Convert WooCommerce decimal separator to standard dot '.'
+  if (decSep && decSep !== '.') {
+    str = str.split(decSep).join('.');
+  }
+
+  // 3. Remove any remaining non-numeric characters except digits, dot and minus
+  str = str.replace(/[^0-9.-]/g, '');
+
+  const val = parseFloat(str);
+  return isNaN(val) ? 0 : val;
+}
+
+// Helper: Format number with WooCommerce decimal & thousand separators
+function wallregiNumberFormat(number, decimals, decimalSeparator, thousandSeparator) {
+  const n = !isFinite(+number) ? 0 : +number;
+  const prec = !isFinite(+decimals) ? 0 : Math.abs(decimals);
+  const dec = typeof decimalSeparator === 'undefined' ? '.' : decimalSeparator;
+  const thousand = typeof thousandSeparator === 'undefined' ? ',' : thousandSeparator;
+
+  const toFixedFix = function (val, precision) {
+    const k = Math.pow(10, precision);
+    return '' + (Math.round(val * k) / k).toFixed(precision);
+  };
+
+  const s = (prec ? toFixedFix(n, prec) : '' + Math.round(n)).split('.');
+  if (thousand !== '') {
+    s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, thousand);
+  }
+  return s.join(dec);
+}
+
+// Helper: Update the gift card price display (dynamic formatting based on WooCommerce settings)
+function wallregiUpdateGiftCardPriceDisplay(container, amount) {
+  let amountThumb = container.find('.wallregi_price .woocommerce-Price-amount');
+  let wrapNeeded = false;
+  if (!amountThumb.length) {
+    amountThumb = container.find('.wallregi_price');
+    wrapNeeded = true;
+  }
+
+  const numAmount = parseFloat(amount);
+  const isNum = !isNaN(numAmount);
+  const numVal = isNum ? numAmount : 0;
+
+  const currencySymbol = (typeof wallregi_ajax_object !== 'undefined' && typeof wallregi_ajax_object.currency_symbol !== 'undefined')
+    ? wallregi_ajax_object.currency_symbol
+    : '$';
+  const decSep = (typeof wallregi_ajax_object !== 'undefined' && typeof wallregi_ajax_object.decimal_separator !== 'undefined')
+    ? wallregi_ajax_object.decimal_separator
+    : '.';
+  const thousandSep = (typeof wallregi_ajax_object !== 'undefined' && typeof wallregi_ajax_object.thousand_separator !== 'undefined')
+    ? wallregi_ajax_object.thousand_separator
+    : ',';
+
+  let decimals = (typeof wallregi_ajax_object !== 'undefined' && typeof wallregi_ajax_object.currency_decimals !== 'undefined' && wallregi_ajax_object.currency_decimals !== '')
+    ? parseInt(wallregi_ajax_object.currency_decimals, 10)
+    : 2;
+
+  if (isNaN(decimals)) {
+    decimals = 2;
+  }
+
+  // If store setting decimals is 0, but the price has fractional decimals (e.g. 25.5), display with decimals
+  if (decimals === 0 && !Number.isInteger(numVal)) {
+    decimals = 2;
+  }
+
+  const formattedNumber = wallregiNumberFormat(numVal, decimals, decSep, thousandSep);
+
+  // Use WooCommerce price_format if available (e.g. "%1$s%2$s", "%2$s&nbsp;%1$s")
+  const priceFormat = (typeof wallregi_ajax_object !== 'undefined' && wallregi_ajax_object.price_format)
+    ? wallregi_ajax_object.price_format
+    : '';
+
+  let formattedPrice = '';
+  if (priceFormat) {
+    formattedPrice = priceFormat.replace('%1$s', currencySymbol).replace('%2$s', formattedNumber);
+  } else {
+    const currencyPosition = (typeof wallregi_ajax_object !== 'undefined' && wallregi_ajax_object.currency_position)
+      ? wallregi_ajax_object.currency_position
+      : 'left';
+
+    switch (currencyPosition) {
+      case 'left':
+        formattedPrice = `${currencySymbol}${formattedNumber}`;
+        break;
+      case 'right':
+        formattedPrice = `${formattedNumber}${currencySymbol}`;
+        break;
+      case 'left_space':
+        formattedPrice = `${currencySymbol} ${formattedNumber}`;
+        break;
+      case 'right_space':
+        formattedPrice = `${formattedNumber} ${currencySymbol}`;
+        break;
+      default:
+        formattedPrice = `${currencySymbol}${formattedNumber}`;
+        break;
+    }
+  }
+
+  if (wrapNeeded) {
+    amountThumb.html(`<span class="woocommerce-Price-amount amount">${formattedPrice}</span>`);
+  } else {
+    amountThumb.html(formattedPrice);
+  }
 }
 
 
@@ -71,18 +168,36 @@ function wallregiUpdateGiftCardPriceDisplay(container, amount) {
 function wallregiSelectGiftCardPrice(priceItem) {
   const parent = jQuery(priceItem).closest('.wallregi_giftcard_contents');
   const giftcardPriceInput = jQuery(parent).find("input[name^='giftcard_price[']");
-  const priceElement = priceItem.querySelector(".price_btn");
+  const liItem = jQuery(priceItem).closest('.wallregi_item');
+  const priceElement = liItem.length ? (liItem.find('.price_btn')[0] || liItem[0]) : (priceItem.querySelector ? (priceItem.querySelector('.price_btn') || priceItem) : priceItem);
 
-  if (!priceElement || !giftcardPriceInput) return;
+  if (!priceElement || !giftcardPriceInput.length) return;
 
   // Remove 'wallregi_active' from siblings in current gift card block
   // Use wallregi_selected for price items only
   jQuery(parent).find('ul.wallregi_custom_price_options li.wallregi_selected').removeClass('wallregi_selected');
-  jQuery(priceItem).addClass('wallregi_selected');
+  if (liItem.length) {
+    liItem.addClass('wallregi_selected');
+  } else {
+    jQuery(priceItem).addClass('wallregi_selected');
+  }
 
-  // Get raw price 
-  let rawPrice = priceElement.textContent.replace(/[^0-9.]/g, '');
-  rawPrice = parseInt(rawPrice);
+  // Get raw price: try data-price first
+  let rawPriceAttr = (liItem.length ? liItem.attr('data-price') : null)
+    || jQuery(priceItem).attr('data-price')
+    || (priceElement ? jQuery(priceElement).attr('data-price') : null);
+
+  let rawPrice;
+  if (typeof rawPriceAttr !== 'undefined' && rawPriceAttr !== false && rawPriceAttr !== null && rawPriceAttr !== '') {
+    rawPrice = parseFloat(rawPriceAttr);
+    if (isNaN(rawPrice)) {
+      rawPrice = wallregiParseLocalizedPrice(rawPriceAttr);
+    }
+  } else if (priceElement) {
+    rawPrice = wallregiParseLocalizedPrice(priceElement.textContent);
+  } else {
+    rawPrice = 0;
+  }
 
   // Set price input value
   giftcardPriceInput.val(rawPrice);
@@ -102,9 +217,17 @@ function wallregiGiftCardManualPriceEnable(priceItem) {
   jQuery(priceItem).addClass('wallregi_selected');
 
   // Show error message
+  const errorText = (typeof wallregi_ajax_object !== 'undefined' && wallregi_ajax_object.validation_messages && wallregi_ajax_object.validation_messages.validGiftCardAmount)
+    ? wallregi_ajax_object.validation_messages.validGiftCardAmount
+    : ((typeof wallregi_ajax_object !== 'undefined' && wallregi_ajax_object.enter_valid_amount)
+      ? wallregi_ajax_object.enter_valid_amount
+      : ((typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+        ? wp.i18n.__('Please enter a valid gift card amount to continue.', 'wallet-ready-gift-cards-for-woocommerce')
+        : 'Please enter a valid gift card amount to continue.'));
+
   const errorDiv = jQuery('<div></div>', {
     class: 'wallregi_custom_price_error',
-    text: 'Please enter a valid gift card amount to continue.',
+    text: errorText,
     css: {
       fontSize: '13px',
       marginTop: '5px'
@@ -118,25 +241,26 @@ function wallregiGiftCardManualPriceEnable(priceItem) {
 
 
 
-// Handle focus out from custom price input (integer only)
+// Handle focus out from custom price input
 function wallregiGiftCardManualPriceFocusOut(inputItem) {
   const inputField = jQuery(inputItem);
   const parent = inputField.closest('.wallregi_giftcard_contents');
   const items = parent.find('ul.wallregi_custom_price_options .wallregi_item');
   const giftcardPriceInput = parent.find("input[name^='giftcard_price[']");
-  const value = parseInt(inputField.val());
+  const value = wallregiParseLocalizedPrice(inputField.val());
 
   parent.find('.wallregi_custom_price_error').remove();
   inputField.removeClass('wallregi_selected');
   items.removeClass('wallregi_selected');
 
-  if (!isNaN(value)) {
+  if (!isNaN(value) && value > 0) {
     inputField.addClass('wallregi_selected');
     giftcardPriceInput.val(value);
 
     let matched = false;
     items.each(function () {
-      const itemAmount = parseFloat(jQuery(this).text().replace(/[^0-9.]/g, ''));
+      const itemPriceAttr = jQuery(this).attr('data-price') || jQuery(this).find('.price_btn').attr('data-price');
+      const itemAmount = itemPriceAttr ? wallregiParseLocalizedPrice(itemPriceAttr) : wallregiParseLocalizedPrice(jQuery(this).text());
       if (value === itemAmount) {
         jQuery(this).addClass('wallregi_selected');
         matched = true;
@@ -144,18 +268,24 @@ function wallregiGiftCardManualPriceFocusOut(inputItem) {
       }
     });
 
-    wallregiUpdateGiftCardPriceDisplay(parent, value);
+    if (!matched) {
+      wallregiUpdateGiftCardPriceDisplay(parent, value);
+    }
   } else {
     const defaultItem = items.first();
-    const defaultAmount = parseFloat(defaultItem.text().replace(/[^0-9.]/g, ''));
-    giftcardPriceInput.val(defaultAmount);
-    defaultItem.addClass('wallregi_selected');
-    wallregiUpdateGiftCardPriceDisplay(parent, defaultAmount);
+    const defaultPriceAttr = defaultItem.attr('data-price') || defaultItem.find('.price_btn').attr('data-price');
+    const defaultAmount = defaultPriceAttr ? wallregiParseLocalizedPrice(defaultPriceAttr) : wallregiParseLocalizedPrice(defaultItem.text());
+    if (!isNaN(defaultAmount) && defaultAmount > 0) {
+      giftcardPriceInput.val(defaultAmount);
+      defaultItem.addClass('wallregi_selected');
+      wallregiUpdateGiftCardPriceDisplay(parent, defaultAmount);
+    }
   }
 
   items.off('click').on('click', function () {
     const item = jQuery(this);
-    const selectedAmount = parseFloat(item.text().replace(/[^0-9.]/g, ''));
+    const itemPriceAttr = item.attr('data-price') || item.find('.price_btn').attr('data-price');
+    const selectedAmount = itemPriceAttr ? wallregiParseLocalizedPrice(itemPriceAttr) : wallregiParseLocalizedPrice(item.text());
     items.removeClass('wallregi_selected');
     inputField.removeClass('wallregi_active').val('');
     item.addClass('wallregi_selected');
@@ -164,12 +294,16 @@ function wallregiGiftCardManualPriceFocusOut(inputItem) {
   });
 }
 
-// Validate and adjust custom price on keyup (integer only)
+// Validate and adjust custom price on keyup
 function wallregiGiftCardManualPriceKeyUp(inputItem) {
   const inputField = jQuery(inputItem);
-  const manualAmount = parseInt(inputField.val());
-  const minAmount = parseInt(inputField.data('min'));
-  const maxAmount = parseInt(inputField.data('max'));
+  const rawVal = inputField.val();
+  if (rawVal === '') {
+    return;
+  }
+  const manualAmount = wallregiParseLocalizedPrice(rawVal);
+  const minAmount = wallregiParseLocalizedPrice(inputField.data('min'));
+  const maxAmount = wallregiParseLocalizedPrice(inputField.data('max'));
 
   const parent = inputField.closest('.wallregi_giftcard_contents');
   const giftcardPriceInput = parent.find("input[name^='giftcard_price[']");
@@ -182,17 +316,21 @@ function wallregiGiftCardManualPriceKeyUp(inputItem) {
 
   if (isNaN(manualAmount)) {
     showError = true;
-  } else if (manualAmount > maxAmount) {
+  } else if (!isNaN(maxAmount) && maxAmount > 0 && manualAmount > maxAmount) {
     finalAmount = maxAmount;
     showError = true;
-  } else if (manualAmount < minAmount) {
+  } else if (!isNaN(minAmount) && minAmount > 0 && manualAmount < minAmount) {
     finalAmount = minAmount;
     showError = true;
   }
 
-  inputField.val(finalAmount);
-  giftcardPriceInput.val(finalAmount);
-  wallregiUpdateGiftCardPriceDisplay(parent, finalAmount);
+  if (finalAmount !== manualAmount && !isNaN(finalAmount)) {
+    inputField.val(finalAmount);
+  }
+  if (!isNaN(finalAmount)) {
+    giftcardPriceInput.val(finalAmount);
+    wallregiUpdateGiftCardPriceDisplay(parent, finalAmount);
+  }
 
   if (showError) {
     const errorDiv = jQuery('<div></div>', {
@@ -457,9 +595,10 @@ jQuery(document).ready(function ($) {
           if ($deliverySelect.length) {
             const defaultChannel = $deliverySelect.attr('data-default') || 'email';
             $deliverySelect.val(defaultChannel).removeAttr('data-wallregi-sms-bound');
-            $clonedContent.find('.wallregi_receiver_phone_field').val('').prop('required', false);
-            $clonedContent.find('.wallregi_recipient_phone_item').hide();
-            $clonedContent.find('.wallregi_phone_required_mark').hide();
+            const needsPhoneDefault = defaultChannel === 'sms' || defaultChannel === 'both';
+            $clonedContent.find('.wallregi_receiver_phone_field').val('').prop('required', needsPhoneDefault);
+            $clonedContent.find('.wallregi_recipient_phone_item').css('display', needsPhoneDefault ? '' : 'none');
+            $clonedContent.find('.wallregi_phone_required_mark').css('display', needsPhoneDefault ? '' : 'none');
             const $phoneLabel = $clonedContent.find('.wallregi_receiver_phone_label');
             if ($phoneLabel.length) {
               $phoneLabel.removeClass('wallregi_label_floated');
@@ -512,30 +651,11 @@ jQuery(document).ready(function ($) {
 
     jQuery(".wallregi_datetime_picker").flatpickr({
       enableTime: true,
+      time_24hr: false,
       dateFormat: "Y-m-d H:i",
       minDate: "today",
       defaultHour: new Date().getHours(),
       defaultMinute: new Date().getMinutes(),
-      onReady: function(selectedDates, dateStr, instance) {
-        const now = new Date();
-        instance.set("minTime", now.getHours() + ":" + now.getMinutes());
-      },
-      onChange: function(selectedDates, dateStr, instance) {
-
-        const now = new Date();
-        const selected = selectedDates[0];
-        if (selected) {
-          if (
-            selected.getFullYear() === now.getFullYear() &&
-            selected.getMonth() === now.getMonth() &&
-            selected.getDate() === now.getDate()
-          ) {
-            instance.set("minTime", now.getHours() + ":" + now.getMinutes());
-          }
-        }
-    
-      },
-
       onClose: function(selectedDates, dateStr, instance){
         wallregiHandleInputBlur(instance.element);
       }
@@ -773,12 +893,20 @@ function wallregiFormDataAjaxHandler(giftcardData, form) {
     return;
   }
 
+  const processingText = (typeof wallregi_ajax_object !== 'undefined' && wallregi_ajax_object.processing_text)
+    ? wallregi_ajax_object.processing_text
+    : 'Processing...';
+
+  const defaultSubmitText = (typeof wallregi_ajax_object !== 'undefined' && (wallregi_ajax_object.submit_text || wallregi_ajax_object.submit_btn_text))
+    ? (wallregi_ajax_object.submit_text || wallregi_ajax_object.submit_btn_text)
+    : 'Submit';
+
   // Create spinner and loading text
   const loadingSpinner = document.createElement("span");
   loadingSpinner.className = "loading-spinner";
 
   const loadingText = document.createElement("span");
-  loadingText.textContent = " Processing...";
+  loadingText.textContent = processingText;
 
   // Clear existing button content and append spinner + text
   submitButton.innerHTML = '';
@@ -799,7 +927,7 @@ function wallregiFormDataAjaxHandler(giftcardData, form) {
   .then(response => response.json())
   .then(({ data, success }) => {
     submitButton.disabled = false;
-    submitButton.innerHTML = 'Submit';
+    submitButton.innerHTML = `<span>${defaultSubmitText}</span>`;
 
     if (success) {
       const { message, giftcards, redirect } = data;
@@ -837,7 +965,7 @@ function wallregiFormDataAjaxHandler(giftcardData, form) {
   })
   .catch(error => {
     submitButton.disabled = false;
-    submitButton.innerHTML = 'Submit';
+    submitButton.innerHTML = `<span>${defaultSubmitText}</span>`;
     console.error("AJAX error:", error);
     alert("An unexpected error occurred. Please try again.");
   });

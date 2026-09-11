@@ -5,7 +5,7 @@ Tags: gift cards, digital gift cards, gift certificates, store credit, woocommer
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -24,7 +24,7 @@ Boost sales, attract new customers, and raise average order value with gift card
 = Why store owners choose GiftRocket =
 
 * **Sell gift cards in minutes** — Gift Card product type, preset or custom amounts, message, and recipient email
-* **PDF gift cards in the free plugin** — downloadable or email PDF with barcode, PDF417, or QR
+* **PDF gift cards in the free plugin** — downloadable or email PDF with custom design, barcode, PDF417, or QR
 * **Apple Wallet & Google Wallet** — optional passes via [ePasscard](https://epasscard.com/) (your API key)
 * **Schedule gift card delivery** — customers pick date and time for the recipient email
 * **Redeem like store credit** — apply codes on cart and checkout; unused balance stays for later
@@ -45,6 +45,7 @@ Configure everything under **GiftRocket → Gift Cards**. Open General, Form, PD
 * Card design gallery (image backgrounds, solid/gradient layouts, borders, preview)
 * **Schedule email delivery** with date and time
 * **PDF gift card** with optional **barcode, PDF417, and QR**
+* **Custom PDF design features** — customizable PDF layouts, styling, colors, and typography controls
 * Optional **Google Wallet** and **Apple Wallet** passes (ePasscard)
 * Apply / redeem gift card codes on **cart and checkout** (classic + Blocks)
 * Edit gift card details from the **cart** when enabled (Cart block supported)
@@ -62,15 +63,17 @@ Configure everything under **GiftRocket → Gift Cards**. Open General, Form, PD
 
 Install free GiftRocket and WooCommerce first. Then install **GiftRocket Pro**. Activate the license under **GiftRocket → Pro license**. Pro features stay off until the license is valid.
 
+* **Gift card balance top-up** — allow customers to recharge existing gift cards via dedicated top-up products or the `[wallregi_topup]` shortcode
 * Edit gift card details at **checkout** (shortcode + Checkout block)
-* Buyer-uploaded custom images on the card
+* Buyer-uploaded custom images on the card (with auto-cleanup and optional ClamAV scan)
 * Greeting message presets / quick-pick chips
 * **Partial redemption** — choose how much balance to apply
 * Order rules: max gift cards per order; min/max combined redemption
-* CSV import up to **5,000** rows; outstanding balance / liability CSV export
-* Expiry reminder emails (schedule, log, unsubscribe)
-* WooCommerce **REST API** gift card lookup and transactions
-* **AI writing assistant** (your API key): OpenAI, OpenRouter, Gemini, or Anthropic. Storefront AI is off by default. Admin AI helps with emails, templates, and messages. Daily credit caps apply.
+* CSV import up to **5,000** rows per file
+* **Outstanding balance / liability CSV export** for accounting and reporting
+* Expiry reminder emails (custom schedule, email templates, log, unsubscribe)
+* WooCommerce **REST API** gift card lookup and transactions (`wc/v3/wallregi-giftcards/...`)
+* **AI writing assistant** (your API key): OpenAI, OpenRouter, Google Gemini, or Anthropic for staff copy and customer greetings
 
 [Pro details](https://www.webcartisan.com/products/gift-card-for-woocommerce/)
 
@@ -191,10 +194,22 @@ When listed on WordPress.org, community translations can ship via [translate.wor
 
 == Changelog ==
 
-### 1.0.7 (August 20, 2026)
-- **Fix:** backend critical bug Solve.
-- **Update:** Frontend UI updated.
-- **Update:** welcome page updated.
+= 1.0.8 (September 11, 2026) =
+
+* New: Added custom PDF design features and template placeholder tags.
+* New: Email and SMS shortcodes for gift card message and wallet pass link.
+* Fix: Gift card redemption deducted from cart total without affecting tax.
+* Fix: Translation/localization support for error messages, order meta, and Add to Cart button.
+* Fix: Scheduled Deliveries table styling and action layout.
+* Fix: PDF rendering, scheduling time picker, and currency display bugs.
+* Update: Dynamic WooCommerce country code support for recipient phone field.
+* Update: General UI improvements and bug fixes.
+
+= 1.0.7 (August 20, 2026) =
+
+* Fix: backend critical bug Solve.
+* Update: Frontend UI updated.
+* Update: welcome page updated.
 
 = 1.0.6 (August 11, 2026) =
 

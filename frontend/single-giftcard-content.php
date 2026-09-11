@@ -151,75 +151,74 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
                                 <div class="wallregi_giftcard__body">
                                     <article class="wallregi_giftcard__row" style="flex-direction: <?php echo esc_html( $wallregi_settings['giftcrd_layout'] ); ?>">
                                         <div class="wallregi_giftcard__column wallregi_left__contents">
-                                            <article class="wallregi_giftcard__card">
-                                                <?php
-                                                // --- Gift Card Logo ---
-                                                $wallregi_show_logo  = ( $wallregi_settings['show_card_logo'] ?? 'no' ) === 'yes';
-                                                $wallregi_logo_url   = '';
-                                                if ( $wallregi_show_logo ) :
-                                                    if ( ! empty( $wallregi_settings['card_custom_logo'] ) ) {
-                                                        // Custom logo is set: visible to everyone
-                                                        $wallregi_logo_url = esc_url( $wallregi_settings['card_custom_logo'] );
-                                                    } elseif ( current_user_can( 'manage_options' ) || current_user_can( 'edit_pages' ) || current_user_can( 'administrator' ) || current_user_can( 'editor' ) ) {
-                                                        // Default logo asset: visible ONLY to Administrator and Editor
-                                                        $wallregi_logo_url = esc_url( WALLREGI_PLUGIN_URL . 'frontend/assets/default-logo.png' );
-                                                    }
-                                                    $wallregi_logo_align = esc_attr( $wallregi_settings['card_logo_position'] ?? 'center' );
-                                                endif;
-                                                ?>
-                                                <?php if ( $wallregi_show_logo && $wallregi_logo_url ) : ?>
-                                                <div class="wallregi_card__logo" style="text-align:<?php echo $wallregi_logo_align; ?>;">
-                                                    <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                                                    <img src="<?php echo $wallregi_logo_url; ?>" alt="<?php esc_attr_e( 'Logo', 'wallet-ready-gift-cards-for-woocommerce' ); ?>">
-                                                </div>
-                                                <?php endif; ?>
-                                                <figure class="wallregi_card__header image_box">
-                                                    <!-- Display the first image as the default active image -->
-                                                    <?php 
-                                                    if ($wallregi_product_image) {
-                                                            $wallregi_alt_text = esc_html__('Product Image', 'wallet-ready-gift-cards-for-woocommerce');
-                                                            // phpcs:ignore
-                                                            echo '<img src="' . esc_url($wallregi_product_image) . '" alt="' . esc_attr($wallregi_alt_text) . '" class="wallregi_image_thumb">';
-                                                        }
-                                                    ?>
-                                                </figure>
-                                                <div class="wallregi_card__body content_box">
-                                                    <?php
-                                                    // --- Gift Card Date ---
-                                                    $wallregi_show_date  = ( $wallregi_settings['show_card_date'] ?? 'no' ) === 'yes';
-                                                    $wallregi_date_align = esc_attr( $wallregi_settings['card_date_position'] ?? 'left' );
-                                                    $wallregi_date_label = esc_html( $wallregi_settings['card_date_label'] ?? 'Date:' );
-                                                    if ( $wallregi_show_date ) :
-                                                    ?>
-                                                    <div class="wallregi_card__date" style="text-align:<?php echo $wallregi_date_align; ?>;">
-                                                        <span class="wallregi_date_label"><?php echo $wallregi_date_label; ?></span>
-                                                        <span class="wallregi_date_value"><?php echo esc_html( date_i18n( 'd-m-Y' ) ); ?></span>
-                                                    </div>
-                                                    <?php endif; ?>
-                                                    <span class="wallregi_title"><?php the_title(); ?></span>
-                                                    <div class="wallregi_card__price">
-                                                        <span class="wallregi_price">
-                                                            <?php echo wp_kses_post(wc_price(intval($wallregi_product_price), ['decimals' => 0])); ?>
-                                                        </span>
-                                                    </div>
-                                                    <?php
-                                                    if (function_exists('wallregi_get_product_placeholder_scannable_html')) {
-                                                        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- data URI images built with esc_attr inside helper.
-                                                        echo wallregi_get_product_placeholder_scannable_html($wallregi_settings);
-                                                    }
-                                                    ?>
-                                                    <div class="wallregi_preview__mgs"></div>
-                                                </div>
-                                                <?php if ( ! empty( $wallregi_product->get_short_description() ) ) : ?>
-                                            
-                                                <div class="wallregi_giftcard_footer" <?php echo ($wallregi_settings['pdf_footer_text'] === 'yes') ? 'style="display:block;"' : 'style="display:none;"'; ?>>
-                                                    <?php 
-                                                        echo wp_kses_post($wallregi_product->get_short_description()); 
-                                                    ?>
-                                                </div>
+                                             <article class="wallregi_giftcard__card">
+                                                 <?php
+                                                 // --- Gift Card Logo ---
+                                                 $wallregi_show_logo  = ( $wallregi_settings['show_card_logo'] ?? 'no' ) === 'yes';
+                                                 $wallregi_logo_url   = '';
+                                                 if ( $wallregi_show_logo ) :
+                                                     if ( ! empty( $wallregi_settings['card_custom_logo'] ) ) {
+                                                         // Custom logo is set: visible to everyone
+                                                         $wallregi_logo_url = esc_url( $wallregi_settings['card_custom_logo'] );
+                                                     } elseif ( current_user_can( 'manage_options' ) || current_user_can( 'edit_pages' ) || current_user_can( 'administrator' ) || current_user_can( 'editor' ) ) {
+                                                         // Default logo asset: visible ONLY to Administrator and Editor
+                                                         $wallregi_logo_url = esc_url( WALLREGI_PLUGIN_URL . 'frontend/assets/default-logo.png' );
+                                                     }
+                                                     $wallregi_logo_align = esc_attr( $wallregi_settings['card_logo_position'] ?? 'center' );
+                                                 endif;
 
-                                                <?php endif; ?>
-                                            </article>
+                                                 // --- Gift Card Date ---
+                                                 $wallregi_show_date  = ( $wallregi_settings['show_card_date'] ?? 'no' ) === 'yes';
+                                                 $wallregi_date_align = esc_attr( $wallregi_settings['card_date_position'] ?? 'left' );
+                                                 $wallregi_date_label = esc_html( $wallregi_settings['card_date_label'] ?? 'Date:' );
+                                                 ?>
+                                                 <?php if ( $wallregi_show_logo && $wallregi_logo_url ) : ?>
+                                                 <div class="wallregi_card__logo" style="text-align:<?php echo $wallregi_logo_align; ?>;">
+                                                     <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                                     <img src="<?php echo $wallregi_logo_url; ?>" alt="<?php esc_attr_e( 'Logo', 'wallet-ready-gift-cards-for-woocommerce' ); ?>">
+                                                 </div>
+                                                 <?php endif; ?>
+                                                 <figure class="wallregi_card__header image_box">
+                                                     <!-- Display the first image as the default active image -->
+                                                     <?php 
+                                                     if ($wallregi_product_image) {
+                                                             $wallregi_alt_text = esc_html__('Product Image', 'wallet-ready-gift-cards-for-woocommerce');
+                                                             // phpcs:ignore
+                                                             echo '<img src="' . esc_url($wallregi_product_image) . '" alt="' . esc_attr($wallregi_alt_text) . '" class="wallregi_image_thumb">';
+                                                         }
+                                                     ?>
+                                                 </figure>
+                                                 <div class="wallregi_card__body content_box">
+                                                     <?php if ( $wallregi_show_date ) : ?>
+                                                     <div class="wallregi_card__date" style="text-align:<?php echo $wallregi_date_align; ?>;">
+                                                         <span class="wallregi_date_label"><?php echo $wallregi_date_label; ?></span>
+                                                         <span class="wallregi_date_value"><?php echo esc_html( date_i18n( 'd-m-Y' ) ); ?></span>
+                                                     </div>
+                                                     <?php endif; ?>
+                                                     <span class="wallregi_title"><?php the_title(); ?></span>
+                                                     <div class="wallregi_card__price">
+                                                         <span class="wallregi_price">
+                                                             <?php echo wp_kses_post(wc_price($wallregi_product_price)); ?>
+                                                         </span>
+                                                     </div>
+                                                     <?php
+                                                     if (function_exists('wallregi_get_product_placeholder_scannable_html')) {
+                                                         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- data URI images built with esc_attr inside helper.
+                                                         echo wallregi_get_product_placeholder_scannable_html($wallregi_settings);
+                                                     }
+                                                     ?>
+                                                     <div class="wallregi_preview__mgs"></div>
+                                                 </div>
+                                                 <?php if ( ! empty( $wallregi_product->get_short_description() ) ) : ?>
+                                             
+                                                 <div class="wallregi_giftcard_footer" <?php echo ($wallregi_settings['pdf_footer_text'] === 'yes') ? 'style="display:block;"' : 'style="display:none;"'; ?>>
+                                                     <?php 
+                                                         echo wp_kses_post($wallregi_product->get_short_description()); 
+                                                     ?>
+                                                 </div>
+
+                                                 <?php endif; ?>
+                                             </article>
                                         </div>
                                         <div class="wallregi_giftcard__column wallregi_right__contents">
                                             <article class="wallregi_box_contents">
@@ -237,9 +236,9 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
                                                         <?php if (!empty($wallregi_custom_prices)) : ?>
                                                             <ul class="wallregi_custom_price_options">
                                                                 <?php foreach ($wallregi_custom_prices as $wallregi_index => $wallregi_price) : ?>
-                                                                    <li class="wallregi_item wallregi_item_<?php echo esc_attr($wallregi_index); ?> <?php echo $wallregi_index === 0 ? 'wallregi_selected' : ''; ?>" onclick="wallregiSelectGiftCardPrice(this)">
-                                                                        <button type="button" class="button price_btn">
-                                                                            <?php echo wp_kses_post(wc_price(intval($wallregi_price), ['decimals' => 0])); ?>
+                                                                    <li class="wallregi_item wallregi_item_<?php echo esc_attr($wallregi_index); ?> <?php echo $wallregi_index === 0 ? 'wallregi_selected' : ''; ?>" data-price="<?php echo esc_attr($wallregi_price); ?>" onclick="wallregiSelectGiftCardPrice(this)">
+                                                                        <button type="button" class="button price_btn" data-price="<?php echo esc_attr($wallregi_price); ?>">
+                                                                            <?php echo wp_kses_post(wc_price($wallregi_price)); ?>
                                                                         </button>    
                                                                     </li>
                                                                 <?php endforeach; ?>
@@ -249,7 +248,7 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
                                                         <?php if ($wallregi_enable_manual_price === 'yes') : ?>
                                                             <div class="wallregi_custom_price_wraper" style="display: <?php echo $wallregi_enable_manual_price ? 'block' : 'none'; ?>;">
                                                                 
-                                                                <input placeholder="<?php echo esc_attr('(' . get_woocommerce_currency_symbol() . ') ' . $wallregi_settings['manual_price_placeholder']); ?>" type="number" name="wallregi_manual_price[]" data-min="<?php echo esc_attr($wallregi_settings['min_cprice']); ?>" data-max="<?php echo esc_attr($wallregi_settings['max_cprice']); ?>" onclick="wallregiGiftCardManualPriceEnable(this)" onfocusout="wallregiGiftCardManualPriceFocusOut(this)" onkeyup="wallregiGiftCardManualPriceKeyUp(this)" class="wallregi_cprice_input_field">
+                                                                <input placeholder="<?php echo esc_attr('(' . get_woocommerce_currency_symbol() . ') ' . $wallregi_settings['manual_price_placeholder']); ?>" type="number" step="any" name="wallregi_manual_price[]" data-min="<?php echo esc_attr($wallregi_settings['min_cprice']); ?>" data-max="<?php echo esc_attr($wallregi_settings['max_cprice']); ?>" onclick="wallregiGiftCardManualPriceEnable(this)" onfocusout="wallregiGiftCardManualPriceFocusOut(this)" onkeyup="wallregiGiftCardManualPriceKeyUp(this)" class="wallregi_cprice_input_field">
                                                             </div>
                                                         <?php endif; ?>
                                                     </div>
@@ -439,7 +438,7 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
                 </div>
 
                 <button type="submit" name="wallregi_giftcard_submit" id="wallregiGiftcardSubmit" class="button btn-primary wallregi_gift_card_submit_btn">
-                    <span><?php echo esc_html($wallregi_settings['submit_btn_text']); ?></span>
+                    <span><?php echo esc_html(!empty($wallregi_settings['submit_btn_text']) ? __($wallregi_settings['submit_btn_text'], 'wallet-ready-gift-cards-for-woocommerce') : __('Add to cart', 'wallet-ready-gift-cards-for-woocommerce')); ?></span>
                 </button>
 
             </div>
