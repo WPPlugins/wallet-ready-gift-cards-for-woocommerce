@@ -11,7 +11,7 @@ Domain Path:        /languages
 Requires at least:  6.5
 Requires PHP:       8.1
 Tested up to:       7.0
-Version:            1.0.8
+Version:            1.0.9
 */
 
 // Exit if accessed directly
@@ -24,7 +24,7 @@ if ( ! defined( 'WALLREGI_PLUGIN_FILE' ) ) {
 }
 
 if ( ! defined( 'WALLREGI_VERSION' ) ) {
-	define( 'WALLREGI_VERSION', '1.0.8' );
+	define( 'WALLREGI_VERSION', '1.0.9' );
 }
 
 if ( ! defined( 'WALLREGI_PLUGIN_DIR' ) ) {
@@ -158,6 +158,9 @@ function wallregi_missing_woocommerce_notice() {
 add_action( 'admin_notices', 'wallregi_missing_woocommerce_notice' );
 
 if ( wallregi_is_woocommerce_active() ) {
+
+    require_once plugin_dir_path( __FILE__ ) . 'includes/class-wallregi-sendcloud-compatibility.php';
+    wallregi_sendcloud_compatibility_init();
 
     require_once plugin_dir_path( __FILE__ ) . 'includes/initialize-giftcard.php';
 
@@ -376,7 +379,7 @@ if ( wallregi_is_woocommerce_active() ) {
             . ' $(\'.options_group.pricing\').removeClass(\'hidden\').show();'
             . ' $(\'#_virtual\').parent().show();'
             . ' $(\'#general_product_data\').show();'
-            . ' $(\'#_virtual\').attr(\'checked\', true);'
+            . ' $(\'#_virtual\').prop(\'checked\', true);'
             . ' $(\'.woocommerce_options_panel\').not(\'#general_product_data\').hide();'
             . ' }'
             . ' });'

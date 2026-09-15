@@ -24,6 +24,9 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
             // Save gift card expiry date when product is saved
             add_action('woocommerce_process_product_meta', [$this, 'wallregi_save_giftcard_settings_data'], 99, 1);
 
+            // Force virtual during the product editor save, after WooCommerce reads the checkbox.
+            add_action('woocommerce_admin_process_product_object', [$this, 'wallregi_force_giftcard_virtual_on_save'], 99, 1);
+
             // Top-level "GiftRocket" admin menu (Gift Cards dashboard).
             add_action('admin_menu', array($this, 'wallregi_add_giftcard_submenu_options'));
 
@@ -921,7 +924,7 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                         $('.options_group.pricing').removeClass('hidden').show();
                         $('#_virtual').parent().show();
                         $('#general_product_data').show();
-                        $('#_virtual').attr('checked', true);
+                        $('#_virtual').prop('checked', true);
                         $('.woocommerce_options_panel').not('#general_product_data').hide();
                         $('.form-field._sale_price_field').hide();
                     }
@@ -935,7 +938,7 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                             $('.options_group.pricing').removeClass('hidden').show();
                             $('#_virtual').parent().show();
                             $('#general_product_data').show();
-                            $('#_virtual').attr('checked', true);
+                            $('#_virtual').prop('checked', true);
                             $('.woocommerce_options_panel').not('#general_product_data').hide();
                             $('.form-field._sale_price_field').hide();
                         }else{
@@ -949,8 +952,55 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                <?php
         }
 
+        /**
+         * Gift cards are digital. Persist virtual on the product object WooCommerce is about to save,
+         * so this does not depend on the Virtual checkbox being posted.
+         *
+         * @param WC_Product $product Product being saved from the editor.
+         * @return void
+         */
+        public function wallregi_force_giftcard_virtual_on_save($product)
+        {
+            if (!$product instanceof WC_Product || 'wxgiftcard' !== $product->get_type()) {
+                return;
+            }
+
+            $product->set_virtual(true);
+        }
+
+        /**
+         * Write _virtual = yes after the product editor save, unless the type was just changed away
+         * from gift card. Runs before the gift card settings nonce so a missing nonce cannot skip it.
+         *
+         * @param int $post_id Product ID.
+         * @return void
+         */
+        public function wallregi_persist_giftcard_virtual_meta($post_id)
+        {
+            $post_id = absint($post_id);
+            if (!$post_id) {
+                return;
+            }
+
+            $posted_type = isset($_POST['product-type']) ? sanitize_title(wp_unslash($_POST['product-type'])) : '';
+            if ('' !== $posted_type && 'wxgiftcard' !== $posted_type) {
+                return;
+            }
+
+            if ('' === $posted_type) {
+                $product = wc_get_product($post_id);
+                if (!$product || 'wxgiftcard' !== $product->get_type()) {
+                    return;
+                }
+            }
+
+            update_post_meta($post_id, '_virtual', 'yes');
+        }
+
         public function wallregi_save_giftcard_settings_data($post_id)
         {
+            $this->wallregi_persist_giftcard_virtual_meta($post_id);
+
             // Check if the nonce is set and is valid
             if (!isset($_POST['wallregi_expiry_date_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['wallregi_expiry_date_nonce'])), 'save_giftcard_expiry_date')) {
                 return;

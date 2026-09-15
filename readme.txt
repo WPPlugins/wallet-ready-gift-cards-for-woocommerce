@@ -3,9 +3,9 @@ Contributors: wooxperto,hasan350,mahmudul47
 Donate link: https://giftrocketwp.com/
 Tags: gift cards, digital gift cards, gift certificates, store credit, woocommerce, ecommerce
 Requires at least: 6.5
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -193,6 +193,10 @@ When listed on WordPress.org, community translations can ship via [translate.wor
 16. Gift card on thank you page
 
 == Changelog ==
+
+= 1.0.9 (September 16, 2026) =
+
+* Fix: Compatible with SendCloud and WooCommerce. Issue with PDF delivery and email notification.
 
 = 1.0.8 (September 11, 2026) =
 

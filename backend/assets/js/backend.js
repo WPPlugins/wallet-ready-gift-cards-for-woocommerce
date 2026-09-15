@@ -281,7 +281,7 @@ jQuery(document).ready(function ($) {
         $('.options_group.pricing').removeClass('hidden').show();
         $('#_virtual').parent().show();
         $('#general_product_data').show();
-        $('#_virtual').attr('checked', true);
+        $('#_virtual').prop('checked', true);
         $('.woocommerce_options_panel').not('#general_product_data').hide();
         $('.form-field._sale_price_field').hide();
     }
@@ -295,7 +295,7 @@ jQuery(document).ready(function ($) {
             $('.options_group.pricing').removeClass('hidden').show();
             $('#_virtual').parent().show();
             $('#general_product_data').show();
-            $('#_virtual').attr('checked', true);
+            $('#_virtual').prop('checked', true);
             $('.woocommerce_options_panel').not('#general_product_data').hide();
             $('.form-field._sale_price_field').hide();
         } else {
