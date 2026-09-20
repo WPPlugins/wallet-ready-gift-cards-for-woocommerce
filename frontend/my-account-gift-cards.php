@@ -554,7 +554,7 @@ if ( ! class_exists( 'WALLREGI_My_Account_Gift_Cards' ) ) {
                                 $href = $this->get_customer_order_view_url( $pf['order_id'] );
                                 ?>
                                 <tr>
-                                    <td><?php echo esc_html( $pf['created_at'] ? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $pf['created_at'] ) ) : '—' ); ?></td>
+                                    <td><?php echo esc_html( function_exists( 'wallregi_format_giftcard_admin_datetime' ) ? wallregi_format_giftcard_admin_datetime( $pf['created_at'] ?? '' ) : ( $pf['created_at'] ?? '—' ) ); ?></td>
                                     <td><?php echo wp_kses_post( wc_price( $pf['amount'] ) ); ?></td>
                                     <td>
                                         <?php if ( $href && $pf['order_id'] ) : ?>
@@ -585,10 +585,9 @@ if ( ! class_exists( 'WALLREGI_My_Account_Gift_Cards' ) ) {
                                 <?php
                                 $oid  = absint( $tr->order_id );
                                 $href = $this->get_customer_order_view_url( $oid );
-                                $ts   = isset( $tr->created_at ) ? strtotime( (string) $tr->created_at ) : false;
                                 ?>
                                 <tr>
-                                    <td><?php echo $ts ? esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $ts ) ) : '—'; ?></td>
+                                    <td><?php echo esc_html( function_exists( 'wallregi_format_giftcard_admin_datetime' ) ? wallregi_format_giftcard_admin_datetime( $tr->created_at ?? '' ) : ( $tr->created_at ?? '—' ) ); ?></td>
                                     <td><?php echo wp_kses_post( wc_price( (float) $tr->amount ) ); ?></td>
                                     <td>
                                         <?php if ( $href && $oid ) : ?>
@@ -633,10 +632,9 @@ if ( ! class_exists( 'WALLREGI_My_Account_Gift_Cards' ) ) {
 
                                 $oid  = absint( $tr->order_id );
                                 $href = $this->get_customer_order_view_url( $oid );
-                                $ts   = isset( $tr->created_at ) ? strtotime( (string) $tr->created_at ) : false;
                                 ?>
                                 <tr>
-                                    <td><?php echo $ts ? esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $ts ) ) : '—'; ?></td>
+                                    <td><?php echo esc_html( function_exists( 'wallregi_format_giftcard_admin_datetime' ) ? wallregi_format_giftcard_admin_datetime( $tr->created_at ?? '' ) : ( $tr->created_at ?? '—' ) ); ?></td>
                                     <td><?php echo esc_html( $type_l ); ?></td>
                                     <td><?php echo wp_kses_post( wc_price( (float) $tr->amount ) ); ?></td>
                                     <td>

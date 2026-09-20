@@ -1,11 +1,11 @@
 === GiftRocket – Ultimate Gift Cards for WooCommerce ===
-Contributors: wooxperto,hasan350,mahmudul47
+Contributors: wooxperto,hasan350,mahmudul47,thestingpilot
 Donate link: https://giftrocketwp.com/
 Tags: gift cards, digital gift cards, gift certificates, store credit, woocommerce, ecommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.0.9
+Stable tag: 1.1.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -27,13 +27,14 @@ Boost sales, attract new customers, and raise average order value with gift card
 * **PDF gift cards in the free plugin** — downloadable or email PDF with custom design, barcode, PDF417, or QR
 * **Apple Wallet & Google Wallet** — optional passes via [ePasscard](https://epasscard.com/) (your API key)
 * **Schedule gift card delivery** — customers pick date and time for the recipient email
+* **Check balance & transaction history** — embed customer balance and activity lookup on any page using the `[wallregi_transactions]` shortcode
 * **Redeem like store credit** — apply codes on cart and checkout; unused balance stays for later
 * **WooCommerce Blocks ready** — redeem and cart editing on block Cart / Checkout
 * **HPOS compatible** — works with WooCommerce High Performance Order Storage
 * **Admin gift card dashboard** — search, filters, manual issuance, balance history, liability tools
 * **Fraud & abuse safeguards** — rate limits and security audit log when enabled
 * **Import / migrate CSV** — bulk import codes and balances (up to 500 rows free; more in Pro)
-* **Translation-ready & RTL** — gettext text domain, locale stubs, RTL companion styles
+* **WPML, Loco Translate & RTL ready** — 100% compatible with WPML, Loco Translate, Polylang, and multilingual setups with gettext text domains and RTL styles
 
 Configure everything under **GiftRocket → Gift Cards**. Open General, Form, PDF/email design, delivery, and Wallet.
 
@@ -57,6 +58,7 @@ Configure everything under **GiftRocket → Gift Cards**. Open General, Form, PD
 * Custom add-to-cart / shop loop button text
 * **Import / migrate (CSV)** — GiftRocket → Import / migrate (CSV)
 * Fraud rate limits and security log; system status and feature overview
+* **WPML & Loco Translate ready** — fully compatible with translation plugins and multilingual setups
 * **RTL** styles and translation-ready strings (130+ locale stubs)
 
 = GiftRocket Pro (optional licensed add-on) =
@@ -65,7 +67,7 @@ Install free GiftRocket and WooCommerce first. Then install **GiftRocket Pro**. 
 
 * **Gift card balance top-up** — allow customers to recharge existing gift cards via dedicated top-up products or the `[wallregi_topup]` shortcode
 * Edit gift card details at **checkout** (shortcode + Checkout block)
-* Buyer-uploaded custom images on the card (with auto-cleanup and optional ClamAV scan)
+* Check gift card balance and transaction history on any page via `[wallregi_transactions]` shortcode
 * Greeting message presets / quick-pick chips
 * **Partial redemption** — choose how much balance to apply
 * Order rules: max gift cards per order; min/max combined redemption
@@ -80,7 +82,8 @@ Install free GiftRocket and WooCommerce first. Then install **GiftRocket Pro**. 
 = Compatibility =
 
 * Requires **WooCommerce**
-* Tested with **WordPress 7.0**
+* Tested with **WordPress 7.1**
+* Compatible with **WPML**, **Loco Translate**, and **Polylang** for multilingual stores
 * Compatible with **High Performance Order Storage (HPOS)**
 * Works with **WooCommerce Cart and Checkout Blocks** and classic shortcodes
 * Guest-friendly redemption. Cards are not locked to one customer account.
@@ -151,27 +154,31 @@ Cart editing is available in the free plugin when enabled. Editing on the checko
 
 AI message and template helpers are part of **GiftRocket Pro**. Bring your own API key. Storefront AI is off by default.
 
+= Can customers check their gift card balance and transaction history? =
+
+Yes. You can place the `[wallregi_transactions]` shortcode on any WordPress page or post. Customers simply enter their gift card number to see their real-time balance, status, expiry date, wallet pass links, and complete transaction history.
+
 = How is this different from a WooCommerce coupon? =
 
 Gift cards use GiftRocket’s wallet and balance flow. That includes partial spend, remaining balance, and history. Standard coupons are separate. Test both together on staging if you use other discount plugins.
 
-= Is the plugin translation-ready? =
+= Is the plugin translation-ready and compatible with WPML / Loco Translate? =
 
-Yes. Text domain: `wallet-ready-gift-cards-for-woocommerce`. RTL companion CSS loads for RTL site languages. See **Translations** below.
+Yes. GiftRocket is 100% translation-ready using standard WordPress gettext methods. It is fully compatible with **WPML**, **Loco Translate**, and **Polylang**. Text domain: `wallet-ready-gift-cards-for-woocommerce`. RTL companion CSS loads automatically for RTL site languages.
 
 == Translations ==
 
-GiftRocket uses gettext. The Pro add-on uses `wallet-ready-gift-cards-for-woocommerce-pro`.
+GiftRocket is fully localized and compatible with **WPML**, **Loco Translate**, and **Polylang**.
 
 = For site owners =
 
 1. Set **Settings → General → Site Language**.
-2. Translate with [Loco Translate](https://wordpress.org/plugins/loco-translate/) or Poedit, or use files in `languages/`.
+2. Translate with **WPML**, **Loco Translate**, Poedit, or use files in `languages/`.
 3. Sample locales include Bengali (`bn_BD`) and Spanish (`es_ES`). Stubs ship for 130+ locales.
 
 = WordPress.org language packs =
 
-When listed on WordPress.org, community translations can ship via [translate.wordpress.org](https://translate.wordpress.org/). Until packs exist for your locale, use Loco Translate or the bundled `.po` files.
+When listed on WordPress.org, community translations can ship via [translate.wordpress.org](https://translate.wordpress.org/). Until packs exist for your locale, use WPML, Loco Translate, or the bundled `.po` files.
 
 == Screenshots ==
 
@@ -193,6 +200,13 @@ When listed on WordPress.org, community translations can ship via [translate.wor
 16. Gift card on thank you page
 
 == Changelog ==
+
+= 1.1.0 (September 18, 2026) =
+
+* New: `[wallregi_transactions]` shortcode to check gift card balance and history.
+* New: Compatible with WPML and Loco Translate.
+* Fix: Timezone display bug for scheduled deliveries in non-UTC timezones.
+* Update: Admin settings persistence and general improvements.
 
 = 1.0.9 (September 16, 2026) =
 

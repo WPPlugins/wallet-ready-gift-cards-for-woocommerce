@@ -8,6 +8,26 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
     class WALLREGI_Gift_Card_Backend
     {
         /**
+         * Singleton instance.
+         *
+         * @var WALLREGI_Gift_Card_Backend|null
+         */
+        private static $instance = null;
+
+        /**
+         * Get singleton instance.
+         *
+         * @return WALLREGI_Gift_Card_Backend
+         */
+        public static function get_instance()
+        {
+            if (null === self::$instance) {
+                self::$instance = new self();
+            }
+            return self::$instance;
+        }
+
+        /**
          * Constructor - Register all backend hooks and actions
          */
         public function __construct()
@@ -1394,12 +1414,22 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
         }
 
         /**
-         * AJAX save for unified settings hub (per-tab forms).
+         * AJAX save for unified settings hub (per-tab forms), or programmatic save on activation.
          *
-         * @return void
+         * @param bool|null $programmatic True to force programmatic defaults save; false for AJAX; null to auto-detect.
+         * @return bool|void
          */
-        public function wallregi_ajax_admin_save_settings()
+        public function wallregi_ajax_admin_save_settings($programmatic = null)
         {
+            require_once WALLREGI_PLUGIN_DIR . 'includes/class-wallregi-admin-settings-persistence.php';
+
+            $is_ajax_call = wp_doing_ajax() && isset($_POST['action']) && 'wallregi_admin_save_settings' === $_POST['action'];
+
+            // Programmatic invocation (e.g., plugin activation hook): persist all defaults into the database.
+            if (true === $programmatic || (null === $programmatic && !$is_ajax_call)) {
+                return wallregi_admin_save_all_default_settings();
+            }
+
             if (!current_user_can('manage_woocommerce')) {
                 wp_send_json_error(
                     ['message' => __('You do not have permission to save these settings.', 'wallet-ready-gift-cards-for-woocommerce')],
@@ -1408,8 +1438,6 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
             }
 
             check_ajax_referer('wallregi_admin_save_settings', 'nonce');
-
-            require_once WALLREGI_PLUGIN_DIR . 'includes/class-wallregi-admin-settings-persistence.php';
 
             // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified above (check_ajax_referer).
             $tab = isset($_POST['settings_tab']) ? sanitize_text_field(wp_unslash($_POST['settings_tab'])) : '';
@@ -1428,20 +1456,25 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
             } elseif ('wallregi_wallet' === $tab) {
                 $result = wallregi_admin_settings_save_wallet_from_request($request);
             } else {
-                $wallregi_data_dir = WALLREGI_PLUGIN_DIR . 'backend/templates/settings/partials/settings-data/';
-                $wallregi_map = [
-                    'wallregi_general' => 'general-data.php',
-                    'wallregi_form' => 'form-data.php',
-                    'wallregi_templates' => 'pdf-data.php',
-                ];
-                $wallregi_file = $wallregi_map[$tab] ?? '';
-                if ('' === $wallregi_file || !file_exists($wallregi_data_dir . $wallregi_file)) {
-                    wp_send_json_error(
-                        ['message' => __('Invalid settings definition.', 'wallet-ready-gift-cards-for-woocommerce')],
-                        400
-                    );
+                $custom_result = apply_filters('wallregi_admin_settings_save_custom_tab', null, $tab, $request);
+                if (null !== $custom_result) {
+                    $result = $custom_result;
+                } else {
+                    $wallregi_data_dir = WALLREGI_PLUGIN_DIR . 'backend/templates/settings/partials/settings-data/';
+                    $wallregi_map = [
+                        'wallregi_general' => 'general-data.php',
+                        'wallregi_form' => 'form-data.php',
+                        'wallregi_templates' => 'pdf-data.php',
+                    ];
+                    $wallregi_file = $wallregi_map[$tab] ?? '';
+                    if ('' === $wallregi_file || !file_exists($wallregi_data_dir . $wallregi_file)) {
+                        wp_send_json_error(
+                            ['message' => __('Invalid settings definition.', 'wallet-ready-gift-cards-for-woocommerce')],
+                            400
+                        );
+                    }
+                    $result = wallregi_admin_settings_save_from_request($wallregi_data_dir . $wallregi_file, $request);
                 }
-                $result = wallregi_admin_settings_save_from_request($wallregi_data_dir . $wallregi_file, $request);
             }
 
             if (is_wp_error($result)) {
@@ -2664,4 +2697,19 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
     }
 }
 
-new WALLREGI_Gift_Card_Backend();
+WALLREGI_Gift_Card_Backend::get_instance();
+
+if (!function_exists('wallregi_ajax_admin_save_settings')) {
+    /**
+     * Global wrapper to trigger settings save programmatically or via AJAX.
+     *
+     * @param bool $programmatic Whether to run programmatically (saving all tabs into the database).
+     * @return bool|void
+     */
+    function wallregi_ajax_admin_save_settings($programmatic = true)
+    {
+        return WALLREGI_Gift_Card_Backend::get_instance()->wallregi_ajax_admin_save_settings($programmatic);
+    }
+}
+
+

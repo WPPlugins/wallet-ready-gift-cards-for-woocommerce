@@ -3,10 +3,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class WALLREGI_Cron_Schedule {
-
-    public function wallregi_corn_initialize() {
-
+class WALLREGI_Cron_Schedule
+{
+    public function wallregi_corn_initialize()
+    {
         // Register custom interval early
         add_filter('cron_schedules', [$this, 'wallregi_add_cron_interval']);
 
@@ -14,8 +14,8 @@ class WALLREGI_Cron_Schedule {
         add_action('init', [$this, 'wallregi_register_giftcard_cron_hook']);
     }
 
-    public function wallregi_register_giftcard_cron_hook() {
-
+    public function wallregi_register_giftcard_cron_hook()
+    {
         // Schedule the email handler
         if (!wp_next_scheduled('wallregi_cron_check_email_queue')) {
             wp_schedule_event(time(), 'every_five_minutes', 'wallregi_cron_check_email_queue');
@@ -30,16 +30,17 @@ class WALLREGI_Cron_Schedule {
     /**
      * Add custom interval
      */
-    public function wallregi_add_cron_interval($schedules) {
+    public function wallregi_add_cron_interval($schedules)
+    {
         $schedules['every_five_minutes'] = [
             'interval' => 300,
-            'display'  => __('Every 5 Minutes', 'wallet-ready-gift-cards-for-woocommerce'),
+            'display' => __('Every 5 Minutes', 'wallet-ready-gift-cards-for-woocommerce'),
         ];
 
         // Custom "daily" just for giftcard expiry — e.g. run every 86400 seconds (24 hours)
         $schedules['wallregi_daily_expiry'] = [
-            'interval' => 86400, // 24 hours
-            'display'  => __('Gift Card Expiry - Every 24 Hours', 'wallet-ready-gift-cards-for-woocommerce'),
+            'interval' => 86400,  // 24 hours
+            'display' => __('Gift Card Expiry - Every 24 Hours', 'wallet-ready-gift-cards-for-woocommerce'),
         ];
         return $schedules;
     }
@@ -47,15 +48,16 @@ class WALLREGI_Cron_Schedule {
     /**
      * Cron job callback: send gift card emails where preferred time has passed
      */
-    public function wallregi_cron_email_handler() {
+    public function wallregi_cron_email_handler()
+    {
         global $wpdb;
         $now = current_time('mysql');
-        
-        $query = "SELECT `giftcard_number` FROM %i
-            WHERE `email_status` = 0
-            AND `preferred_date_time` <= %s";
 
-        if ( function_exists( 'wallregi_giftcard_table_has_column' ) && wallregi_giftcard_table_has_column( 'delivery_channel' ) ) {
+        $query = 'SELECT `giftcard_number` FROM %i
+            WHERE `email_status` = 0
+            AND `preferred_date_time` <= %s';
+
+        if (function_exists('wallregi_giftcard_table_has_column') && wallregi_giftcard_table_has_column('delivery_channel')) {
             $query .= "
                 AND COALESCE( NULLIF( `delivery_channel`, '' ), 'email' ) IN ( 'email', 'both' )";
         }
@@ -93,13 +95,14 @@ class WALLREGI_Cron_Schedule {
          *
          * @param string $now MySQL datetime used for the queue cutoff.
          */
-        do_action( 'wallregi_cron_after_email_queue', $now );
+        do_action('wallregi_cron_after_email_queue', $now);
     }
 
     /**
      * Cron job callback: expire gift cards whose expiry date has passed
      */
-    public function wallregi_expire_giftcards_handler() {
+    public function wallregi_expire_giftcards_handler()
+    {
         global $wpdb;
         $today = current_time('Y-m-d');
 
@@ -120,7 +123,7 @@ class WALLREGI_Cron_Schedule {
                 $wpdb->update(
                     wallregi_giftcard_db_table_name(),
                     [
-                        'status'     => 'expired',
+                        'status' => 'expired',
                         'updated_at' => current_time('mysql'),
                     ],
                     ['id' => $card->id],
@@ -130,13 +133,14 @@ class WALLREGI_Cron_Schedule {
             }
         }
 
-        do_action( 'wallregi_after_expire_giftcards_cron' );
+        do_action('wallregi_after_expire_giftcards_cron');
     }
 
     /**
      * Cleanup: Unschedule on deactivation
      */
-    public static function deactivate_cron() {
+    public static function deactivate_cron()
+    {
         $cleared = wp_clear_scheduled_hook('wallregi_cron_check_email_queue');
         wp_clear_scheduled_hook('wallregi_cron_check_expired_giftcards');
     }
@@ -149,13 +153,10 @@ add_action('plugins_loaded', function () {
     }
 });
 
-
 // Handle email queue
-add_action('wallregi_cron_check_email_queue', function() {
-
+add_action('wallregi_cron_check_email_queue', function () {
     $schedule = new WALLREGI_Cron_Schedule();
     $schedule->wallregi_cron_email_handler();
-
 });
 
 // Handle expiration

@@ -1,11 +1,11 @@
 <?php
+
 /**
  * Internationalization (i18n) for GiftRocket (free plugin).
  *
  * @package Wallet_Ready_Gift_Cards_For_WooCommerce
  */
-
-if ( ! defined( 'ABSPATH' ) ) {
+if (!defined('ABSPATH')) {
 	exit;
 }
 
@@ -17,8 +17,9 @@ const WALLREGI_TEXT_DOMAIN = 'wallet-ready-gift-cards-for-woocommerce';
 /**
  * Register text domain loading on init (WordPress 6.7+ recommendation).
  */
-function wallregi_register_i18n() {
-	add_action( 'init', 'wallregi_load_textdomain', 0 );
+function wallregi_register_i18n()
+{
+	// add_action('init', 'wallregi_load_textdomain', 0);
 }
 
 /**
@@ -26,15 +27,16 @@ function wallregi_register_i18n() {
  *
  * Looks for: wp-content/plugins/{plugin}/languages/{domain}-{locale}.mo
  */
-function wallregi_load_textdomain() {
-	if ( ! defined( 'WALLREGI_PLUGIN_FILE' ) ) {
+function wallregi_load_textdomain()
+{
+	if (!defined('WALLREGI_PLUGIN_FILE')) {
 		return;
 	}
 
 	load_plugin_textdomain(
 		WALLREGI_TEXT_DOMAIN,
 		false,
-		dirname( plugin_basename( WALLREGI_PLUGIN_FILE ) ) . '/languages'
+		dirname(plugin_basename(WALLREGI_PLUGIN_FILE)) . '/languages'
 	);
 }
 
@@ -44,6 +46,7 @@ function wallregi_load_textdomain() {
  * @param string $text Text to translate.
  * @return string
  */
-function wallregi_translate( $text ) {
-	return __( $text, WALLREGI_TEXT_DOMAIN );
+function wallregi_translate($text)
+{
+	return __($text, WALLREGI_TEXT_DOMAIN);
 }

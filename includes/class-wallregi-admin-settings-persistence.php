@@ -557,3 +557,117 @@ function wallregi_wallet_save_connected_epass_credentials( $api_key, array $vali
 
 	return true;
 }
+
+/**
+ * Persist default settings into the database across all tabs and extensions.
+ *
+ * Safe to call on plugin activation (register_activation_hook) or programmatically:
+ * - Does not require nonces or $_POST.
+ * - Does not terminate execution via wp_send_json / wp_die.
+ * - Merges defaults into existing settings via wp_parse_args so user customization is never overwritten.
+ *
+ * @return true
+ */
+function wallregi_admin_save_all_default_settings() {
+	// if settings data already exists, don't overwrite it 
+
+	if( get_option( 'wallregi_settings' ) ) {
+		return true;
+	}
+
+
+	$wallregi_data_dir = defined( 'WALLREGI_PLUGIN_DIR' )
+		? WALLREGI_PLUGIN_DIR . 'backend/templates/settings/partials/settings-data/'
+		: plugin_dir_path( dirname( __FILE__ ) ) . 'backend/templates/settings/partials/settings-data/';
+
+	$data_files = [
+		$wallregi_data_dir . 'general-data.php',
+		$wallregi_data_dir . 'form-data.php',
+		$wallregi_data_dir . 'pdf-data.php',
+	];
+
+	$all_defaults = [];
+	foreach ( $data_files as $file ) {
+		if ( file_exists( $file ) ) {
+			$ctx = wallregi_admin_settings_bootstrap_from_data_file( $file );
+			if ( ! empty( $ctx['wallregi_defaults'] ) && is_array( $ctx['wallregi_defaults'] ) ) {
+				$all_defaults = array_merge( $all_defaults, $ctx['wallregi_defaults'] );
+			}
+		}
+	}
+
+	// 1. Save wallregi_settings (General, Form, Templates)
+	$existing_settings = get_option( 'wallregi_settings', [] );
+	if ( ! is_array( $existing_settings ) ) {
+		$existing_settings = [];
+	}
+	$merged_settings = wp_parse_args( $existing_settings, $all_defaults );
+	if ( function_exists( 'wallregi_strip_pro_only_settings' ) ) {
+		$merged_settings = wallregi_strip_pro_only_settings( $merged_settings );
+	}
+	update_option( 'wallregi_settings', $merged_settings );
+
+	// 2. Save wallregi_email_settings
+	$existing_email = get_option( 'wallregi_email_settings', [] );
+	if ( ! is_array( $existing_email ) ) {
+		$existing_email = [];
+	}
+	$email_defaults = wallregi_admin_settings_email_defaults();
+	update_option( 'wallregi_email_settings', wp_parse_args( $existing_email, $email_defaults ) );
+
+	// 3. Save wallregi_wallet_settings
+	$existing_wallet = get_option( 'wallregi_wallet_settings', [] );
+	if ( ! is_array( $existing_wallet ) ) {
+		$existing_wallet = [];
+	}
+	$wallet_defaults = wallregi_admin_settings_wallet_defaults();
+	update_option( 'wallregi_wallet_settings', wp_parse_args( $existing_wallet, $wallet_defaults ) );
+
+	// 4. Pro extension settings (if present)
+	if ( class_exists( 'WALLREGI_Pro_Transactions' ) ) {
+		$tx_existing = get_option( WALLREGI_Pro_Transactions::OPTION_KEY, [] );
+		$tx_defaults = WALLREGI_Pro_Transactions::get_defaults();
+		update_option(
+			WALLREGI_Pro_Transactions::OPTION_KEY,
+			wp_parse_args( is_array( $tx_existing ) ? $tx_existing : [], $tx_defaults )
+		);
+	}
+
+	if ( class_exists( 'WALLREGI_Pro_Expiry_Reminders' ) ) {
+		$reminders_existing = get_option( WALLREGI_Pro_Expiry_Reminders::OPTION_KEY, [] );
+		$reminders_defaults = WALLREGI_Pro_Expiry_Reminders::default_settings();
+		update_option(
+			WALLREGI_Pro_Expiry_Reminders::OPTION_KEY,
+			wp_parse_args( is_array( $reminders_existing ) ? $reminders_existing : [], $reminders_defaults ),
+			false
+		);
+	}
+
+	// 5. GTW extension settings (if present)
+	if ( class_exists( 'WALLREGI_GTW_API_Client' ) ) {
+		$gtw_existing = get_option( WALLREGI_GTW_API_Client::OPTION_KEY, [] );
+		$gtw_defaults = WALLREGI_GTW_API_Client::get_defaults();
+		update_option(
+			WALLREGI_GTW_API_Client::OPTION_KEY,
+			wp_parse_args( is_array( $gtw_existing ) ? $gtw_existing : [], $gtw_defaults )
+		);
+	}
+
+	// 6. SMS extension settings (if present)
+	if ( class_exists( 'WALLREGI_SMS_Provider_Registry' ) ) {
+		$sms_existing = get_option( 'wallregi_sms_settings', [] );
+		$sms_defaults = WALLREGI_SMS_Provider_Registry::get_settings();
+		update_option(
+			'wallregi_sms_settings',
+			wp_parse_args( is_array( $sms_existing ) ? $sms_existing : [], $sms_defaults ),
+			false
+		);
+	}
+
+	/**
+	 * Fires after default settings across all hubs/extensions have been persisted.
+	 */
+	do_action( 'wallregi_admin_save_settings_completed' );
+
+	return true;
+}

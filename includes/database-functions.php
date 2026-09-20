@@ -136,19 +136,18 @@ function wallregi_giftcard_scheduled_delivery_status_where_sql($filter)
 function wallregi_format_giftcard_admin_datetime($mysql_datetime)
 {
     $mysql_datetime = is_string($mysql_datetime) ? trim($mysql_datetime) : '';
-    if ('' === $mysql_datetime || '0000-00-00 00:00:00' === $mysql_datetime) {
+    if ('' === $mysql_datetime || '0000-00-00 00:00:00' === $mysql_datetime || '0000-00-00' === $mysql_datetime) {
         return '—';
     }
 
-    $timestamp = strtotime($mysql_datetime);
-    if (false === $timestamp) {
+    $format    = get_option('date_format') . ' ' . get_option('time_format');
+    $formatted = mysql2date($format, $mysql_datetime);
+
+    if (false === $formatted) {
         return $mysql_datetime;
     }
 
-    return wp_date(
-        get_option('date_format') . ' ' . get_option('time_format'),
-        $timestamp
-    );
+    return $formatted;
 }
 
 function wallregi_normalize_giftcard_preferred_datetime($raw)

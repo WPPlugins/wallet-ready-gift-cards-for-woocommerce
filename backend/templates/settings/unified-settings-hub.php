@@ -37,17 +37,22 @@ if (
 	} elseif ( 'wallregi_wallet' === $wallregi_dispatch_tab ) {
 		$wallregi_dispatch_result = wallregi_admin_settings_save_wallet_from_request( $wallregi_post_request );
 	} else {
-		$wallregi_data_dir = WALLREGI_PLUGIN_DIR . 'backend/templates/settings/partials/settings-data/';
-		$wallregi_map       = [
-			'wallregi_general'   => 'general-data.php',
-			'wallregi_form'      => 'form-data.php',
-			'wallregi_templates' => 'pdf-data.php',
-		];
-		$wallregi_file      = $wallregi_map[ $wallregi_dispatch_tab ] ?? '';
-		if ( '' === $wallregi_file ) {
-			wp_die( esc_html__( 'Invalid settings definition.', 'wallet-ready-gift-cards-for-woocommerce' ) );
+		$wallregi_custom_save = apply_filters( 'wallregi_admin_settings_save_custom_tab', null, $wallregi_dispatch_tab, $wallregi_post_request );
+		if ( null !== $wallregi_custom_save ) {
+			$wallregi_dispatch_result = $wallregi_custom_save;
+		} else {
+			$wallregi_data_dir = WALLREGI_PLUGIN_DIR . 'backend/templates/settings/partials/settings-data/';
+			$wallregi_map       = [
+				'wallregi_general'   => 'general-data.php',
+				'wallregi_form'      => 'form-data.php',
+				'wallregi_templates' => 'pdf-data.php',
+			];
+			$wallregi_file      = $wallregi_map[ $wallregi_dispatch_tab ] ?? '';
+			if ( '' === $wallregi_file ) {
+				wp_die( esc_html__( 'Invalid settings definition.', 'wallet-ready-gift-cards-for-woocommerce' ) );
+			}
+			$wallregi_dispatch_result = wallregi_admin_settings_save_from_request( $wallregi_data_dir . $wallregi_file, $wallregi_post_request );
 		}
-		$wallregi_dispatch_result = wallregi_admin_settings_save_from_request( $wallregi_data_dir . $wallregi_file, $wallregi_post_request );
 	}
 
 	if ( is_wp_error( $wallregi_dispatch_result ) ) {
@@ -143,6 +148,13 @@ $wallregi_hub_tabs = apply_filters(
 
 		// Google / Apple Wallet (placeholder panel; extend with options later).
 		include WALLREGI_PLUGIN_DIR . 'backend/templates/settings/partials/settings-ui/wallet-settings-ui.php';
+
+		/**
+		 * Render custom settings hub panels registered by Pro or add-on plugins.
+		 *
+		 * @param string $wallregi_active_tab_key Current active tab key.
+		 */
+		do_action( 'wallregi_settings_hub_panels', $wallregi_active_tab_key );
 		?>
 	</div>
 </div>

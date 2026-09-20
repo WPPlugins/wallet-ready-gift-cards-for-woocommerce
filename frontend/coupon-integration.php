@@ -51,9 +51,13 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
             add_action( 'wp_ajax_nopriv_wallregi_apply_giftcard_coupon', [$this, 'wallregi_apply_giftcard_coupon_callback'] );
 
             add_action('woocommerce_cart_calculate_fees', [$this, 'wallregi_apply_giftcards_discount'], 999);
+            add_action('woocommerce_after_calculate_totals', [$this, 'wallregi_clear_chosen_payment_method_for_zero_giftcard_cart'], 1000);
             add_filter('woocommerce_cart_totals_get_fees_from_cart_taxes', [$this, 'wallregi_zero_giftcard_fee_taxes'], 10, 3);
             add_action('woocommerce_checkout_create_order_fee_item', [$this, 'wallregi_fix_checkout_fee_item_taxes'], 10, 4);
             add_action('woocommerce_order_item_fee_after_calculate_taxes', [$this, 'wallregi_order_item_fee_after_calculate_taxes'], 10, 2);
+            add_action('woocommerce_order_after_calculate_totals', [$this, 'wallregi_restore_order_giftcard_fee_total'], 20, 2);
+            add_action('woocommerce_store_api_checkout_update_customer_from_request', [$this, 'wallregi_clear_store_api_payment_method_for_zero_giftcard_checkout'], 20, 2);
+            add_action('woocommerce_store_api_checkout_update_draft', [$this, 'wallregi_clear_store_api_payment_method_for_zero_giftcard_draft'], 20, 1);
 
             add_action( 'woocommerce_cart_loaded_from_session', 'wallregi_normalize_session_applied_giftcards', 5 );
 
@@ -618,6 +622,167 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                     $item->set_taxes( [ 'total' => [] ] );
                 }
             }
+        }
+
+        /**
+         * Check if an order/cart fee belongs to the wallet gift card payment line.
+         *
+         * @param string $fee_id   Fee identifier when available.
+         * @param string $fee_name Fee label/name.
+         * @return bool
+         */
+        private function wallregi_is_giftcard_fee_identifier( $fee_id, $fee_name ) {
+            $target_name = __( 'Gift card used', 'wallet-ready-gift-cards-for-woocommerce' );
+
+            return (
+                $fee_id === 'gift-card-used'
+                || $fee_id === 'wallregi_gift_card_used'
+                || strpos( $fee_id, 'gift-card' ) !== false
+                || strpos( $fee_id, 'wallregi' ) !== false
+                || $fee_name === $target_name
+                || sanitize_title( $fee_name ) === sanitize_title( $target_name )
+            );
+        }
+
+        /**
+         * Check whether the cart is fully covered by one or more wallet gift cards.
+         *
+         * @param WC_Cart|null $cart Cart instance to inspect.
+         * @return bool
+         */
+        private function wallregi_cart_is_zero_total_with_giftcard( $cart = null ) {
+            if ( ! function_exists( 'WC' ) || ! WC()->session ) {
+                return false;
+            }
+
+            $cart = $cart ?: ( WC()->cart ?: null );
+            if ( ! $cart || ! is_object( $cart ) || ! method_exists( $cart, 'get_total' ) ) {
+                return false;
+            }
+
+            $applied_giftcards = WC()->session->get( 'applied_giftcards', [] );
+            if ( ! is_array( $applied_giftcards ) || empty( $applied_giftcards ) ) {
+                return false;
+            }
+
+            return (float) $cart->get_total( 'edit' ) <= 0;
+        }
+
+        /**
+         * Remove any stale gateway selection when gift cards make the cart free.
+         */
+        private function wallregi_clear_chosen_payment_method_session() {
+            if ( ! function_exists( 'WC' ) || ! WC()->session ) {
+                return;
+            }
+
+            WC()->session->set( 'chosen_payment_method', '' );
+        }
+
+        /**
+         * Clear stale gateway selection during cart/checkout total recalculation.
+         *
+         * @param WC_Cart|null $cart Cart being recalculated.
+         */
+        public function wallregi_clear_chosen_payment_method_for_zero_giftcard_cart( $cart = null ) {
+            if ( ! $this->wallregi_cart_is_zero_total_with_giftcard( $cart ) ) {
+                return;
+            }
+
+            $this->wallregi_clear_chosen_payment_method_session();
+        }
+
+        /**
+         * Clear Store API draft checkout gateway state before the final place-order request.
+         *
+         * @param WP_REST_Request|null $request Store API request.
+         */
+        public function wallregi_clear_store_api_payment_method_for_zero_giftcard_draft( $request = null ) {
+            if ( ! $this->wallregi_cart_is_zero_total_with_giftcard() ) {
+                return;
+            }
+
+            if ( $request instanceof WP_REST_Request ) {
+                $request->set_param( 'payment_method', '' );
+            }
+
+            $this->wallregi_clear_chosen_payment_method_session();
+        }
+
+        /**
+         * WooCommerce caps negative order fees to the ex-tax product + shipping total.
+         * Gift cards are a payment method here, so a card that covers the tax-inclusive total
+         * must remain able to bring the order total to zero during Store API checkout.
+         *
+         * @param bool     $and_taxes Whether taxes were recalculated.
+         * @param WC_Order $order     Order being calculated.
+         */
+        public function wallregi_restore_order_giftcard_fee_total( $and_taxes, $order ) {
+            unset( $and_taxes );
+
+            if ( ! $order instanceof WC_Order ) {
+                return;
+            }
+
+            $delta = 0.0;
+
+            foreach ( $order->get_items( 'fee' ) as $item ) {
+                if ( ! is_a( $item, 'WC_Order_Item_Fee' ) ) {
+                    continue;
+                }
+
+                $fee_name = (string) $item->get_name();
+                if ( ! $this->wallregi_is_giftcard_fee_identifier( '', $fee_name ) ) {
+                    continue;
+                }
+
+                $requested_total = (float) $item->get_amount();
+                $current_total   = (float) $item->get_total();
+
+                if ( $requested_total >= 0 || $requested_total >= $current_total ) {
+                    continue;
+                }
+
+                $item->set_tax_status( 'none' );
+                $item->set_tax_class( '' );
+                $item->set_total( $requested_total );
+                $item->set_total_tax( 0 );
+                $item->set_taxes( [ 'total' => [] ] );
+
+                $delta += ( $requested_total - $current_total );
+            }
+
+            if ( 0.0 === $delta ) {
+                return;
+            }
+
+            $decimals = function_exists( 'wc_get_price_decimals' ) ? wc_get_price_decimals() : 2;
+            $order->set_total( max( 0, round( (float) $order->get_total() + $delta, $decimals ) ) );
+        }
+
+        /**
+         * Blocks checkout can keep a previously selected gateway in the request even after
+         * gift cards reduce the payable cart total to zero. Clear it before WooCommerce
+         * validates available gateways, otherwise the Store API can reject checkout with 400.
+         *
+         * @param WC_Customer     $customer Customer being updated.
+         * @param WP_REST_Request $request  Store API checkout request.
+         */
+        public function wallregi_clear_store_api_payment_method_for_zero_giftcard_checkout( $customer, $request ) {
+            unset( $customer );
+
+            if ( ! $request instanceof WP_REST_Request ) {
+                return;
+            }
+            if ( 'POST' !== $request->get_method() ) {
+                return;
+            }
+            if ( ! $this->wallregi_cart_is_zero_total_with_giftcard() ) {
+                return;
+            }
+
+            $request->set_param( 'payment_method', '' );
+            $this->wallregi_clear_chosen_payment_method_session();
         }
         
         /**
