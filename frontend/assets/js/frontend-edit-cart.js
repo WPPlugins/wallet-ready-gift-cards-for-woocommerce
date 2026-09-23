@@ -148,8 +148,18 @@ function wallregiBuildUploadTileHtml(uploadIconUrl) {
         </li>`;
     }
 
+    const dropTitle = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+        ? wp.i18n.__('Drop or Upload Your Image', 'wallet-ready-gift-cards-for-woocommerce')
+        : 'Drop or Upload Your Image';
+    const uploadAlt = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+        ? wp.i18n.__('cloud upload icon', 'wallet-ready-gift-cards-for-woocommerce')
+        : 'cloud upload icon';
+    const uploadAria = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+        ? wp.i18n.__('Upload custom gift card image', 'wallet-ready-gift-cards-for-woocommerce')
+        : 'Upload custom gift card image';
+
     return previewLi + `
-        <li class="wallregi_item wallregi_upload_image_item wallregi_drop_zone" title="Drop or Upload Your Image"
+        <li class="wallregi_item wallregi_upload_image_item wallregi_drop_zone" title="${dropTitle}"
             ondragover="wallregiHandleDragOverEnter(this, event)"
             ondragenter="wallregiHandleDragOverEnter(this, event)"
             ondragleave="wallregiHandleDragLeaveOrDrop(this, event)"
@@ -158,10 +168,10 @@ function wallregiBuildUploadTileHtml(uploadIconUrl) {
             <label class="wallregi_upload_label">
                 <figure class="wallregi_image_item wallregi_preview_container">
                     <div class="wallregi_icon">
-                        <img src="${uploadIconUrl}" alt="cloud upload icon">
+                        <img src="${uploadIconUrl}" alt="${uploadAlt}">
                     </div>
                 </figure>
-                <input onchange="wallregi_Handle_GiftCard_Image_Upload(this, event)" type="file" name="wallregi_upload_image" class="wallregi_upload_image" accept="image/*" aria-label="Upload custom gift card image">
+                <input onchange="wallregi_Handle_GiftCard_Image_Upload(this, event)" type="file" name="wallregi_upload_image" class="wallregi_upload_image" accept="image/*" aria-label="${uploadAria}">
             </label>
         </li>
     `;
@@ -767,9 +777,50 @@ function wallregiHandleUpdateGiftcardFormDataSubmit(event) {
     
 
     // Disable the button and show loading text/spinner
-    submitBtn.prop('disabled', true).html('<span class="spinner is-active" style="float:none;margin:0 5px 0 0;"></span> Updating...');
+    const updatingText = (typeof wallregi_ajax_object !== 'undefined' && wallregi_ajax_object.updating_text)
+        ? wallregi_ajax_object.updating_text
+        : ((typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+            ? wp.i18n.__('Updating...', 'wallet-ready-gift-cards-for-woocommerce')
+            : 'Updating...');
+    submitBtn.prop('disabled', true).html('<span class="spinner is-active" style="float:none;margin:0 5px 0 0;"></span> ' + updatingText);
 
     wallregiEnforceEditModalMessageLimit($modal.find('#edit_receiver_message, [name="receiver_message"]').first());
+
+    const editScheduleEl = $modal.find('[name="email_schedule"], #edit_email_schedule').first()[0];
+    const rawEditSchedule = editScheduleEl ? String(editScheduleEl.value || '').trim() : '';
+    let formattedEditSchedule = '';
+    if (rawEditSchedule) {
+        let editDate = null;
+        if (editScheduleEl && editScheduleEl._flatpickr && editScheduleEl._flatpickr.selectedDates && editScheduleEl._flatpickr.selectedDates.length > 0) {
+            editDate = editScheduleEl._flatpickr.selectedDates[0];
+        } else if (/(Z|[+-]\d{2}:?\d{2})$/i.test(rawEditSchedule)) {
+            formattedEditSchedule = rawEditSchedule;
+        } else {
+            const parsed = new Date(rawEditSchedule.replace(/-/g, '/'));
+            if (!isNaN(parsed.getTime())) {
+                editDate = parsed;
+            }
+        }
+        if (editDate && !isNaN(editDate.getTime())) {
+            const pad = (n) => String(n).padStart(2, '0');
+            const year = editDate.getFullYear();
+            const month = pad(editDate.getMonth() + 1);
+            const day = pad(editDate.getDate());
+            const hours = pad(editDate.getHours());
+            const minutes = pad(editDate.getMinutes());
+            const seconds = pad(editDate.getSeconds());
+
+            const offsetMinutes = -editDate.getTimezoneOffset();
+            const offsetSign = offsetMinutes >= 0 ? '+' : '-';
+            const absOffset = Math.abs(offsetMinutes);
+            const offsetH = pad(Math.floor(absOffset / 60));
+            const offsetM = pad(absOffset % 60);
+
+            formattedEditSchedule = `${year}-${month}-${day}T${hours}:${minutes}:${seconds}${offsetSign}${offsetH}:${offsetM}`;
+        } else if (!formattedEditSchedule) {
+            formattedEditSchedule = rawEditSchedule;
+        }
+    }
 
     const data = {
         action: 'wallregi_update_giftcard_data',
@@ -779,7 +830,7 @@ function wallregiHandleUpdateGiftcardFormDataSubmit(event) {
         receiver_email: $modal.find('[name="receiver_email"], #edit_receiver_email').first().val(),
         receiver_message: $modal.find('[name="receiver_message"], #edit_receiver_message').first().val(),
         sender_name: $modal.find('[name="sender_name"], #edit_sender_name').first().val(),
-        email_schedule: $modal.find('[name="email_schedule"], #edit_email_schedule').first().val(),
+        email_schedule: formattedEditSchedule,
         thumb_image_url:cartItemthumbUrl,
         giftcard_price: wallregiResolveEditModalGiftcardPrice(),
         ...wallregiCollectEditModalDeliveryPayload($modal),
@@ -804,15 +855,26 @@ function wallregiHandleUpdateGiftcardFormDataSubmit(event) {
                     location.reload();
                 }
             } else {
-                alert(response.data?.message || 'Something went wrong!');
+                const defaultErrMsg = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+                    ? wp.i18n.__('Something went wrong!', 'wallet-ready-gift-cards-for-woocommerce')
+                    : 'Something went wrong!';
+                alert(response.data?.message || defaultErrMsg);
             }
         },
         error: function () {
-            alert('AJAX request failed!');
+            const reqFailedMsg = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+                ? wp.i18n.__('AJAX request failed!', 'wallet-ready-gift-cards-for-woocommerce')
+                : 'AJAX request failed!';
+            alert(reqFailedMsg);
         },
         complete: function () {
             // Re-enable the button and restore original text
-            submitBtn.prop('disabled', false).text('Update');
+            const updateBtnText = (typeof wallregi_ajax_object !== 'undefined' && wallregi_ajax_object.update_text)
+                ? wallregi_ajax_object.update_text
+                : ((typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+                    ? wp.i18n.__('Update', 'wallet-ready-gift-cards-for-woocommerce')
+                    : 'Update');
+            submitBtn.prop('disabled', false).text(updateBtnText);
         }
     });
 }

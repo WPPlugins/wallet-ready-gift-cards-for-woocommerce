@@ -343,11 +343,26 @@ function wallregiGiftCardManualPriceKeyUp(inputItem) {
     });
 
     if (manualAmount > maxAmount) {
-      errorDiv.text(`Maximum allowed amount is ${maxAmount}. Value adjusted.`);
+      const maxMsgTemplate = (typeof wallregi_ajax_object !== 'undefined' && wallregi_ajax_object.validation_messages && wallregi_ajax_object.validation_messages.maxAmount)
+        ? wallregi_ajax_object.validation_messages.maxAmount
+        : ((typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+          ? wp.i18n.__('Maximum allowed amount is %s. Value adjusted.', 'wallet-ready-gift-cards-for-woocommerce')
+          : 'Maximum allowed amount is %s. Value adjusted.');
+      errorDiv.text(maxMsgTemplate.replace('%s', maxAmount));
     } else if (manualAmount < minAmount) {
-      errorDiv.text(`Minimum allowed amount is ${minAmount}. Value adjusted.`);
+      const minMsgTemplate = (typeof wallregi_ajax_object !== 'undefined' && wallregi_ajax_object.validation_messages && wallregi_ajax_object.validation_messages.minAmount)
+        ? wallregi_ajax_object.validation_messages.minAmount
+        : ((typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+          ? wp.i18n.__('Minimum allowed amount is %s. Value adjusted.', 'wallet-ready-gift-cards-for-woocommerce')
+          : 'Minimum allowed amount is %s. Value adjusted.');
+      errorDiv.text(minMsgTemplate.replace('%s', minAmount));
     } else {
-      errorDiv.text(`Please enter a valid number.`);
+      const invalidNumMsg = (typeof wallregi_ajax_object !== 'undefined' && wallregi_ajax_object.validation_messages && wallregi_ajax_object.validation_messages.invalidNumber)
+        ? wallregi_ajax_object.validation_messages.invalidNumber
+        : ((typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+          ? wp.i18n.__('Please enter a valid number.', 'wallet-ready-gift-cards-for-woocommerce')
+          : 'Please enter a valid number.');
+      errorDiv.text(invalidNumMsg);
     }
 
     inputField.parent().append(errorDiv);
@@ -459,7 +474,12 @@ jQuery(document).ready(function ($) {
       if (currentVal < max) {
         $qtyInput.val(currentVal + 1).trigger("change");
       } else {
-        alert("Maximum quantity allowed is " + max + ".");
+        const maxQtyTemplate = (typeof wallregi_ajax_object !== 'undefined' && wallregi_ajax_object.validation_messages && wallregi_ajax_object.validation_messages.maxQuantity)
+          ? wallregi_ajax_object.validation_messages.maxQuantity
+          : ((typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+            ? wp.i18n.__('Maximum quantity allowed is %s.', 'wallet-ready-gift-cards-for-woocommerce')
+            : 'Maximum quantity allowed is %s.');
+        alert(maxQtyTemplate.replace('%s', max));
       }
     } else if ($(this).hasClass("minus_btn")) {
       if (currentVal > min) {
@@ -480,7 +500,12 @@ jQuery(document).ready(function ($) {
       quantity = min;
       input.val(quantity);
     } else if (quantity > max) {
-      alert("You cannot select more than " + max + " gift cards.");
+      const maxCardsTemplate = (typeof wallregi_ajax_object !== 'undefined' && wallregi_ajax_object.validation_messages && wallregi_ajax_object.validation_messages.maxCardsLimit)
+        ? wallregi_ajax_object.validation_messages.maxCardsLimit
+        : ((typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+          ? wp.i18n.__('You cannot select more than %s gift cards.', 'wallet-ready-gift-cards-for-woocommerce')
+          : 'You cannot select more than %s gift cards.');
+      alert(maxCardsTemplate.replace('%s', max));
       quantity = max;
       input.val(quantity);
     }
@@ -721,12 +746,50 @@ function wallregiGiftcardFormValidation(form) {
     const skipReceiverForm =
       checkoutReceiverSource === 'billing' || checkoutReceiverSource === 'shipping';
 
+    const scheduleInputEl = senderEmailScheduleFields[i];
+    const rawScheduleVal  = scheduleInputEl?.value ? String(scheduleInputEl.value).trim() : '';
+    let formattedSchedule = '';
+
+    if (rawScheduleVal) {
+      let scheduleDate = null;
+      if (scheduleInputEl && scheduleInputEl._flatpickr && scheduleInputEl._flatpickr.selectedDates && scheduleInputEl._flatpickr.selectedDates.length > 0) {
+        scheduleDate = scheduleInputEl._flatpickr.selectedDates[0];
+      } else if (/(Z|[+-]\d{2}:?\d{2})$/i.test(rawScheduleVal)) {
+        formattedSchedule = rawScheduleVal;
+      } else {
+        const parsed = new Date(rawScheduleVal.replace(/-/g, '/'));
+        if (!isNaN(parsed.getTime())) {
+          scheduleDate = parsed;
+        }
+      }
+
+      if (scheduleDate && !isNaN(scheduleDate.getTime())) {
+        const pad = (n) => String(n).padStart(2, '0');
+        const year = scheduleDate.getFullYear();
+        const month = pad(scheduleDate.getMonth() + 1);
+        const day = pad(scheduleDate.getDate());
+        const hours = pad(scheduleDate.getHours());
+        const minutes = pad(scheduleDate.getMinutes());
+        const seconds = pad(scheduleDate.getSeconds());
+
+        const offsetMinutes = -scheduleDate.getTimezoneOffset();
+        const offsetSign = offsetMinutes >= 0 ? '+' : '-';
+        const absOffset = Math.abs(offsetMinutes);
+        const offsetH = pad(Math.floor(absOffset / 60));
+        const offsetM = pad(absOffset % 60);
+
+        formattedSchedule = `${year}-${month}-${day}T${hours}:${minutes}:${seconds}${offsetSign}${offsetH}:${offsetM}`;
+      } else if (!formattedSchedule) {
+        formattedSchedule = rawScheduleVal;
+      }
+    }
+
     let singleGiftcardData = {
       receiverName: receiverNameFields[i]?.value || '',
       receiverEmail: receiverEmailFields[i]?.value || '',
       receiverMessage: receiverMessageFields[i]?.value || '',
       senderName: senderNameFields[i]?.value || '',
-      emailSchedule: senderEmailScheduleFields[i]?.value || '',
+      emailSchedule: formattedSchedule,
       productId: productIdFields[i]?.value || '',
       giftcardPrice: giftcardPriceFields[i]?.value || '',
       giftcardImage: giftcardImageFields[i]?.value || '',
@@ -949,7 +1012,10 @@ function wallregiFormDataAjaxHandler(giftcardData, form) {
 
       form.reset();
     } else {
-      const errText = (data && data.message) ? data.message : 'Unknown error';
+      const defaultUnknownErr = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+        ? wp.i18n.__('Unknown error', 'wallet-ready-gift-cards-for-woocommerce')
+        : 'Unknown error';
+      const errText = (data && data.message) ? data.message : defaultUnknownErr;
       if (showErrorMgs) {
         showErrorMgs.innerHTML = '';
         const errSpan = document.createElement('span');
@@ -959,7 +1025,12 @@ function wallregiFormDataAjaxHandler(giftcardData, form) {
         showErrorMgs.appendChild(errSpan);
         showErrorMgs.style.cssText = 'display: block; margin-top: 15px;';
       } else {
-        alert('Something went wrong: ' + errText);
+        const somethingWentWrongTemplate = (typeof wallregi_ajax_object !== 'undefined' && wallregi_ajax_object.validation_messages && wallregi_ajax_object.validation_messages.somethingWentWrong)
+          ? wallregi_ajax_object.validation_messages.somethingWentWrong
+          : ((typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+            ? wp.i18n.__('Something went wrong: %s', 'wallet-ready-gift-cards-for-woocommerce')
+            : 'Something went wrong: %s');
+        alert(somethingWentWrongTemplate.replace('%s', errText));
       }
     }
   })
@@ -967,7 +1038,12 @@ function wallregiFormDataAjaxHandler(giftcardData, form) {
     submitButton.disabled = false;
     submitButton.innerHTML = `<span>${defaultSubmitText}</span>`;
     console.error("AJAX error:", error);
-    alert("An unexpected error occurred. Please try again.");
+    const unexpectedErrMsg = (typeof wallregi_ajax_object !== 'undefined' && wallregi_ajax_object.validation_messages && wallregi_ajax_object.validation_messages.unexpectedError)
+      ? wallregi_ajax_object.validation_messages.unexpectedError
+      : ((typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+        ? wp.i18n.__('An unexpected error occurred. Please try again.', 'wallet-ready-gift-cards-for-woocommerce')
+        : 'An unexpected error occurred. Please try again.');
+    alert(unexpectedErrMsg);
   });
 }
 

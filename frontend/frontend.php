@@ -193,10 +193,13 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
             wp_enqueue_script(
                 'wallregi_frontend_edit_cart_script',
                 WALLREGI_PLUGIN_URL . 'frontend/assets/js/frontend-edit-cart.js',
-                ['jquery'],
+                ['jquery', 'wp-i18n'],
                 WALLREGI_VERSION,
                 true
             );
+            if (function_exists('wp_set_script_translations')) {
+                wp_set_script_translations('wallregi_frontend_edit_cart_script', 'wallet-ready-gift-cards-for-woocommerce');
+            }
 
             wp_enqueue_script(
                 'wallregi_coupon_integration_script',
@@ -209,10 +212,10 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
             // Get settings with defaults
             $wallregi_settings = get_option('wallregi_settings', []);
             $wallregi_defaults = [
-                'valid_mgs_receiver' => 'Receiver Name is required.',
-                'valid_mgs_receiver_email' => 'Receiver Email is required.',
-                'valid_mgs_sender' => 'Sender Name is required.',
-                'invalid_email' => 'Enter a valid email address.',
+                'valid_mgs_receiver' => __('Receiver Name is required.', 'wallet-ready-gift-cards-for-woocommerce'),
+                'valid_mgs_receiver_email' => __('Receiver Email is required.', 'wallet-ready-gift-cards-for-woocommerce'),
+                'valid_mgs_sender' => __('Sender Name is required.', 'wallet-ready-gift-cards-for-woocommerce'),
+                'invalid_email' => __('Enter a valid email address.', 'wallet-ready-gift-cards-for-woocommerce'),
                 'giftcard_hseparator' => '-',
             ];
             $wallregi_settings = wp_parse_args($wallregi_settings, $wallregi_defaults);
@@ -223,8 +226,8 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                 'nonce' => wp_create_nonce('wallregi_nonce'),
                 'cart_url' => wc_get_cart_url(),
                 'upload_icon_url' => esc_url(WALLREGI_PLUGIN_URL . 'frontend/assets/cloud-upload.svg'),
-                'currency_position' => get_option('woocommerce_currency_pos'),
-                'currency_symbol' => get_woocommerce_currency_symbol(),
+                'currency_position' => get_option('woocommerce_currency_pos', 'left'),
+                'currency_symbol' => wallregi_get_currency_symbol(),
                 'currency_decimals' => function_exists('wc_get_price_decimals') ? wc_get_price_decimals() : 2,
                 'decimal_separator' => function_exists('wc_get_price_decimal_separator') ? wc_get_price_decimal_separator() : '.',
                 'thousand_separator' => function_exists('wc_get_price_thousand_separator') ? wc_get_price_thousand_separator() : ',',
@@ -233,16 +236,25 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                 'is_checkout_edit_enabled' => $this->wallregi_is_checkout_edit_enabled(),
                 'is_user_logged_in' => is_user_logged_in(),
                 'processing_text' => __('Processing...', 'wallet-ready-gift-cards-for-woocommerce'),
+                'updating_text' => __('Updating...', 'wallet-ready-gift-cards-for-woocommerce'),
+                'update_text' => __('Update', 'wallet-ready-gift-cards-for-woocommerce'),
                 'submit_text' => __('Submit', 'wallet-ready-gift-cards-for-woocommerce'),
                 'submit_btn_text' => !empty($wallregi_settings['submit_btn_text']) ? __($wallregi_settings['submit_btn_text'], 'wallet-ready-gift-cards-for-woocommerce') : __('Add to cart', 'wallet-ready-gift-cards-for-woocommerce'),
                 'enter_valid_amount' => __('Please enter a valid gift card amount to continue.', 'wallet-ready-gift-cards-for-woocommerce'),
                 'validation_messages' => [
-                    'receiverName' => $wallregi_settings['valid_mgs_receiver'],
-                    'receiverEmail' => $wallregi_settings['valid_mgs_receiver_email'],
-                    'senderName' => $wallregi_settings['valid_mgs_sender'],
-                    'invalidEmail' => $wallregi_settings['invalid_email'],
+                    'receiverName' => !empty($wallregi_settings['valid_mgs_receiver']) ? __($wallregi_settings['valid_mgs_receiver'], 'wallet-ready-gift-cards-for-woocommerce') : __('Receiver Name is required.', 'wallet-ready-gift-cards-for-woocommerce'),
+                    'receiverEmail' => !empty($wallregi_settings['valid_mgs_receiver_email']) ? __($wallregi_settings['valid_mgs_receiver_email'], 'wallet-ready-gift-cards-for-woocommerce') : __('Receiver Email is required.', 'wallet-ready-gift-cards-for-woocommerce'),
+                    'senderName' => !empty($wallregi_settings['valid_mgs_sender']) ? __($wallregi_settings['valid_mgs_sender'], 'wallet-ready-gift-cards-for-woocommerce') : __('Sender Name is required.', 'wallet-ready-gift-cards-for-woocommerce'),
+                    'invalidEmail' => !empty($wallregi_settings['invalid_email']) ? __($wallregi_settings['invalid_email'], 'wallet-ready-gift-cards-for-woocommerce') : __('Enter a valid email address.', 'wallet-ready-gift-cards-for-woocommerce'),
                     'separatorText' => $wallregi_settings['giftcard_hseparator'],
                     'validGiftCardAmount' => __('Please enter a valid gift card amount to continue.', 'wallet-ready-gift-cards-for-woocommerce'),
+                    'maxAmount' => __('Maximum allowed amount is %s. Value adjusted.', 'wallet-ready-gift-cards-for-woocommerce'),
+                    'minAmount' => __('Minimum allowed amount is %s. Value adjusted.', 'wallet-ready-gift-cards-for-woocommerce'),
+                    'invalidNumber' => __('Please enter a valid number.', 'wallet-ready-gift-cards-for-woocommerce'),
+                    'maxQuantity' => __('Maximum quantity allowed is %s.', 'wallet-ready-gift-cards-for-woocommerce'),
+                    'maxCardsLimit' => __('You cannot select more than %s gift cards.', 'wallet-ready-gift-cards-for-woocommerce'),
+                    'unexpectedError' => __('An unexpected error occurred. Please try again.', 'wallet-ready-gift-cards-for-woocommerce'),
+                    'somethingWentWrong' => __('Something went wrong: %s', 'wallet-ready-gift-cards-for-woocommerce'),
                 ],
                 'checkout_receiver_modal_notice' => [
                     'billing' => __('Recipient details are taken from your billing address at checkout and cannot be edited here.', 'wallet-ready-gift-cards-for-woocommerce'),
@@ -629,7 +641,7 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                                 <label class="wallregi_price_edit_heading">
                                     <?php
                                     esc_html_e('Gift card amount', 'wallet-ready-gift-cards-for-woocommerce');
-                                    echo ' ( ' . esc_html(get_woocommerce_currency_symbol()) . ') :';
+                                    echo ' ( ' . esc_html(wallregi_get_currency_symbol()) . ') :';
                                     ?>
                                 </label>
                                 <span id="edit_giftcard_price"></span>
@@ -641,7 +653,7 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                                     </ul>
                                     <div class="wallregi_manual_price_item" style="display: none;">
                                         <div class="wallregi_custom_price_wraper">
-                                            <input placeholder="<?php echo esc_attr('(' . get_woocommerce_currency_symbol() . ') ' . $wallregi_settings['manual_price_placeholder']); ?>" type="number" name="wallregi_custom_price[]" data-min="<?php echo esc_attr($wallregi_settings['min_cprice']); ?>" data-max="<?php echo esc_attr($wallregi_settings['max_cprice']); ?>" onclick="wallregiEditGiftCardManualPriceEnable(this)" onfocusout="wallregiEditGiftCardManualPriceFocusOut(this)" onkeyup="wallregiEditGiftCardManualPriceKeyUp(this)" class="wallregi_edit_input wallregi_cprice_input_field">
+                                            <input placeholder="<?php echo esc_attr('(' . wallregi_get_currency_symbol() . ') ' . $wallregi_settings['manual_price_placeholder']); ?>" type="number" name="wallregi_custom_price[]" data-min="<?php echo esc_attr($wallregi_settings['min_cprice']); ?>" data-max="<?php echo esc_attr($wallregi_settings['max_cprice']); ?>" onclick="wallregiEditGiftCardManualPriceEnable(this)" onfocusout="wallregiEditGiftCardManualPriceFocusOut(this)" onkeyup="wallregiEditGiftCardManualPriceKeyUp(this)" class="wallregi_edit_input wallregi_cprice_input_field">
                                         </div>
                                     </div>
                                 </div>
@@ -1427,6 +1439,19 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                     // Hook for create pass in epasscard plugin
                     do_action('wallregi_giftcard_created', $giftcard_id, 'create_giftcard');
                     $giftCardProcessed = true;
+
+                    // Deliver immediately if no future schedule, or schedule exact event if future date-time was chosen
+                    if (function_exists('wallregi_is_giftcard_scheduled_for_future') && wallregi_is_giftcard_scheduled_for_future($email_schedule)) {
+                        if (function_exists('wallregi_schedule_giftcard_delivery_event')) {
+                            wallregi_schedule_giftcard_delivery_event($email_schedule);
+                        }
+                    } else {
+                        // Instant delivery on checkout/payment completion
+                        if (function_exists('wallregi_send_giftcard_email_function')) {
+                            wallregi_send_giftcard_email_function($giftcard_coupon);
+                        }
+                        do_action('wallregi_immediate_giftcard_delivery', $giftcard_coupon, $giftcard_id);
+                    }
                 }
 
                 // Mark order as processed to prevent multiple executions

@@ -90,7 +90,10 @@
 		if (!orderId || !code) {
 			return;
 		}
-		if (!window.confirm('Remove gift card ' + code + ' from this order and restore its balance?')) {
+		var confirmMsg = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.sprintf === 'function' && typeof wp.i18n.__ === 'function')
+			? wp.i18n.sprintf(wp.i18n.__('Remove gift card %s from this order and restore its balance?', 'wallet-ready-gift-cards-for-woocommerce'), code)
+			: ('Remove gift card ' + code + ' from this order and restore its balance?');
+		if (!window.confirm(confirmMsg)) {
 			return;
 		}
 		showMsg($wrap, cfg.strings.working, 'info');

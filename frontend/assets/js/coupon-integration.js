@@ -262,7 +262,10 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (!json.success) {
-          const msg = (json.data && json.data.message) ? json.data.message : 'Something went wrong.';
+          const fallbackMsg = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+            ? wp.i18n.__('Something went wrong.', 'wallet-ready-gift-cards-for-woocommerce')
+            : 'Something went wrong.';
+          const msg = (json.data && json.data.message) ? json.data.message : fallbackMsg;
           if (modalFeedback && typeof modalFeedback.onModalError === 'function') {
             modalFeedback.onModalError(msg);
           } else {

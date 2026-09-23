@@ -54,7 +54,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     return;
                 }
                 if (typeof wallregi_dashboard_obj === 'undefined' || !wallregi_dashboard_obj.ajaxurl || !wallregi_dashboard_obj.nonce) {
-                    window.alert('Dashboard script configuration is missing. Reload the page and try again.');
+                    var configMissingMsg = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+                        ? wp.i18n.__('Dashboard script configuration is missing. Reload the page and try again.', 'wallet-ready-gift-cards-for-woocommerce')
+                        : 'Dashboard script configuration is missing. Reload the page and try again.';
+                    window.alert(configMissingMsg);
                     return;
                 }
                 const strings = wallregi_dashboard_obj.strings ? wallregi_dashboard_obj.strings : {};
@@ -397,10 +400,17 @@ jQuery(document).ready(function ($) {
             return;
         }
 
+        var mediaTitle = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+            ? wp.i18n.__('Select Background Image', 'wallet-ready-gift-cards-for-woocommerce')
+            : 'Select Background Image';
+        var mediaBtnText = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+            ? wp.i18n.__('Use this image', 'wallet-ready-gift-cards-for-woocommerce')
+            : 'Use this image';
+
         mediaUploader = wp.media({
-            title: 'Select Background Image',
+            title: mediaTitle,
             button: {
-                text: 'Use this image'
+                text: mediaBtnText
             },
             multiple: false
         });
@@ -494,11 +504,17 @@ function wallregiInitializeGiftCardBulkActions() {
 
         // If none checked, alert and stop
         if (checkedItems.length === 0) {
-            alert("Please select at least one gift card to delete.");
+            var selectGiftCardMsg = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+                ? wp.i18n.__('Please select at least one gift card to delete.', 'wallet-ready-gift-cards-for-woocommerce')
+                : 'Please select at least one gift card to delete.';
+            alert(selectGiftCardMsg);
             return;
         }
         if (bulkActionSelect.value !== 'wallregi_delete') {
-            alert('Please select "Delete" from the bulk actions dropdown.');
+            var selectDeleteMsg = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+                ? wp.i18n.__('Please select "Delete" from the bulk actions dropdown.', 'wallet-ready-gift-cards-for-woocommerce')
+                : 'Please select "Delete" from the bulk actions dropdown.';
+            alert(selectDeleteMsg);
             return;
         }
 
@@ -506,7 +522,10 @@ function wallregiInitializeGiftCardBulkActions() {
         const ids = checkedItems.map(cb => cb.value);
 
         if (ids.length === 0) return;
-        if (!confirm(`Are you sure you want to delete ${ids.length} gift card(s)? This cannot be undone.`)) {
+        var confirmDeleteMsg = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.sprintf === 'function' && typeof wp.i18n.__ === 'function')
+            ? wp.i18n.sprintf(wp.i18n.__('Are you sure you want to delete %d gift card(s)? This cannot be undone.', 'wallet-ready-gift-cards-for-woocommerce'), ids.length)
+            : `Are you sure you want to delete ${ids.length} gift card(s)? This cannot be undone.`;
+        if (!confirm(confirmDeleteMsg)) {
             return;
         }
 
@@ -567,12 +586,18 @@ function wallregiInitializeGiftCardBulkActions() {
                     location.reload();
 
                 } else {
-                    alert(data.data.message || 'Something went wrong.');
+                    var defaultErr = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+                        ? wp.i18n.__('Something went wrong.', 'wallet-ready-gift-cards-for-woocommerce')
+                        : 'Something went wrong.';
+                    alert(data.data.message || defaultErr);
                 }
                 
             })
             .catch(() => {
-                alert('Network error, please try again.');
+                var netErrMsg = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+                    ? wp.i18n.__('Network error, please try again.', 'wallet-ready-gift-cards-for-woocommerce')
+                    : 'Network error, please try again.';
+                alert(netErrMsg);
             })
             .finally(()=>{
                 loadingSpinner.remove();
@@ -625,7 +650,10 @@ function wallregiDownloadPDF(element, event) {
 
     const giftcode = element.getAttribute('data-giftcode');
     if (!giftcode) {
-        alert('Gift code not found.');
+        var notFoundMsg = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+            ? wp.i18n.__('Gift code not found.', 'wallet-ready-gift-cards-for-woocommerce')
+            : 'Gift code not found.';
+        alert(notFoundMsg);
         return;
     }
 

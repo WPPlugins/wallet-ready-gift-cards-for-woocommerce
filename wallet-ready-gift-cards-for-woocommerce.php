@@ -11,7 +11,7 @@
  * Requires at least:  6.5
  * Requires PHP:       8.1
  * Tested up to:       7.0
- * Version:            1.1.0
+ * Version:            1.1.1
  */
 
 // Exit if accessed directly
@@ -24,7 +24,7 @@ if (!defined('WALLREGI_PLUGIN_FILE')) {
 }
 
 if (!defined('WALLREGI_VERSION')) {
-    define('WALLREGI_VERSION', '1.1.0');
+    define('WALLREGI_VERSION', '1.1.1');
 }
 
 if (!defined('WALLREGI_PLUGIN_DIR')) {
@@ -259,7 +259,7 @@ if (wallregi_is_woocommerce_active()) {
                         <label class="wallregi_price_edit_heading">
                         <?php
                         esc_html_e('Giftcard Price', 'wallet-ready-gift-cards-for-woocommerce');
-                        echo ' ( ' . esc_html(get_woocommerce_currency_symbol()) . ') :';
+                        echo ' ( ' . esc_html(wallregi_get_currency_symbol()) . ') :';
                         ?>
                         </label>
                         <span id="edit_giftcard_price" > </span>
@@ -271,7 +271,7 @@ if (wallregi_is_woocommerce_active()) {
                             </ul>
                             <div class="wallregi_manual_price_item" style="display: none;">
                                 <div class="wallregi_custom_price_wraper">
-                                    <input placeholder="<?php echo esc_attr('(' . get_woocommerce_currency_symbol() . ') ' . $wallregi_settings['manual_price_placeholder']); ?>" type="number" name="wallregi_custom_price[]" data-min="<?php echo esc_attr($wallregi_settings['min_cprice']); ?>" data-max="<?php echo esc_attr($wallregi_settings['max_cprice']); ?>" onclick="wallregiEditGiftCardManualPriceEnable(this)" onfocusout="wallregiEditGiftCardManualPriceFocusOut(this)" onkeyup="wallregiEditGiftCardManualPriceKeyUp(this)" class="wallregi_edit_input wallregi_cprice_input_field">
+                                    <input placeholder="<?php echo esc_attr('(' . wallregi_get_currency_symbol() . ') ' . $wallregi_settings['manual_price_placeholder']); ?>" type="number" name="wallregi_custom_price[]" data-min="<?php echo esc_attr($wallregi_settings['min_cprice']); ?>" data-max="<?php echo esc_attr($wallregi_settings['max_cprice']); ?>" onclick="wallregiEditGiftCardManualPriceEnable(this)" onfocusout="wallregiEditGiftCardManualPriceFocusOut(this)" onkeyup="wallregiEditGiftCardManualPriceKeyUp(this)" class="wallregi_edit_input wallregi_cprice_input_field">
                                 </div>
                             </div>
                         </div>

@@ -191,11 +191,11 @@ $wallregi_gift_cards = $wpdb->get_results(
                             </td>
                             <td class="balance column-balance" data-colname="balance">
                                 <span class="wallregi_giftcard_price"><?php echo esc_html($wallregi_gift_card['current_amount']); ?></span>
-                                <span class="wallregi_currency_symbol"><?php echo esc_html(get_woocommerce_currency_symbol()); ?></span>
+                                <span class="wallregi_currency_symbol"><?php echo esc_html(wallregi_get_currency_symbol()); ?></span>
                             </td>
                             <td class="redeem column-redeem" data-colname="redeem">
                                 <span class="wallregi_redeem_amout"><?php echo esc_html($wallregi_gift_card['total_redeem']); ?></span>
-                                <span class="wallregi_currency_symbol"><?php echo esc_html(get_woocommerce_currency_symbol()); ?></span>
+                                <span class="wallregi_currency_symbol"><?php echo esc_html(wallregi_get_currency_symbol()); ?></span>
                             </td>
                             <td class="expiration column-expiration" data-colname="expire on">
                             <?php 

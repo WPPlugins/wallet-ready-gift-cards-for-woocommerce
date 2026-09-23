@@ -99,7 +99,10 @@
                 return response.json();
             }).then(function (json) {
                 if (!json.success) {
-                    throw new Error((json.data && json.data.message) ? json.data.message : 'Preview failed');
+                    var defaultFail = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+                        ? wp.i18n.__('Preview failed', 'wallet-ready-gift-cards-for-woocommerce')
+                        : 'Preview failed';
+                    throw new Error((json.data && json.data.message) ? json.data.message : defaultFail);
                 }
                 return json.data;
             });
@@ -657,10 +660,14 @@
                 || $('#edit_giftcard_image_preview').attr('src')
                 || '';
 
+            const defaultUpdateText = labels.update || ((typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+                ? wp.i18n.__('Update', 'wallet-ready-gift-cards-for-woocommerce')
+                : 'Update');
+
             submitBtn.prop('disabled', true).text(labels.updating || 'Updating...');
 
             if (typeof window.wallregiValidateEditModalDeliveryFields === 'function' && !window.wallregiValidateEditModalDeliveryFields()) {
-                submitBtn.prop('disabled', false).text('Update');
+                submitBtn.prop('disabled', false).text(defaultUpdateText);
                 return;
             }
 
@@ -697,7 +704,7 @@
             }).catch(function (error) {
                 alert(getErrorMessage(error));
             }).finally(function () {
-                submitBtn.prop('disabled', false).text('Update');
+                submitBtn.prop('disabled', false).text(defaultUpdateText);
             });
         });
     }

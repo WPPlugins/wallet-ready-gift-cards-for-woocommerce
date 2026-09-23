@@ -82,7 +82,7 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
                         'wallregi_blocks_settings',
                         [
                         'namespace'      => self::NAMESPACE,
-                        'currencySymbol' => get_woocommerce_currency_symbol(),
+                        'currencySymbol' => wallregi_get_currency_symbol(),
                         'isCartEditEnabled' => $this->wallregi_is_cart_edit_enabled(),
                         'isCheckoutEditEnabled' => $this->wallregi_is_checkout_edit_enabled(),
                         'labels'         => [

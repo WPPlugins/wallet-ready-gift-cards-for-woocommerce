@@ -112,7 +112,7 @@ function wallregi_welcome_content() {
                            value="<?php echo esc_attr(get_option('admin_email')); ?>"
                            class="wallregi-input"
                            required
-                           placeholder="Enter your email address">
+                           placeholder="<?php esc_attr_e('Enter your email address', 'wallet-ready-gift-cards-for-woocommerce'); ?>">
                     <p style="font-size: 12px; color: #6c757d; margin-top: 5px;">
                         <?php esc_html_e('This email will be used for notifying to you.', 'wallet-ready-gift-cards-for-woocommerce'); ?>
                     </p>

@@ -82,10 +82,17 @@ jQuery(document).ready(function ($) {
             return;
         }
 
+        var frameTitle = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+            ? wp.i18n.__('Select or Upload Image', 'wallet-ready-gift-cards-for-woocommerce')
+            : 'Select or Upload Image';
+        var frameBtnText = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+            ? wp.i18n.__('Use this image', 'wallet-ready-gift-cards-for-woocommerce')
+            : 'Use this image';
+
         frame = wp.media({
-            title: 'Select or Upload Image',
+            title: frameTitle,
             button: {
-                text: 'Use this image'
+                text: frameBtnText
             },
             multiple: false
         });

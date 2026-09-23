@@ -34,16 +34,16 @@ if (isset($_GET['_wpnonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($
 // phpcs:ignore
 $wallregi_gift_card      = $wallregi_gift_card ?? [];
 // phpcs:ignore
-$wallregi_currency_symbol = get_woocommerce_currency_symbol();
+$wallregi_currency_symbol = wallregi_get_currency_symbol();
 
 // Fetch WooCommerce products
 // phpcs:ignore
-$products = wc_get_products([
+$products = function_exists('wc_get_products') ? wc_get_products([
     'status' => 'publish',
     'limit'  => -1,
     'orderby' => 'title',
     'order'   => 'ASC',
-]);
+]) : [];
 
 // Prepare options array
 // phpcs:ignore
@@ -52,7 +52,7 @@ $product_options = [
 ];
 // phpcs:ignore
 foreach ($products as $product) {
-    if ( $product->get_type() === 'wxgiftcard' ) {
+    if ( is_object($product) && method_exists($product, 'get_type') && $product->get_type() === 'wxgiftcard' ) {
         // phpcs:ignore
         $product_options[$product->get_id()] = $product->get_name();
     }

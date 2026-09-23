@@ -188,8 +188,17 @@
          */
         $should_send_email = (bool) apply_filters( 'wallregi_should_send_giftcard_email', $should_send_email, $giftcard_data, $extra_data );
 
-        // Skip if already sent unless an admin explicitly requested a resend.
-        if ( (int) $giftcard_data->email_status === 1 && ! $force_resend ) {
+        // Double check fresh DB status to guarantee idempotency and prevent duplicate emails
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $current_db_status = $wpdb->get_var(
+            $wpdb->prepare(
+                'SELECT `email_status` FROM %i WHERE `giftcard_number` = %s',
+                wallregi_giftcard_db_table_name(),
+                $giftcard_code
+            )
+        );
+
+        if ( 1 === (int) $current_db_status && ! $force_resend ) {
             $should_send_email = false;
         }
 
@@ -222,7 +231,7 @@
                  * @param array<string, mixed> $extra_data    Context from the send action.
                  */
                 do_action( 'wallregi_giftcard_email_sent', $giftcard_code, $giftcard_data, $extra_data );
-            } elseif ( $force_resend || (int) $giftcard_data->email_status !== 1 ) {
+            } elseif ( $force_resend || (int) $current_db_status !== 1 ) {
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
                 $wpdb->update(
                     wallregi_giftcard_db_table_name(),

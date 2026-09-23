@@ -116,7 +116,7 @@ class WALLREGI_Initialize_Giftcard_Class {
             <p></p>
             <button type="button" class="notice-dismiss">
                 <span class="dashicons dashicons-no-alt"></span>
-                <span class="screen-reader-text">Dismiss this notice.</span>
+                <span class="screen-reader-text"><?php esc_html_e('Dismiss this notice.', 'wallet-ready-gift-cards-for-woocommerce'); ?></span>
             </button>
         </div>
         <?php

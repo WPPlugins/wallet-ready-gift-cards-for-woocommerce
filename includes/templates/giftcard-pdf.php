@@ -576,9 +576,9 @@ function wallregi_generate_giftcard_pdf($giftcode, $attach_pdf = null)
     }
 
     // Currency data
-    $currency_position = get_option('woocommerce_currency_pos');  // e.g. left, right
-    $wallregi_currency_symbol = get_woocommerce_currency_symbol();
-    $currency_code = get_woocommerce_currency();
+    $currency_position = get_option('woocommerce_currency_pos', 'left');  // e.g. left, right
+    $wallregi_currency_symbol = wallregi_get_currency_symbol();
+    $currency_code = wallregi_get_currency_code();
 
     $formatted_price = wallregi_format_price($giftcard_price, $wallregi_currency_symbol, $currency_position, $currency_code);
 

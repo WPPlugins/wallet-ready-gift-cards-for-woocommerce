@@ -11,12 +11,18 @@
 
             // Validate email for subscribe action
             if (actionType === 'subscribe' && (!adminEmail || !isValidEmail(adminEmail))) {
-                alert('Please enter a valid email address to subscribe.');
+                var enterEmailMsg = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+                    ? wp.i18n.__('Please enter a valid email address to subscribe.', 'wallet-ready-gift-cards-for-woocommerce')
+                    : 'Please enter a valid email address to subscribe.';
+                alert(enterEmailMsg);
                 return;
             }
 
             // Show loading state
-            button.html('<span class="spinner is-active" style="float: none; margin: 0;"></span> Processing...');
+            var processingText = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+                ? wp.i18n.__('Processing...', 'wallet-ready-gift-cards-for-woocommerce')
+                : 'Processing...';
+            button.html('<span class="spinner is-active" style="float: none; margin: 0;"></span> ' + processingText);
             button.prop('disabled', true);
 
             // Make AJAX call
@@ -33,7 +39,10 @@
                     if (response.success) {
                         window.location.href = response.data.url;
                     } else {
-                        alert('There was an error. Please try again.');
+                        var errTryAgainMsg = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+                            ? wp.i18n.__('There was an error. Please try again.', 'wallet-ready-gift-cards-for-woocommerce')
+                            : 'There was an error. Please try again.';
+                        alert(errTryAgainMsg);
                         button.html(originalText);
                         button.prop('disabled', false);
                     }

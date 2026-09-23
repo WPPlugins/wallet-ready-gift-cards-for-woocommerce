@@ -4,15 +4,30 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * Normalize preferred send / scheduled datetime for `wx_gift_cards.preferred_date_time`
- * and storefront `email_schedule` payloads before DB or order meta persistence.
+ * Safe currency symbol helper that does not fatal error when WooCommerce is inactive or not installed.
  *
- * Empty, whitespace-only, or unparseable values use the current site time (MySQL format).
- * Parsed values are stored as UTC `Y-m-d H:i:s` (same as checkout order flow).
- *
- * @param mixed $raw Datetime string from CSV, REST, admin form, cart, etc.
- * @return string MySQL datetime `Y-m-d H:i:s`.
+ * @return string
  */
+function wallregi_get_currency_symbol()
+{
+    if (function_exists('get_woocommerce_currency_symbol')) {
+        return (string) get_woocommerce_currency_symbol();
+    }
+    return '$';
+}
+
+/**
+ * Safe currency code helper that does not fatal error when WooCommerce is inactive or not installed.
+ *
+ * @return string
+ */
+function wallregi_get_currency_code()
+{
+    if (function_exists('get_woocommerce_currency')) {
+        return (string) get_woocommerce_currency();
+    }
+    return 'USD';
+}
 
 /**
  * Human-readable label for wx_gift_cards.email_status.
@@ -27,6 +42,8 @@ function wallregi_giftcard_email_status_label($status)
             return __('Sent', 'wallet-ready-gift-cards-for-woocommerce');
         case 2:
             return __('Failed', 'wallet-ready-gift-cards-for-woocommerce');
+        case 3:
+            return __('Processing', 'wallet-ready-gift-cards-for-woocommerce');
         default:
             return __('Pending', 'wallet-ready-gift-cards-for-woocommerce');
     }
@@ -46,6 +63,8 @@ function wallregi_giftcard_email_status_badge_html($status)
         $class = 'status-email-sent';
     } elseif (2 === $status) {
         $class = 'status-email-failed';
+    } elseif (3 === $status) {
+        $class = 'status-email-processing';
     }
 
     return sprintf(
@@ -157,11 +176,77 @@ function wallregi_normalize_giftcard_preferred_datetime($raw)
         return current_time('mysql');
     }
     $sanitized = sanitize_text_field($raw);
-    $ts = strtotime($sanitized);
-    if (false === $ts || $ts < 86400) {
-        return current_time('mysql');
+    try {
+        $tz = function_exists('wp_timezone') ? wp_timezone() : new DateTimeZone('UTC');
+        $has_tz_indicator = preg_match('/(Z|[+-]\d{2}:?\d{2})$/i', $sanitized) || preg_match('/T.*\d/i', $sanitized);
+        if ($has_tz_indicator) {
+            $dt = new DateTime($sanitized);
+            $dt->setTimezone($tz);
+            return $dt->format('Y-m-d H:i:s');
+        } else {
+            $dt = new DateTime($sanitized, $tz);
+            return $dt->format('Y-m-d H:i:s');
+        }
+    } catch (Exception $e) {
+        $ts = strtotime($sanitized);
+        if (false === $ts || $ts < 86400) {
+            return current_time('mysql');
+        }
+        return wp_date('Y-m-d H:i:s', $ts);
     }
-    return gmdate('Y-m-d H:i:s', $ts);
+}
+
+/**
+ * Get Unix timestamp for a stored preferred datetime in the site's timezone.
+ *
+ * @param string $preferred_datetime MySQL datetime string.
+ * @return int Unix timestamp.
+ */
+function wallregi_get_giftcard_schedule_timestamp($preferred_datetime)
+{
+    if (empty($preferred_datetime) || '0000-00-00 00:00:00' === $preferred_datetime) {
+        return time();
+    }
+    try {
+        $tz = function_exists('wp_timezone') ? wp_timezone() : new DateTimeZone('UTC');
+        $dt = new DateTime($preferred_datetime, $tz);
+        return $dt->getTimestamp();
+    } catch (Exception $e) {
+        $ts = strtotime($preferred_datetime);
+        return $ts ?: time();
+    }
+}
+
+/**
+ * Check if a preferred datetime is genuinely scheduled for the future (more than 15 seconds ahead).
+ *
+ * @param string $preferred_datetime MySQL datetime string.
+ * @return bool True if future scheduled, false if immediate or past.
+ */
+function wallregi_is_giftcard_scheduled_for_future($preferred_datetime)
+{
+    if (empty($preferred_datetime) || '0000-00-00 00:00:00' === $preferred_datetime) {
+        return false;
+    }
+    $target_ts = wallregi_get_giftcard_schedule_timestamp($preferred_datetime);
+    $now_ts    = time();
+    return ($target_ts > ($now_ts + 15));
+}
+
+/**
+ * Schedule an exact delivery event for a future gift card delivery.
+ *
+ * @param string $preferred_datetime MySQL datetime string.
+ * @return void
+ */
+function wallregi_schedule_giftcard_delivery_event($preferred_datetime)
+{
+    $timestamp = wallregi_get_giftcard_schedule_timestamp($preferred_datetime);
+    if ($timestamp > time()) {
+        if (!wp_next_scheduled('wallregi_cron_check_email_queue', array($timestamp))) {
+            wp_schedule_single_event($timestamp, 'wallregi_cron_check_email_queue', array($timestamp));
+        }
+    }
 }
 
 /**

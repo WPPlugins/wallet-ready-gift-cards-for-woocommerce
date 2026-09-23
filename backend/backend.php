@@ -220,7 +220,7 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
             // Variation Price Checkbox Field
             woocommerce_wp_checkbox(array(
                 'id' => 'wallregi_enable_variation_price',
-                'label' => __('Enable Variation Price', 'wallet-ready-gift-cards-for-woocommerce') . ' (' . get_woocommerce_currency_symbol() . ') :',
+                'label' => __('Enable Variation Price', 'wallet-ready-gift-cards-for-woocommerce') . ' (' . wallregi_get_currency_symbol() . ') :',
                 'value' => $wallregi_enable_variation_price === 'yes' ? 'yes' : 'no',
             ));
 
@@ -232,7 +232,7 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                 'label' => sprintf(
                     /* translators: %s: currency symbol */
                     __('Enable Manual Price (%s):', 'wallet-ready-gift-cards-for-woocommerce'),
-                    esc_html(get_woocommerce_currency_symbol())
+                    esc_html(wallregi_get_currency_symbol())
                 ),
                 'value' => $wallregi_enable_manual_price === 'yes' ? 'yes' : 'no',
             ));
@@ -241,7 +241,7 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                          <label>'
                 . esc_html__('Custom Gift Card Price', 'wallet-ready-gift-cards-for-woocommerce')
                 . ' ('
-                . esc_html(get_woocommerce_currency_symbol())
+                . esc_html(wallregi_get_currency_symbol())
                 . '):</label>
                         <span class="wallregi-price-right">
                             <button type="button" class="button add_custom_price_row" style="margin-bottom:10px;">' . esc_html__('Add Price', 'wallet-ready-gift-cards-for-woocommerce') . '</button>
@@ -2108,11 +2108,11 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                         </td>
                         <td class="balance column-balance" data-colname="balance">
                             <span class="wallregi_giftcard_price"><?php echo esc_html($wallregi_gift_card['current_amount']); ?></span>
-                            <span class="wallregi_currency_symbol"><?php echo esc_html(get_woocommerce_currency_symbol()); ?></span>
+                            <span class="wallregi_currency_symbol"><?php echo esc_html(wallregi_get_currency_symbol()); ?></span>
                         </td>
                         <td class="redeem column-redeem" data-colname="redeem">
                             <span class="wallregi_redeem_amout"><?php echo esc_html($wallregi_gift_card['total_redeem']); ?></span>
-                            <span class="wallregi_currency_symbol"><?php echo esc_html(get_woocommerce_currency_symbol()); ?></span>
+                            <span class="wallregi_currency_symbol"><?php echo esc_html(wallregi_get_currency_symbol()); ?></span>
                         </td>
                         <td class="expiration column-expiration" data-colname="expire on">
                         <?php
@@ -2376,7 +2376,7 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
             }
 
             if (empty($_GET['giftcode'])) {
-                wp_die('Missing gift code.');
+                wp_die(esc_html__('Missing gift code.', 'wallet-ready-gift-cards-for-woocommerce'));
             }
 
             $gift_code = sanitize_text_field(wp_unslash($_GET['giftcode']));

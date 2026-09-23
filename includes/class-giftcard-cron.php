@@ -16,9 +16,14 @@ class WALLREGI_Cron_Schedule
 
     public function wallregi_register_giftcard_cron_hook()
     {
-        // Schedule the email handler
+        // Switch recurring queue check to 1 minute if currently on another interval or unscheduled
+        $current_schedule = wp_get_schedule('wallregi_cron_check_email_queue');
+        if ($current_schedule && 'every_minute' !== $current_schedule) {
+            wp_clear_scheduled_hook('wallregi_cron_check_email_queue');
+        }
+
         if (!wp_next_scheduled('wallregi_cron_check_email_queue')) {
-            wp_schedule_event(time(), 'every_five_minutes', 'wallregi_cron_check_email_queue');
+            wp_schedule_event(time(), 'every_minute', 'wallregi_cron_check_email_queue');
         }
 
         // Schedule the expiry giftcards handler
@@ -32,15 +37,20 @@ class WALLREGI_Cron_Schedule
      */
     public function wallregi_add_cron_interval($schedules)
     {
+        $schedules['every_minute'] = [
+            'interval' => 60,
+            'display'  => __('Every Minute', 'wallet-ready-gift-cards-for-woocommerce'),
+        ];
+
         $schedules['every_five_minutes'] = [
             'interval' => 300,
-            'display' => __('Every 5 Minutes', 'wallet-ready-gift-cards-for-woocommerce'),
+            'display'  => __('Every 5 Minutes', 'wallet-ready-gift-cards-for-woocommerce'),
         ];
 
         // Custom "daily" just for giftcard expiry — e.g. run every 86400 seconds (24 hours)
         $schedules['wallregi_daily_expiry'] = [
             'interval' => 86400,  // 24 hours
-            'display' => __('Gift Card Expiry - Every 24 Hours', 'wallet-ready-gift-cards-for-woocommerce'),
+            'display'  => __('Gift Card Expiry - Every 24 Hours', 'wallet-ready-gift-cards-for-woocommerce'),
         ];
         return $schedules;
     }
@@ -53,49 +63,84 @@ class WALLREGI_Cron_Schedule
         global $wpdb;
         $now = current_time('mysql');
 
-        $query = 'SELECT `giftcard_number` FROM %i
-            WHERE `email_status` = 0
-            AND `preferred_date_time` <= %s';
-
-        if (function_exists('wallregi_giftcard_table_has_column') && wallregi_giftcard_table_has_column('delivery_channel')) {
-            $query .= "
-                AND COALESCE( NULLIF( `delivery_channel`, '' ), 'email' ) IN ( 'email', 'both' )";
+        // Concurrency lock: prevent multiple overlapping cron runs from processing simultaneously
+        if (get_transient('wallregi_email_cron_running')) {
+            return;
         }
+        set_transient('wallregi_email_cron_running', time(), 120);
 
-        // Select scheduled gift cards
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
-        $giftcards = $wpdb->get_results(
-            $wpdb->prepare(
-                $query,
-                wallregi_giftcard_db_table_name(),
-                $now
-            )
-        );
+        try {
+            // Self-healing: auto-recover any in-flight cards stuck in status 3 for > 10 minutes
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $wpdb->query(
+                $wpdb->prepare(
+                    'UPDATE %i SET `email_status` = 0 WHERE `email_status` = 3 AND `preferred_date_time` <= DATE_SUB(%s, INTERVAL 10 MINUTE)',
+                    wallregi_giftcard_db_table_name(),
+                    $now
+                )
+            );
 
-        if (!empty($giftcards)) {
-            // Get email settings
-            $wallregi_settings = get_option('wallregi_email_settings', []);
+            $query = 'SELECT `giftcard_number` FROM %i
+                WHERE `email_status` = 0
+                AND `preferred_date_time` <= %s';
 
-            // Determine batch size (fallback to 5 if invalid)
-            $batch_size = isset($wallregi_settings['email_batch_size']) && intval($wallregi_settings['email_batch_size']) > 0
-                ? absint($wallregi_settings['email_batch_size'])
-                : 5;
-
-            $giftcard_codes = wp_list_pluck($giftcards, 'giftcard_number');
-            $batches = array_chunk($giftcard_codes, $batch_size);
-
-            foreach ($batches as $batch) {
-                // Fire email function
-                do_action('wallregi_send_bulk_giftcard_emails', $batch, ['batch_size' => $batch_size]);
+            if (function_exists('wallregi_giftcard_table_has_column') && wallregi_giftcard_table_has_column('delivery_channel')) {
+                $query .= "
+                    AND COALESCE( NULLIF( `delivery_channel`, '' ), 'email' ) IN ( 'email', 'both' )";
             }
-        }
 
-        /**
-         * Fires after the email queue cron pass so extensions (e.g. SMS) can process their queue.
-         *
-         * @param string $now MySQL datetime used for the queue cutoff.
-         */
-        do_action('wallregi_cron_after_email_queue', $now);
+            // Limit processing per run to prevent server timeout
+            $query .= ' LIMIT 50';
+
+            // Select scheduled gift cards
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
+            $giftcards = $wpdb->get_results(
+                $wpdb->prepare(
+                    $query,
+                    wallregi_giftcard_db_table_name(),
+                    $now
+                )
+            );
+
+            if (!empty($giftcards)) {
+                $giftcard_codes = wp_list_pluck($giftcards, 'giftcard_number');
+
+                // Atomically mark selected gift cards as in-flight processing (status 3) so subsequent cron runs cannot claim them
+                $placeholders = implode(',', array_fill(0, count($giftcard_codes), '%s'));
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+                $wpdb->query(
+                    $wpdb->prepare(
+                        "UPDATE %i SET `email_status` = 3 WHERE `giftcard_number` IN ($placeholders) AND `email_status` = 0",
+                        array_merge([wallregi_giftcard_db_table_name()], $giftcard_codes)
+                    )
+                );
+
+                // Get email settings
+                $wallregi_settings = get_option('wallregi_email_settings', []);
+
+                // Determine batch size (fallback to 5 if invalid)
+                $batch_size = isset($wallregi_settings['email_batch_size']) && intval($wallregi_settings['email_batch_size']) > 0
+                    ? absint($wallregi_settings['email_batch_size'])
+                    : 5;
+
+                $batches = array_chunk($giftcard_codes, $batch_size);
+
+                foreach ($batches as $batch) {
+                    // Fire email function
+                    do_action('wallregi_send_bulk_giftcard_emails', $batch, ['batch_size' => $batch_size]);
+                }
+            }
+
+            /**
+             * Fires after the email queue cron pass so extensions (e.g. SMS) can process their queue.
+             *
+             * @param string $now MySQL datetime used for the queue cutoff.
+             */
+            do_action('wallregi_cron_after_email_queue', $now);
+        } finally {
+            // Release the concurrency lock
+            delete_transient('wallregi_email_cron_running');
+        }
     }
 
     /**
@@ -154,10 +199,10 @@ add_action('plugins_loaded', function () {
 });
 
 // Handle email queue
-add_action('wallregi_cron_check_email_queue', function () {
+add_action('wallregi_cron_check_email_queue', function ($timestamp = null) {
     $schedule = new WALLREGI_Cron_Schedule();
     $schedule->wallregi_cron_email_handler();
-});
+}, 10, 1);
 
 // Handle expiration
 add_action('wallregi_cron_check_expired_giftcards', function () {
