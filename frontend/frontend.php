@@ -239,6 +239,7 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                 'updating_text' => __('Updating...', 'wallet-ready-gift-cards-for-woocommerce'),
                 'update_text' => __('Update', 'wallet-ready-gift-cards-for-woocommerce'),
                 'submit_text' => __('Submit', 'wallet-ready-gift-cards-for-woocommerce'),
+                'confirm_text' => __('Confirm', 'wallet-ready-gift-cards-for-woocommerce'),
                 'submit_btn_text' => !empty($wallregi_settings['submit_btn_text']) ? __($wallregi_settings['submit_btn_text'], 'wallet-ready-gift-cards-for-woocommerce') : __('Add to cart', 'wallet-ready-gift-cards-for-woocommerce'),
                 'enter_valid_amount' => __('Please enter a valid gift card amount to continue.', 'wallet-ready-gift-cards-for-woocommerce'),
                 'validation_messages' => [
@@ -259,6 +260,65 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                 'checkout_receiver_modal_notice' => [
                     'billing' => __('Recipient details are taken from your billing address at checkout and cannot be edited here.', 'wallet-ready-gift-cards-for-woocommerce'),
                     'shipping' => __('Recipient details are taken from your shipping address at checkout and cannot be edited here.', 'wallet-ready-gift-cards-for-woocommerce'),
+                ],
+                'flatpickr_l10n' => [
+                    'weekdays' => [
+                        'shorthand' => [
+                            __('Sun', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Mon', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Tue', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Wed', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Thu', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Fri', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Sat', 'wallet-ready-gift-cards-for-woocommerce'),
+                        ],
+                        'longhand' => [
+                            __('Sunday', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Monday', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Tuesday', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Wednesday', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Thursday', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Friday', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Saturday', 'wallet-ready-gift-cards-for-woocommerce'),
+                        ],
+                    ],
+                    'months' => [
+                        'shorthand' => [
+                            __('Jan', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Feb', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Mar', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Apr', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('May', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Jun', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Jul', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Aug', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Sep', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Oct', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Nov', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('Dec', 'wallet-ready-gift-cards-for-woocommerce'),
+                        ],
+                        'longhand' => [
+                            __('January', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('February', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('March', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('April', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('May', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('June', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('July', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('August', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('September', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('October', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('November', 'wallet-ready-gift-cards-for-woocommerce'),
+                            __('December', 'wallet-ready-gift-cards-for-woocommerce'),
+                        ],
+                    ],
+                    'amPM' => [
+                        __('AM', 'wallet-ready-gift-cards-for-woocommerce'),
+                        __('PM', 'wallet-ready-gift-cards-for-woocommerce'),
+                    ],
+                    'firstDayOfWeek' => (int) get_option('start_of_week', 0),
+                    'scrollTitle' => __('Scroll to increment', 'wallet-ready-gift-cards-for-woocommerce'),
+                    'toggleTitle' => __('Click to toggle', 'wallet-ready-gift-cards-for-woocommerce'),
                 ],
             ];
             // Must match check_ajax_referer() in coupon callback (different action than wallregi_nonce).

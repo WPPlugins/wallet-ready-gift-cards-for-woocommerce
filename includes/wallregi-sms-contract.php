@@ -570,7 +570,7 @@ function wallregi_render_cart_edit_delivery_fields( array $giftcard_data = array
 	<div class="wallregi_modal_form_group wallregi_edit_delivery_fields">
 		<div class="wallregi_form_item wallregi_edit_delivery_channel_item wallregi_delivery_channel_item">
 			<div class="wallregi_input_box wallregi_input_box--select">
-				<span class="wallregi_placeholder__text wallregi_delivery_channel_label wallregi_label_floated"><?php esc_html_e( 'Delivery method', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
+				<span class="wallregi_placeholder__text wallregi_delivery_channel_label wallregi_label_floated" style="bottom: 0px;"><?php esc_html_e( 'Delivery method', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
 				<select
 					id="edit_delivery_channel"
 					name="delivery_channel"

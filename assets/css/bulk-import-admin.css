@@ -1,0 +1,728 @@
+/**
+ * Bulk Gift Card Import Admin Styles
+ *
+ * @package Wallet_Ready_Gift_Cards_For_WooCommerce
+ */
+
+:root {
+	--wr-brand: #7e60a9;
+	--wr-brand-dark: #64468f;
+	--wr-brand-light: #f6f3fb;
+	--wr-brand-border: #e2d9f3;
+	--wr-dark: #0f172a;
+	--wr-slate-900: #0f172a;
+	--wr-slate-800: #1e293b;
+	--wr-slate-700: #334155;
+	--wr-slate-600: #475569;
+	--wr-slate-500: #64748b;
+	--wr-slate-400: #94a3b8;
+	--wr-slate-300: #cbd5e1;
+	--wr-slate-200: #e2e8f0;
+	--wr-slate-100: #f1f5f9;
+	--wr-slate-50: #f8fafc;
+	--wr-success: #10b981;
+	--wr-success-dark: #059669;
+	--wr-success-bg: #ecfdf5;
+	--wr-success-border: #a7f3d0;
+	--wr-blue: #3b82f6;
+	--wr-blue-bg: #eff6ff;
+	--wr-blue-border: #bfdbfe;
+	--wr-amber: #f59e0b;
+	--wr-amber-bg: #fffbeb;
+	--wr-amber-border: #fde68a;
+	--wr-rose: #ef4444;
+	--wr-rose-bg: #fef2f2;
+	--wr-rose-border: #fecaca;
+	--wr-radius-sm: 6px;
+	--wr-radius-md: 10px;
+	--wr-radius-lg: 14px;
+	--wr-radius-xl: 18px;
+	--wr-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+	--wr-shadow-md: 0 4px 10px -2px rgba(0, 0, 0, 0.06), 0 2px 5px -2px rgba(0, 0, 0, 0.04);
+	--wr-shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
+}
+
+.wallregi-bulk-dashboard {
+	margin: 20px 20px 40px 10px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	color: var(--wr-slate-800);
+	box-sizing: border-box;
+}
+
+.wallregi-bulk-dashboard * {
+	box-sizing: border-box;
+}
+
+/* Header Area */
+.wallregi-bulk-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 18px;
+	margin-bottom: 24px;
+	padding: 24px 28px;
+	background: #ffffff;
+	border: 1px solid var(--wr-slate-200);
+	border-radius: var(--wr-radius-lg);
+	box-shadow: var(--wr-shadow-sm);
+}
+
+.wallregi-bulk-header__content {
+	flex: 1 1 520px;
+}
+
+.wallregi-bulk-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	background: var(--wr-brand-light);
+	color: var(--wr-brand-dark);
+	border: 1px solid var(--wr-brand-border);
+	padding: 4px 10px;
+	border-radius: 20px;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+	margin-bottom: 10px;
+}
+
+.wallregi-bulk-badge .dashicons {
+	font-size: 14px;
+	width: 14px;
+	height: 14px;
+}
+
+.wallregi-bulk-title {
+	font-size: 24px;
+	font-weight: 700;
+	color: var(--wr-slate-900);
+	margin: 0 0 6px 0;
+	line-height: 1.25;
+}
+
+.wallregi-bulk-desc {
+	font-size: 13.5px;
+	color: var(--wr-slate-600);
+	margin: 0;
+	line-height: 1.55;
+	max-width: 780px;
+}
+
+.wallregi-bulk-header__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	align-self: center;
+}
+
+.wallregi-tier-tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 12px;
+	border-radius: 20px;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.wallregi-tier-tag--pro {
+	background: var(--wr-success-bg);
+	color: var(--wr-success-dark);
+	border: 1px solid var(--wr-success-border);
+}
+
+.wallregi-tier-tag--free {
+	background: var(--wr-slate-100);
+	color: var(--wr-slate-700);
+	border: 1px solid var(--wr-slate-200);
+}
+
+.wallregi-tier-tag .dashicons {
+	font-size: 14px;
+	width: 14px;
+	height: 14px;
+}
+
+.wallregi-sample-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 16px;
+	background: var(--wr-brand-light);
+	color: var(--wr-brand-dark);
+	border: 1px solid var(--wr-brand);
+	border-radius: var(--wr-radius-md);
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+	transition: all 0.15s ease;
+	cursor: pointer;
+}
+
+.wallregi-sample-btn:hover {
+	background: var(--wr-brand);
+	color: #ffffff;
+	border-color: var(--wr-brand);
+}
+
+.wallregi-sample-btn .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+}
+
+/* Two-Column Dashboard Layout */
+.wallregi-bulk-grid {
+	display: grid;
+	grid-template-columns: 1.35fr 1fr;
+	gap: 24px;
+	align-items: start;
+}
+
+/* Card Panel Common */
+.wallregi-bulk-card {
+	background: #ffffff;
+	border: 1px solid var(--wr-slate-200);
+	border-radius: var(--wr-radius-lg);
+	box-shadow: var(--wr-shadow-sm);
+	overflow: hidden;
+	margin-bottom: 24px;
+}
+
+.wallregi-bulk-card__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 16px 20px;
+	background: #ffffff;
+	border-bottom: 1px solid var(--wr-slate-200);
+}
+
+.wallregi-bulk-card__title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.wallregi-step-num {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	background: var(--wr-brand);
+	color: #ffffff;
+	border-radius: 50%;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.wallregi-bulk-card__title {
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--wr-slate-900);
+	margin: 0;
+}
+
+.wallregi-bulk-card__body {
+	padding: 20px;
+}
+
+/* Dropzone Upload */
+.wallregi-dropzone {
+	position: relative;
+	border: 2px dashed var(--wr-brand-border);
+	background: var(--wr-brand-light);
+	border-radius: var(--wr-radius-md);
+	padding: 32px 24px;
+	text-align: center;
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+
+.wallregi-dropzone:hover,
+.wallregi-dropzone.dragover {
+	border-color: var(--wr-brand);
+	background: #f1ecf8;
+}
+
+.wallregi-dropzone__input {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	cursor: pointer;
+	z-index: 5;
+}
+
+.wallregi-dropzone__icon-wrap {
+	width: 52px;
+	height: 52px;
+	background: #ffffff;
+	border: 1px solid var(--wr-brand-border);
+	border-radius: 50%;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--wr-brand);
+	margin-bottom: 12px;
+	box-shadow: var(--wr-shadow-sm);
+}
+
+.wallregi-dropzone__icon-wrap .dashicons {
+	font-size: 26px;
+	width: 26px;
+	height: 26px;
+}
+
+.wallregi-dropzone__text {
+	font-size: 14.5px;
+	font-weight: 600;
+	color: var(--wr-slate-800);
+	margin-bottom: 4px;
+}
+
+.wallregi-dropzone__browse {
+	color: var(--wr-brand);
+	text-decoration: underline;
+}
+
+.wallregi-dropzone__subtext {
+	font-size: 12px;
+	color: var(--wr-slate-500);
+	margin: 0;
+}
+
+/* File Selected Pill / Bar */
+.wallregi-selected-file-preview {
+	display: none;
+	align-items: center;
+	justify-content: space-between;
+	padding: 12px 16px;
+	background: var(--wr-slate-50);
+	border: 1.5px solid var(--wr-brand-border);
+	border-radius: var(--wr-radius-md);
+	margin-top: 14px;
+}
+
+.wallregi-selected-file-preview.is-active {
+	display: flex;
+}
+
+.wallregi-file-info {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.wallregi-file-info__icon {
+	color: var(--wr-brand);
+}
+
+.wallregi-file-info__icon .dashicons {
+	font-size: 20px;
+	width: 20px;
+	height: 20px;
+}
+
+.wallregi-file-info__name {
+	font-size: 13.5px;
+	font-weight: 600;
+	color: var(--wr-slate-900);
+}
+
+.wallregi-file-info__size {
+	font-size: 12px;
+	color: var(--wr-slate-500);
+}
+
+.wallregi-file-remove-btn {
+	background: transparent;
+	border: none;
+	color: var(--wr-slate-400);
+	cursor: pointer;
+	padding: 4px;
+	border-radius: 4px;
+	transition: all 0.12s ease;
+}
+
+.wallregi-file-remove-btn:hover {
+	color: var(--wr-rose);
+	background: var(--wr-rose-bg);
+}
+
+/* Action Button Toolbar */
+.wallregi-bulk-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-top: 20px;
+}
+
+.wallregi-btn-primary,
+.wallregi-btn-secondary {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 11px 22px;
+	border-radius: var(--wr-radius-md);
+	font-size: 13.5px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.15s ease;
+	border: none;
+	text-decoration: none;
+}
+
+.wallregi-btn-primary {
+	background: var(--wr-brand);
+	color: #ffffff;
+	box-shadow: 0 2px 4px rgba(126, 96, 169, 0.25);
+}
+
+.wallregi-btn-primary:hover:not(:disabled) {
+	background: var(--wr-brand-dark);
+	box-shadow: 0 4px 8px rgba(126, 96, 169, 0.35);
+}
+
+.wallregi-btn-secondary {
+	background: #ffffff;
+	color: var(--wr-slate-700);
+	border: 1.5px solid var(--wr-slate-300);
+}
+
+.wallregi-btn-secondary:hover:not(:disabled) {
+	background: var(--wr-slate-50);
+	border-color: var(--wr-slate-400);
+	color: var(--wr-slate-900);
+}
+
+.wallregi-btn-primary:disabled,
+.wallregi-btn-secondary:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+	box-shadow: none;
+}
+
+.wallregi-spinner {
+	display: inline-block;
+	width: 15px;
+	height: 15px;
+	border: 2px solid rgba(255, 255, 255, 0.35);
+	border-radius: 50%;
+	border-top-color: #ffffff;
+	animation: wallregi-spin 0.8s linear infinite;
+}
+
+@keyframes wallregi-spin {
+	to { transform: rotate(360deg); }
+}
+
+/* Notices & Alerts */
+.wallregi-pro-bulk-messages {
+	margin: 16px 0;
+}
+
+.wallregi-pro-bulk-messages .notice {
+	margin: 8px 0;
+	padding: 12px 16px;
+	border-radius: var(--wr-radius-sm);
+	font-size: 13.5px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+/* Validation Summary Card Modern */
+.wallregi-validation-box {
+	border-radius: var(--wr-radius-md);
+	background: var(--wr-slate-50);
+	border: 1px solid var(--wr-slate-200);
+	padding: 16px;
+}
+
+.wallregi-validation-success-banner {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	background: var(--wr-success-bg);
+	border: 1.5px solid var(--wr-success-border);
+	padding: 14px 18px;
+	border-radius: var(--wr-radius-md);
+	color: var(--wr-success-dark);
+}
+
+.wallregi-validation-success-banner .dashicons {
+	font-size: 22px;
+	width: 22px;
+	height: 22px;
+}
+
+.wallregi-validation-error-banner {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	background: var(--wr-rose-bg);
+	border: 1.5px solid var(--wr-rose-border);
+	padding: 14px 18px;
+	border-radius: var(--wr-radius-md);
+	color: #b91c1c;
+	margin-bottom: 14px;
+}
+
+.wallregi-table-wrap {
+	overflow-x: auto;
+	margin-top: 12px;
+	border: 1px solid var(--wr-slate-200);
+	border-radius: var(--wr-radius-sm);
+	background: #ffffff;
+}
+
+.wallregi-custom-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 12.5px;
+	text-align: left;
+}
+
+.wallregi-custom-table th {
+	background: var(--wr-slate-100);
+	color: var(--wr-slate-700);
+	font-weight: 600;
+	padding: 10px 14px;
+	border-bottom: 1px solid var(--wr-slate-200);
+}
+
+.wallregi-custom-table td {
+	padding: 10px 14px;
+	border-bottom: 1px solid var(--wr-slate-100);
+	color: var(--wr-slate-800);
+}
+
+.wallregi-custom-table tr:last-child td {
+	border-bottom: none;
+}
+
+.wallregi-line-badge {
+	display: inline-block;
+	background: var(--wr-slate-200);
+	color: var(--wr-slate-700);
+	font-size: 11px;
+	font-weight: 600;
+	padding: 2px 6px;
+	border-radius: 4px;
+	font-family: monospace;
+}
+
+/* Job Status & Progress Tracker */
+.wallregi-job-status-card {
+	background: #ffffff;
+	border: 1px solid var(--wr-slate-200);
+	border-radius: var(--wr-radius-md);
+	padding: 20px;
+}
+
+.wallregi-progress-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 10px;
+}
+
+.wallregi-status-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 10px;
+	border-radius: 20px;
+	font-size: 11.5px;
+	font-weight: 700;
+	text-transform: uppercase;
+}
+
+.wallregi-status-pill--completed {
+	background: var(--wr-success-bg);
+	color: var(--wr-success-dark);
+	border: 1px solid var(--wr-success-border);
+}
+
+.wallregi-status-pill--processing,
+.wallregi-status-pill--queued {
+	background: var(--wr-blue-bg);
+	color: var(--wr-blue);
+	border: 1px solid var(--wr-blue-border);
+}
+
+.wallregi-status-pill--failed {
+	background: var(--wr-rose-bg);
+	color: var(--wr-rose);
+	border: 1px solid var(--wr-rose-border);
+}
+
+.wallregi-progress-bar-wrap {
+	height: 10px;
+	background: var(--wr-slate-100);
+	border-radius: 10px;
+	overflow: hidden;
+	margin-bottom: 18px;
+}
+
+.wallregi-progress-bar-fill {
+	height: 100%;
+	background: linear-gradient(90deg, var(--wr-brand), var(--wr-brand-dark));
+	border-radius: 10px;
+	transition: width 0.3s ease;
+}
+
+.wallregi-job-metrics-grid {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 12px;
+	margin-bottom: 18px;
+}
+
+.wallregi-metric-box {
+	background: var(--wr-slate-50);
+	border: 1px solid var(--wr-slate-200);
+	border-radius: var(--wr-radius-sm);
+	padding: 12px 14px;
+	text-align: center;
+}
+
+.wallregi-metric-box__label {
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	color: var(--wr-slate-500);
+	margin-bottom: 4px;
+	display: block;
+}
+
+.wallregi-metric-box__value {
+	font-size: 20px;
+	font-weight: 700;
+	color: var(--wr-slate-900);
+}
+
+.wallregi-metric-box--created .wallregi-metric-box__value { color: var(--wr-success-dark); }
+.wallregi-metric-box--skipped .wallregi-metric-box__value { color: var(--wr-amber); }
+.wallregi-metric-box--failed .wallregi-metric-box__value { color: var(--wr-rose); }
+
+/* Schema & Guide Cards */
+.wallregi-schema-item {
+	padding: 12px 14px;
+	border: 1px solid var(--wr-slate-200);
+	border-radius: var(--wr-radius-sm);
+	margin-bottom: 10px;
+	background: #ffffff;
+}
+
+.wallregi-schema-item__top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 4px;
+}
+
+.wallregi-column-name {
+	font-family: monospace;
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--wr-brand-dark);
+	background: var(--wr-brand-light);
+	padding: 2px 6px;
+	border-radius: 4px;
+}
+
+.wallregi-tag-req {
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+	padding: 2px 6px;
+	border-radius: 4px;
+	background: var(--wr-rose-bg);
+	color: #b91c1c;
+	border: 1px solid var(--wr-rose-border);
+}
+
+.wallregi-tag-opt {
+	font-size: 10px;
+	font-weight: 600;
+	text-transform: uppercase;
+	padding: 2px 6px;
+	border-radius: 4px;
+	background: var(--wr-slate-100);
+	color: var(--wr-slate-600);
+	border: 1px solid var(--wr-slate-200);
+}
+
+.wallregi-schema-desc {
+	font-size: 12.5px;
+	color: var(--wr-slate-600);
+	line-height: 1.45;
+	margin: 0;
+}
+
+.wallregi-tip-card {
+	display: flex;
+	gap: 12px;
+	background: var(--wr-slate-50);
+	border: 1px solid var(--wr-slate-200);
+	border-radius: var(--wr-radius-md);
+	padding: 14px 16px;
+	margin-top: 14px;
+}
+
+.wallregi-tip-card__icon {
+	color: var(--wr-brand);
+	flex-shrink: 0;
+	margin-top: 1px;
+}
+
+.wallregi-tip-card__icon .dashicons {
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+}
+
+.wallregi-tip-card__text {
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--wr-slate-600);
+}
+
+.wallregi-tip-card__text strong {
+	display: block;
+	color: var(--wr-slate-800);
+	margin-bottom: 2px;
+}
+
+.wallregi-tip-card__text p {
+	margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 1080px) {
+	.wallregi-bulk-grid {
+		grid-template-columns: 1fr;
+	}
+	.wallregi-job-metrics-grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+@media (max-width: 600px) {
+	.wallregi-bulk-header {
+		flex-direction: column;
+	}
+	.wallregi-job-metrics-grid {
+		grid-template-columns: 1fr;
+	}
+}

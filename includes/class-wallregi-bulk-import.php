@@ -194,6 +194,13 @@ if ( ! class_exists( 'WALLREGI_Bulk_Import' ) ) {
 				$resume_job_id = $this->wallregi_get_resume_bulk_job_id_for_user( $uid );
 			}
 
+			wp_enqueue_style(
+				'wallregi-bulk-import',
+				WALLREGI_PLUGIN_URL . 'assets/css/bulk-import-admin.css',
+				[ 'dashicons' ],
+				defined( 'WALLREGI_VERSION' ) ? WALLREGI_VERSION : '1.0.0'
+			);
+
 			wp_enqueue_script(
 				'wallregi-bulk-import',
 				WALLREGI_PLUGIN_URL . 'assets/js/bulk-import-admin.js',
@@ -210,12 +217,38 @@ if ( ! class_exists( 'WALLREGI_Bulk_Import' ) ) {
 					'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 					'nonce'   => wp_create_nonce( self::AJAX_NONCE_ACTION ),
 					'strings' => [
-						'validating' => __( 'Validating…', 'wallet-ready-gift-cards-for-woocommerce' ),
-						'queueing'   => __( 'Queueing import…', 'wallet-ready-gift-cards-for-woocommerce' ),
-						'polling'    => __( 'Processing…', 'wallet-ready-gift-cards-for-woocommerce' ),
-						'pickFile'   => __( 'Please choose a CSV file first.', 'wallet-ready-gift-cards-for-woocommerce' ),
-						'validateFirst' => __( 'Validate the CSV successfully before starting the import.', 'wallet-ready-gift-cards-for-woocommerce' ),
-						'resumed'    => __( 'Resuming import progress for your last job.', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'validating'             => __( 'Validating…', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'queueing'               => __( 'Queueing import…', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'polling'                => __( 'Processing…', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'pickFile'               => __( 'Please choose a CSV file first.', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'validateFirst'          => __( 'Validate the CSV successfully before starting the import.', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'resumed'                => __( 'Resuming import progress for your last job.', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'validationPassed'       => __( 'Validation Passed:', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'verifiedReady'          => __( 'gift card row(s) verified and ready to import!', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'validationIssues'       => __( 'Validation Issues Found:', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'fixErrors'              => __( 'Please review and fix the following errors in your CSV file before starting the import.', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'csvLine'                => __( 'CSV Line', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'validationErrorReason'  => __( 'Validation Error / Reason', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'linePrefix'             => __( 'Line ', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'duplicateCodes'         => __( 'Duplicate Card Codes Detected in CSV:', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'importProgress'         => __( 'Import Progress: %1$s / %2$s rows (%3$s%%)', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'totalRows'              => __( 'Total Rows', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'created'                => __( 'Created', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'skippedDup'             => __( 'Skipped (Dup)', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'failed'                 => __( 'Failed', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'latestUpdate'           => __( 'Latest Update:', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'activityLog'            => __( 'Activity & Row Processing Log', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'line'                   => __( 'Line', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'message'                => __( 'Message', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'finished'               => __( 'Import finished successfully.', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'requestFailed'          => __( 'Request failed.', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'validationFailed'       => __( 'Validation failed. Please fix the CSV and try again.', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'validationPassedMsg'    => __( 'Validation passed! Ready to start background import.', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'networkError'           => __( 'Network error during validation.', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'couldNotQueue'          => __( 'Could not queue import.', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'importQueued'           => __( 'Import Queued.', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'networkErrorQueue'      => __( 'Network error while queueing.', 'wallet-ready-gift-cards-for-woocommerce' ),
+						'dismiss'                => __( 'Dismiss', 'wallet-ready-gift-cards-for-woocommerce' ),
 					],
 					'resumeJobId' => $resume_job_id,
 				]
@@ -225,11 +258,6 @@ if ( ! class_exists( 'WALLREGI_Bulk_Import' ) ) {
 				'wallregi-bulk-import',
 				'window.wallregiProBulkImport = window.wallregiBulkImport;',
 				'after'
-			);
-
-			wp_add_inline_style(
-				'wp-admin',
-				'.wallregi-pro-bulk-messages { margin: 1em 0; max-width: 960px; } .wallregi-pro-bulk-messages .notice { margin: 0.5em 0; } #wallregi-pro-bulk-validation-summary table.widefat { max-width: 960px; }'
 			);
 		}
 

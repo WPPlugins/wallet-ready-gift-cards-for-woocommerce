@@ -29,16 +29,17 @@ $wallregi_defaults = [
     'gradient_middle'               => '#d7ebe7',
     'gradient_end'                  => '#e7eff2',
     'bg_image_url'                  => WALLREGI_PLUGIN_URL . 'frontend/assets/bg-image.png',
-    'price_label'                   => 'Choose an amount',
-    'manual_price_placeholder'      => 'Enter an amount',
-    'gallery_label'                 => 'Choose a picture',
-    'form_title'                    => 'Recipient information',
-    'name_label'                    => 'Receiver name',
-    'email_label'                   => 'Receiver email',
-    'greeting_label'                => 'Greeting/Message',
-    'sender_label'                  => 'Sender name',
-    'datepicker_label'              => 'Send at',
-    'submit_btn_text'               => 'Add to cart',
+    'price_label'                   => __('Choose an amount', 'wallet-ready-gift-cards-for-woocommerce'),
+    'manual_price_placeholder'      => __('Enter an amount', 'wallet-ready-gift-cards-for-woocommerce'),
+    'gallery_label'                 => __('Choose a picture', 'wallet-ready-gift-cards-for-woocommerce'),
+    'form_title'                    => __('Recipient information', 'wallet-ready-gift-cards-for-woocommerce'),
+    'name_label'                    => __('Receiver name', 'wallet-ready-gift-cards-for-woocommerce'),
+    'email_label'                   => __('Receiver email', 'wallet-ready-gift-cards-for-woocommerce'),
+    'greeting_label'                => __('Greeting/Message', 'wallet-ready-gift-cards-for-woocommerce'),
+    'sender_label'                  => __('Sender name', 'wallet-ready-gift-cards-for-woocommerce'),
+    'datepicker_label'              => __('Send at', 'wallet-ready-gift-cards-for-woocommerce'),
+    'datepicker_notice'             => __('Leave blank to send immediately after purchase.', 'wallet-ready-gift-cards-for-woocommerce'),
+    'submit_btn_text'               => __('Add to cart', 'wallet-ready-gift-cards-for-woocommerce'),
     'max_mgs_length'                => 250,
     'max_giftcard_qty'              => 5,
     'min_cprice'                    => 1,
@@ -50,7 +51,7 @@ $wallregi_defaults = [
     // Gift card preview: date
     'show_card_date'                => 'no',
     'card_date_position'            => 'left',
-    'card_date_label'               => 'Date:',
+    'card_date_label'               => __('Date:', 'wallet-ready-gift-cards-for-woocommerce'),
 ];
 
 // Merge saved settings with defaults
@@ -378,7 +379,11 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
                                                         <div class="wallregi_input_box">
                                                             <span class="wallregi_placeholder__text"><?php echo esc_html($wallregi_settings['datepicker_label']);?></span>
                                                             <input type="text" name="sender_email_shedule[]" class="wallregi_datetime_picker wallregi_datetime__field" onfocus="wallregiHandleInputFocus(this)"/>
-                                                        
+                                                            <?php if ( ! empty( $wallregi_settings['datepicker_notice'] ) ) : ?>
+                                                                <p class="wallregi_schedule_notice">
+                                                                    <?php echo esc_html( __( $wallregi_settings['datepicker_notice'], 'wallet-ready-gift-cards-for-woocommerce' ) ); ?>
+                                                                </p>
+                                                            <?php endif; ?>
                                                         </div>
                                                     </div>
                                                     <?php endif; ?>

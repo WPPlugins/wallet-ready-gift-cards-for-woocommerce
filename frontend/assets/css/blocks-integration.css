@@ -269,3 +269,12 @@
 body.wallregi-redeem-modal-open {
     overflow: hidden;
 }
+
+.wc-block-components-product-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.wc-block-components-product-details span[aria-hidden="true"] {
+    display: none !important;
+}

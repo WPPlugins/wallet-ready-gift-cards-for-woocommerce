@@ -86,6 +86,16 @@ return [
             'help_link'   => 'https://youtu.be/JtVAYegFjwk',
         ],
         [
+            'name'        => 'wallregi_datepicker_notice',
+            'key'         => 'datepicker_notice',
+            'sec_name'    => __('Gift card form text & validation', 'wallet-ready-gift-cards-for-woocommerce'),
+            'sec_key'     => 'giftcard_form_settings',
+            'label'       => __('Scheduled delivery note', 'wallet-ready-gift-cards-for-woocommerce'),
+            'description' => __('Helper note displayed under the scheduled delivery field.', 'wallet-ready-gift-cards-for-woocommerce'),
+            'type'        => 'text',
+            'default'     => __('Leave blank to send immediately after purchase.', 'wallet-ready-gift-cards-for-woocommerce'),
+        ],
+        [
             'name'        => 'wallregi_submit_btn_text',
             'key'         => 'submit_btn_text',
             'sec_name'    => __('Gift card form text & validation', 'wallet-ready-gift-cards-for-woocommerce'),

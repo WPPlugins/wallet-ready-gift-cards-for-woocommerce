@@ -5,7 +5,7 @@ Tags: gift cards, gift voucher, gift coupon, store credit, woocommerce
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -289,6 +289,16 @@ Until a language pack is available for your locale, use WPML, Loco Translate, Po
 15. GiftRocket Pro features and advanced tools
 
 == Changelog ==
+
+= 1.1.2 (September 25, 2026) =
+
+* New: Redesigned Bulk Import page with a cleaner modern look.
+* New: Redesigned Outstanding Balance & Liability Exports page for better usability.
+* New: Added dedicated calendar confirmation button for the 'Send At' datepicker.
+* New: Added helper notice description below the 'Send At' field.
+* Fix: Fixed custom PDF layout panel toggle AJAX show/hide issue on product edit screens.
+* Fix: Fixed translation issue for 'Send At' calendar and datepicker texts.
+* Update: Made all text translatable on the Import and Balance Export pages.
 
 = 1.1.1 (September 21, 2026) =
 

@@ -523,9 +523,33 @@ jQuery(document).ready(function ($) {
     const $existingContents = $accordion.children('div');
 
     for (let i = 0; i < $existingHeaders.length; i++) {
+      const $origContent = $existingContents.eq(i);
+      const $clonedContent = $origContent.clone();
+
+      // Explicitly copy form control values from live DOM to cloned elements
+      const $origSelects = $origContent.find('select');
+      $clonedContent.find('select').each(function (idx) {
+        $(this).val($origSelects.eq(idx).val());
+      });
+
+      const $origTextareas = $origContent.find('textarea');
+      $clonedContent.find('textarea').each(function (idx) {
+        $(this).val($origTextareas.eq(idx).val());
+      });
+
+      const $origInputs = $origContent.find('input');
+      $clonedContent.find('input').each(function (idx) {
+        const type = $(this).attr('type');
+        if (type === 'checkbox' || type === 'radio') {
+          $(this).prop('checked', $origInputs.eq(idx).prop('checked'));
+        } else {
+          $(this).val($origInputs.eq(idx).val());
+        }
+      });
+
       currentSections.push({
         header: $existingHeaders.eq(i).clone(),
-        content: $existingContents.eq(i).clone()
+        content: $clonedContent
       });
     }
 
@@ -549,7 +573,30 @@ jQuery(document).ready(function ($) {
         // Use existing section data
         $clonedHeader = currentSections[i].header.clone();
         $clonedHeader.removeClass('ui-state-active').removeClass('ui-accordion-header-active'); 
-        $clonedContent = currentSections[i].content.clone();
+        
+        const $srcContent = currentSections[i].content;
+        $clonedContent = $srcContent.clone();
+
+        // Preserve form control values in the re-cloned DOM tree
+        const $srcSelects = $srcContent.find('select');
+        $clonedContent.find('select').each(function (idx) {
+          $(this).val($srcSelects.eq(idx).val());
+        });
+
+        const $srcTextareas = $srcContent.find('textarea');
+        $clonedContent.find('textarea').each(function (idx) {
+          $(this).val($srcTextareas.eq(idx).val());
+        });
+
+        const $srcInputs = $srcContent.find('input');
+        $clonedContent.find('input').each(function (idx) {
+          const type = $(this).attr('type');
+          if (type === 'checkbox' || type === 'radio') {
+            $(this).prop('checked', $srcInputs.eq(idx).prop('checked'));
+          } else {
+            $(this).val($srcInputs.eq(idx).val());
+          }
+        });
       } else {
         // Clone new sections from template
         $clonedHeader = $templateHeader.clone();
@@ -674,13 +721,47 @@ jQuery(document).ready(function ($) {
       }
     });
 
+    var flatpickrL10n = (typeof wallregi_ajax_object !== 'undefined' && wallregi_ajax_object.flatpickr_l10n)
+      ? wallregi_ajax_object.flatpickr_l10n
+      : {};
+
     jQuery(".wallregi_datetime_picker").flatpickr({
       enableTime: true,
       time_24hr: false,
-      dateFormat: "Y-m-d H:i",
+      dateFormat: "Y-m-d h:i K",
       minDate: "today",
+      locale: flatpickrL10n,
       defaultHour: new Date().getHours(),
       defaultMinute: new Date().getMinutes(),
+      onReady: function (selectedDates, dateStr, instance) {
+        if (instance && instance.calendarContainer && !instance.calendarContainer.querySelector('.wallregi-flatpickr-footer')) {
+          var footer = document.createElement('div');
+          footer.className = 'wallregi-flatpickr-footer';
+
+          var confirmBtn = document.createElement('button');
+          confirmBtn.type = 'button';
+          confirmBtn.className = 'wallregi-flatpickr-confirm-btn';
+          var confirmText = (typeof wallregi_ajax_object !== 'undefined' && wallregi_ajax_object.confirm_text)
+            ? wallregi_ajax_object.confirm_text
+            : 'Confirm';
+          confirmBtn.textContent = confirmText;
+
+          confirmBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (instance.selectedDates.length === 0) {
+              instance.setDate(new Date(), true);
+            }
+            instance.close();
+            if (typeof wallregiHandleInputBlur === 'function') {
+              wallregiHandleInputBlur(instance.element);
+            }
+          });
+
+          footer.appendChild(confirmBtn);
+          instance.calendarContainer.appendChild(footer);
+        }
+      },
       onClose: function(selectedDates, dateStr, instance){
         wallregiHandleInputBlur(instance.element);
       }

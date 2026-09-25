@@ -453,6 +453,13 @@ input#wallregi_giftcard_quantity {
     margin-bottom: 0;
 }
 
+p.wallregi_schedule_notice {
+    font-size: 13px;
+    line-height: 1.45;
+    margin: 8px 0;
+    opacity: 0.85;
+}
+
 /* Chrome, Safari, Edge, Opera */
 input#wallregi_giftcard_quantity::-webkit-outer-spin-button,
 input#wallregi_giftcard_quantity::-webkit-inner-spin-button,
@@ -503,6 +510,10 @@ li.wc-block-components-product-details__edit-gift-card {
 	word-break: break-all;
 	display: flex;
     flex-direction: column;
+}
+
+.wc-block-components-product-details span[aria-hidden="true"] {
+    display: none !important;
 }
 
 .wc-item-meta {

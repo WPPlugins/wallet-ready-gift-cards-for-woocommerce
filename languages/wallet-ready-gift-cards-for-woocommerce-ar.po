@@ -13,7 +13,7 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
 "POT-Creation-Date: 2026-05-15T13:12:47+00:00\n"
-"PO-Revision-Date: 2026-09-21 08:39+0000\n"
+"PO-Revision-Date: 2026-09-23 08:27+0000\n"
 "Language: ar\n"
 "X-Generator: Loco https://localise.biz/\n"
 "X-Domain: wallet-ready-gift-cards-for-woocommerce\n"
@@ -32,17 +32,25 @@ msgid ""
 msgstr ""
 
 #: frontend/coupon-integration.php:1316
-#, php-format
 msgid "%1$s: %2$s"
 msgstr ""
 
 #: backend/templates/sidebar/sidebar-menu.php:154
 #: backend/wallregi-welcome/wallregi-setup-notice.php:137
-#, php-format
 msgid "%d days left"
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:877
+#: backend/templates/dashboard/scheduled-deliveries.php:147
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+#: includes/class-wallregi-bulk-import.php:905
 msgid "(Stopped: import file ended before all expected rows.)"
 msgstr ""
 
@@ -72,12 +80,17 @@ msgstr ""
 msgid "3 Months"
 msgstr ""
 
+#: admin/views/bulk-import-page.php:319
+msgid ""
+"5–19 characters with at least 1 letter and 1 digit. Leave empty to auto-"
+"generate a unique code."
+msgstr ""
+
 #: backend/backend.php:277
 msgid "6 Months"
 msgstr ""
 
-#: includes/wallregi-sms-contract.php:374
-#, php-format
+#: includes/wallregi-sms-contract.php:373
 msgid ""
 "<strong>SMS delivery:</strong> GiftToWallet SMS and the native SMS extension "
 "are both enabled. GiftToWallet sends all automated gift card texts; the "
@@ -104,7 +117,7 @@ msgstr ""
 msgid "A valid recipient email is required for the selected delivery method."
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:417
+#: includes/class-wallregi-bulk-import.php:445
 msgid "A valid recipient email is required."
 msgstr ""
 
@@ -167,6 +180,10 @@ msgstr ""
 #: backend/templates/dashboard/dashboard.php:240
 #: backend/templates/dashboard/dashboard.php:252
 msgid "Active"
+msgstr ""
+
+#: includes/class-wallregi-bulk-import.php:240
+msgid "Activity & Row Processing Log"
 msgstr ""
 
 #: backend/backend.php:701
@@ -291,16 +308,6 @@ msgid ""
 "Gemini, or Anthropic under GiftRocket → AI"
 msgstr ""
 
-#: backend/templates/all_features/features.php:84
-msgid ""
-"AI: draft or refine greeting text (tone, length, occasion) — shopper "
-"approves before send"
-msgstr ""
-
-#: backend/templates/all_features/features.php:85
-msgid "AI: generate custom card imagery from prompts or brand color palette"
-msgstr ""
-
 #: backend/templates/all_features/features.php:92
 msgid ""
 "AI: generate custom card imagery from prompts or brand palette (image "
@@ -313,14 +320,6 @@ msgstr ""
 
 #: backend/templates/all_features/features.php:93
 msgid "AI: suggest amounts or contextual upsell hints on the gift card product"
-msgstr ""
-
-#: backend/templates/all_features/features.php:86
-msgid "AI: suggest email subject lines & short body copy for gift delivery"
-msgstr ""
-
-#: backend/templates/all_features/features.php:87
-msgid "AI: translate the personal message for the recipient locale (optional)"
 msgstr ""
 
 #: backend/templates/dashboard/dashboard.php:110
@@ -508,12 +507,20 @@ msgstr "جاري التطبيق..."
 msgid "Archive / shop loop button text for gift cards"
 msgstr ""
 
+#: admin/views/bulk-import-page.php:335
+msgid "Associated wxgiftcard product post ID, or 0 for general issuance."
+msgstr ""
+
 #: backend/templates/settings/partials/settings-data/email-data.php:47
 msgid "Attach Gift Card PDF to Email"
 msgstr ""
 
 #: includes/wallregi-fraud-safeguards.php:333
 msgid "Audit log retention (days)"
+msgstr ""
+
+#: admin/views/bulk-import-page.php:360
+msgid "Auto-Resume & Duplicate Protection"
 msgstr ""
 
 #: includes/class-wallregi-pro-admin-placeholders.php:226
@@ -578,6 +585,10 @@ msgstr ""
 
 #: backend/templates/settings/partials/settings-data/general-data.php:2329
 msgid "Barcode, QR, or PDF417 on PDF"
+msgstr ""
+
+#: admin/views/bulk-import-page.php:26
+msgid "Batch Migration & Onboarding"
 msgstr ""
 
 #: backend/templates/settings/partials/settings-data/form-data.php:177
@@ -875,6 +886,10 @@ msgstr ""
 msgid "Box that wraps the cart/checkout “apply gift card” area."
 msgstr ""
 
+#: admin/views/bulk-import-page.php:96
+msgid "Browse Computer"
+msgstr ""
+
 #: backend/templates/dashboard/dashboard.php:103
 msgid "Bulk actions"
 msgstr ""
@@ -885,8 +900,8 @@ msgid ""
 "rows per file; higher with Pro license)"
 msgstr ""
 
-#: backend/templates/all_features/features.php:58
-msgid "Bulk issuance & CSV import for gift card codes"
+#: admin/views/bulk-import-page.php:29
+msgid "Bulk Gift Card Import (CSV)"
 msgstr ""
 
 #: backend/templates/settings/partials/settings-data/form-data.php:1042
@@ -1204,7 +1219,7 @@ msgstr ""
 msgid "Could not apply a gift card discount to this order."
 msgstr ""
 
-#: backend/backend.php:2315
+#: backend/backend.php:2314
 msgid ""
 "Could not create a wallet pass. Check that ePasscard is configured, a pass "
 "template is mapped (per product or globally), this card does not already "
@@ -1216,7 +1231,7 @@ msgstr ""
 msgid "Could not create wallet pass."
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:600
+#: includes/class-wallregi-bulk-import.php:628
 msgid "Could not finalize import file."
 msgstr ""
 
@@ -1229,16 +1244,20 @@ msgstr ""
 msgid "Could not load data from ePasscard."
 msgstr ""
 
+#: includes/class-wallregi-bulk-import.php:248
+msgid "Could not queue import."
+msgstr ""
+
 #: includes/class-wallregi-admin-settings-persistence.php:371
 msgid ""
 "Could not reach the ePasscard validation service. Please try again later."
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:766
+#: includes/class-wallregi-bulk-import.php:794
 msgid "Could not read job file."
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:270
+#: includes/class-wallregi-bulk-import.php:298
 msgid "Could not read the uploaded file."
 msgstr ""
 
@@ -1264,7 +1283,7 @@ msgstr ""
 msgid "Could not update gift card."
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:517
+#: includes/class-wallregi-bulk-import.php:545
 msgid "Could not write staging file."
 msgstr ""
 
@@ -1277,32 +1296,19 @@ msgid "Coupon Code is required."
 msgstr ""
 
 #: includes/wallregi-giftcard-code.php:362
-#, php-format
 msgid ""
 "Coupon code must be %1$d–%2$d characters, digits only (hyphens (-) or "
 "underscores (_) optional)."
 msgstr ""
 
 #: includes/wallregi-giftcard-code.php:370
-#, php-format
 msgid ""
 "Coupon code must be %1$d–%2$d characters, include both letters and numbers "
 "required, (hyphens (-) or underscores (_) optional)."
 msgstr ""
 
-#: backend/backend.php:881
-msgid ""
-"Coupon code must be 5–19 characters, include both letters and numbers "
-"required, (hyphens (-) or underscores (_) optional)."
-msgstr ""
-
 #: backend/backend.php:1383
-#, php-format
 msgid "Coupon code must be between %1$d and %2$d characters long."
-msgstr ""
-
-#: backend/backend.php:880
-msgid "Coupon code must be between 5 and 19 characters long."
 msgstr ""
 
 #: backend/templates/dashboard/manual-giftcards/manual-giftcards.php:42
@@ -1322,7 +1328,8 @@ msgid ""
 "purchases with ease."
 msgstr ""
 
-#: admin/views/bulk-import-page.php:115
+#: admin/views/bulk-import-page.php:206
+#: includes/class-wallregi-bulk-import.php:236
 msgid "Created"
 msgstr ""
 
@@ -1330,18 +1337,18 @@ msgstr ""
 msgid "Creating wallet pass…"
 msgstr ""
 
-#: admin/views/bulk-import-page.php:54
-msgid "CSV columns"
-msgstr ""
-
-#: admin/views/bulk-import-page.php:78
-msgid "CSV file"
+#: admin/views/bulk-import-page.php:248
+msgid "CSV Column Mapping Guide"
 msgstr ""
 
 #: backend/templates/all_features/features.php:60
 msgid ""
 "CSV import: up to 5,000 gift card rows per file (when Pro license is active; "
 "free tier 500 rows)"
+msgstr ""
+
+#: includes/class-wallregi-bulk-import.php:230
+msgid "CSV Line"
 msgstr ""
 
 #: backend/templates/all_features/features.php:78
@@ -1354,6 +1361,12 @@ msgstr ""
 
 #: includes/class-wallregi-wallet-epass-product-admin.php:44
 msgid "Current balance"
+msgstr ""
+
+#: admin/views/bulk-import-page.php:274
+msgid ""
+"Current unredeemed remaining balance (e.g. 100 or 25.50). Cannot exceed "
+"initial_amount."
 msgstr ""
 
 #: backend/templates/all_features/features.php:35
@@ -1410,6 +1423,10 @@ msgstr ""
 
 #: backend/templates/settings/partials/settings-data/general-data.php:140
 msgid "Custom Price Option Label"
+msgstr ""
+
+#: admin/views/bulk-import-page.php:351
+msgid "Custom template background image URL or media library attachment ID."
 msgstr ""
 
 #: backend/wallregi-welcome/giftrocket-welcome.php:165
@@ -1584,11 +1601,16 @@ msgstr ""
 msgid "Disable coupon code field and generate automatically on form submit."
 msgstr ""
 
+#: includes/class-wallregi-bulk-import.php:251
+msgid "Dismiss"
+msgstr ""
+
 #: backend/wallregi-welcome/wallregi-setup-notice.php:149
 msgid "Dismiss for 1 hour"
 msgstr ""
 
 #: backend/wallregi-welcome/giftrocket-notice.php:82
+#: includes/initialize-giftcard.php:119
 msgid "Dismiss this notice."
 msgstr ""
 
@@ -1642,20 +1664,27 @@ msgstr ""
 msgid "Download gift card PDF"
 msgstr "تحميل PDF بطاقة الهدية"
 
-#: frontend/frontend.php:1532 frontend/frontend.php:1582
+#: frontend/frontend.php:1545 frontend/frontend.php:1595
 msgid "Download PDF"
 msgstr "تحميل PDF"
 
-#: admin/views/bulk-import-page.php:28
-msgid "Download sample CSV"
+#: admin/views/bulk-import-page.php:64
+msgid "Download Sample CSV"
+msgstr ""
+
+#: admin/views/bulk-import-page.php:95
+msgid "Drag and drop your CSV file here, or"
 msgstr ""
 
 #: backend/templates/settings/partials/settings-data/pdf-data.php:250
 msgid "Drop shadow applied to the top image area (outer or inset)."
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:354
-#, php-format
+#: includes/class-wallregi-bulk-import.php:233
+msgid "Duplicate Card Codes Detected in CSV:"
+msgstr ""
+
+#: includes/class-wallregi-bulk-import.php:382
 msgid "Duplicate gift card number in file: %s"
 msgstr ""
 
@@ -1747,7 +1776,6 @@ msgstr ""
 
 #: backend/backend.php:2523 backend/backend.php:2678
 #: backend/templates/dashboard/scheduled-deliveries.php:198
-#, php-format
 msgid "Email: %s"
 msgstr ""
 
@@ -1773,13 +1801,7 @@ msgid "Enable Email Schedule"
 msgstr ""
 
 #: backend/backend.php:234
-#, php-format
 msgid "Enable Manual Price (%s):"
-msgstr ""
-
-#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:160
-msgid ""
-"Enable or disable sending the gift card email to the recipient automatically."
 msgstr ""
 
 #: includes/wallregi-fraud-safeguards.php:313
@@ -1830,7 +1852,6 @@ msgid ""
 msgstr ""
 
 #: includes/wallregi-giftcard-phone.php:239
-#, php-format
 msgid "Enter a valid phone number without country code (example: %s)."
 msgstr ""
 
@@ -1857,7 +1878,6 @@ msgid "Enter initial amount"
 msgstr ""
 
 #: includes/wallregi-giftcard-phone.php:212
-#, php-format
 msgid "Enter number without country code. Example: %s"
 msgstr ""
 
@@ -1883,6 +1903,10 @@ msgstr ""
 
 #: backend/backend.php:1268
 msgid "Enter your API key to connect."
+msgstr ""
+
+#: backend/wallregi-welcome/giftrocket-welcome.php:115
+msgid "Enter your email address"
 msgstr ""
 
 #: frontend/blocks/class-wallregi-blocks-integration.php:90
@@ -1919,8 +1943,12 @@ msgstr ""
 msgid "Essential options"
 msgstr ""
 
-#: includes/class-giftcard-cron.php:37
+#: includes/class-giftcard-cron.php:47
 msgid "Every 5 Minutes"
+msgstr ""
+
+#: includes/class-giftcard-cron.php:42
+msgid "Every Minute"
 msgstr ""
 
 #: backend/wallregi-welcome/wallregi-setup-notice.php:174
@@ -1976,10 +2004,6 @@ msgstr ""
 msgid "Expiry Value"
 msgstr ""
 
-#: admin/views/bulk-import-page.php:59
-msgid "expiry_period"
-msgstr ""
-
 #: includes/class-wallregi-pro-admin-placeholders.php:297
 msgid "Export outstanding gift card liability for accounting and reporting."
 msgstr ""
@@ -1998,9 +2022,10 @@ msgstr ""
 msgid "Facebook:"
 msgstr ""
 
-#: admin/views/bulk-import-page.php:117
+#: admin/views/bulk-import-page.php:214
 #: backend/templates/dashboard/scheduled-deliveries.php:130
-#: includes/database-functions.php:29 includes/wallregi-sms-contract.php:252
+#: includes/class-wallregi-bulk-import.php:238
+#: includes/database-functions.php:44 includes/wallregi-sms-contract.php:252
 msgid "Failed"
 msgstr ""
 
@@ -2042,7 +2067,7 @@ msgstr ""
 msgid "Field mapping"
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:484
+#: includes/class-wallregi-bulk-import.php:512
 msgid "File is empty or larger than 5 MB."
 msgstr ""
 
@@ -2061,13 +2086,10 @@ msgid ""
 "tokens where applicable."
 msgstr ""
 
-#: admin/views/bulk-import-page.php:56
+#: admin/views/bulk-import-page.php:253
 msgid ""
-"First row must be a header. Column names are case-insensitive. Required: "
-"initial_amount, current_amount, expiry_period, recipient_name (or "
-"receipent_name), receipent_email, sender_name. Optional: giftcard_number "
-"(leave empty to auto-generate a code), message, product_id (wxgiftcard "
-"product ID or 0), preferred_date_time, giftcard_image."
+"First line in your CSV must be the header row. Column headers are case-"
+"insensitive and can be arranged in any order."
 msgstr ""
 
 #: backend/templates/all_features/features.php:26
@@ -2187,15 +2209,18 @@ msgstr ""
 msgid "Free plugin: what is included"
 msgstr ""
 
-#: admin/views/bulk-import-page.php:44
-#, php-format
-msgid ""
-"Free tier: up to %d rows per file. Activate GiftRocket Pro for up to 5,000 "
-"rows per import."
+#: admin/views/bulk-import-page.php:54
+msgid "Free Tier • Up to %d rows/file"
 msgstr ""
 
 #: frontend/blocks/class-wallregi-blocks-integration.php:271
 msgid "Full greeting text applied when the chip is chosen."
+msgstr ""
+
+#: admin/views/bulk-import-page.php:290
+msgid ""
+"Full name of the recipient (e.g. Jane Doe). Also accepts header "
+"\"receipent_name\"."
 msgstr ""
 
 #: backend/templates/settings/partials/settings-data/general-data.php:162
@@ -2275,7 +2300,6 @@ msgid "Get Support"
 msgstr ""
 
 #: backend/templates/settings/partials/template-parts/content-wallet.php:127
-#, php-format
 msgid ""
 "Get your API key from <a href=\"%1$s\" target=\"_blank\" rel=\"noopener "
 "noreferrer\">%2$s</a>."
@@ -2294,17 +2318,14 @@ msgid "Gift card"
 msgstr "بطاقة هدية"
 
 #: includes/wallregi-order-giftcard-redeem.php:170
-#, php-format
 msgid "Gift card %1$s applied for order #%2$d. Discount: %3$s"
 msgstr ""
 
 #: includes/wallregi-order-giftcard-redeem.php:273
-#, php-format
 msgid "Gift card %1$s balance restored for order #%2$d. Amount: %3$s"
 msgstr ""
 
 #: frontend/coupon-integration.php:1280
-#, php-format
 msgid "Gift card %s"
 msgstr "بطاقة هدية %s"
 
@@ -2340,7 +2361,7 @@ msgid "Gift card added to cart successfully!"
 msgstr "تمت إضافة بطاقة الهدية إلى السلة بنجاح!"
 
 #: frontend/blocks/class-wallregi-blocks-integration.php:346
-#: frontend/coupon-integration.php:148 includes/database-functions.php:520
+#: frontend/coupon-integration.php:148 includes/database-functions.php:605
 msgid "Gift card already applied."
 msgstr "بطاقة الهدية مطبقة بالفعل."
 
@@ -2383,14 +2404,6 @@ msgstr ""
 msgid "Gift card code"
 msgstr ""
 
-#: backend/templates/settings/partials/settings-data/general-data.php:97
-msgid "Gift card code display mask"
-msgstr ""
-
-#: backend/templates/all_features/features.php:17
-msgid "Gift card code display mask/pattern"
-msgstr ""
-
 #: backend/templates/settings/partials/settings-data/general-data.php:185
 msgid "Gift card code format"
 msgstr ""
@@ -2401,12 +2414,6 @@ msgstr ""
 
 #: backend/templates/settings/partials/settings-data/general-data.php:174
 msgid "Gift card code length"
-msgstr ""
-
-#: includes/wallregi-manual-giftcard-create.php:190
-msgid ""
-"Gift card code must be 5–19 characters and include both letters and numbers "
-"(hyphens and underscores allowed)."
 msgstr ""
 
 #: backend/backend.php:2016
@@ -2429,7 +2436,7 @@ msgstr "تنزيلات بطاقة الهدية"
 msgid "Gift card email sent successfully."
 msgstr ""
 
-#: includes/class-giftcard-cron.php:43
+#: includes/class-giftcard-cron.php:53
 msgid "Gift Card Expiry - Every 24 Hours"
 msgstr ""
 
@@ -2474,8 +2481,8 @@ msgstr ""
 msgid "Gift card IDs not provided."
 msgstr ""
 
-#: frontend/frontend.php:851 frontend/frontend.php:1775
-#: frontend/frontend.php:1776 frontend/frontend.php:1795
+#: frontend/frontend.php:851 frontend/frontend.php:1788
+#: frontend/frontend.php:1789 frontend/frontend.php:1808
 msgid "Gift Card Image"
 msgstr "صورة بطاقة الهدية"
 
@@ -2499,7 +2506,7 @@ msgid "Gift card not found."
 msgstr ""
 
 #: frontend/blocks/class-wallregi-blocks-integration.php:624
-#: includes/database-functions.php:512
+#: includes/database-functions.php:597
 msgid "Gift card not found. Please check the code and try again."
 msgstr "لم يتم العثور على بطاقة الهدية. تحقق من الرمز وحاول مرة أخرى."
 
@@ -2511,12 +2518,10 @@ msgid "Gift card number"
 msgstr "رقم بطاقة الهدية"
 
 #: includes/wallregi-manual-giftcard-create.php:202
-#, php-format
 msgid "Gift card number \"%s\" already exists."
 msgstr ""
 
 #: backend/backend.php:1760
-#, php-format
 msgid "Gift card number cannot be edited. The original number is \"%s\"."
 msgstr ""
 
@@ -2562,6 +2567,10 @@ msgstr ""
 msgid "Gift card removed. Reloading order…"
 msgstr ""
 
+#: includes/class-wallregi-bulk-import.php:227
+msgid "gift card row(s) verified and ready to import!"
+msgstr ""
+
 #: backend/backend.php:1365 backend/backend.php:2690
 msgid "Gift card SMS sent successfully."
 msgstr ""
@@ -2588,13 +2597,12 @@ msgstr ""
 
 #: frontend/coupon-integration.php:536 frontend/coupon-integration.php:555
 #: frontend/coupon-integration.php:586 frontend/coupon-integration.php:612
-#: frontend/coupon-integration.php:635 includes/database-functions.php:626
+#: frontend/coupon-integration.php:635 includes/database-functions.php:711
 msgid "Gift card used"
 msgstr "بطاقة هدية مستخدمة"
 
 #: frontend/my-account-gift-cards.php:533
 #: includes/class-wallregi-admin-order-giftcard.php:306
-#, php-format
 msgid "Gift card: %s"
 msgstr "بطاقة هدية: %s"
 
@@ -2629,12 +2637,7 @@ msgstr ""
 msgid "Giftcard Price"
 msgstr ""
 
-#: admin/views/bulk-import-page.php:63
-msgid "giftcard_number"
-msgstr ""
-
-#: includes/class-wallregi-bulk-import.php:431
-#, php-format
+#: includes/class-wallregi-bulk-import.php:459
 msgid "giftcard_number must be empty (auto) or match manual code rules: %s"
 msgstr ""
 
@@ -2682,7 +2685,6 @@ msgid "GiftToWallet"
 msgstr ""
 
 #: backend/templates/settings/partials/template-parts/content-wallet.php:201
-#, php-format
 msgid ""
 "GiftToWallet is your active wallet provider. Configure API credentials and "
 "issuance options on the <a href=\"%s\">GiftToWallet settings</a> screen."
@@ -2768,10 +2770,6 @@ msgstr ""
 msgid "Heading shown above the chips."
 msgstr ""
 
-#: backend/templates/support/support.php:43
-msgid "hello@webcartisan.com"
-msgstr ""
-
 #: frontend/blocks/class-wallregi-blocks-integration.php:292
 msgid "Helper text for custom messages."
 msgstr ""
@@ -2841,23 +2839,34 @@ msgstr ""
 msgid "Identifier / detail"
 msgstr ""
 
-#: admin/views/bulk-import-page.php:68
+#: admin/views/bulk-import-page.php:361
 msgid ""
-"If you start an import and reload this page, your in-progress job is "
-"restored automatically and polling continues until the job completes or "
-"fails."
+"If you refresh this page during an active import, your progress restores "
+"automatically. Any card codes that already exist in your database are "
+"skipped and logged safely."
 msgstr ""
 
 #: includes/class-wallregi-bulk-import.php:150
 msgid "Import / migrate (CSV)"
 msgstr ""
 
-#: admin/views/bulk-import-page.php:19
+#: includes/class-wallregi-bulk-import.php:243
+msgid "Import finished successfully."
+msgstr ""
+
 #: includes/class-wallregi-bulk-import.php:149
 msgid "Import gift cards (CSV)"
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:633
+#: includes/class-wallregi-bulk-import.php:234
+msgid "Import Progress: %1$s / %2$s rows (%3$s%%)"
+msgstr ""
+
+#: includes/class-wallregi-bulk-import.php:249
+msgid "Import Queued."
+msgstr ""
+
+#: includes/class-wallregi-bulk-import.php:661
 msgid "Import queued. Rows will be processed in the background."
 msgstr ""
 
@@ -2866,7 +2875,6 @@ msgid "Include country code (e.g. +1…). Required for SMS delivery."
 msgstr ""
 
 #: includes/wallregi-giftcard-phone.php:234
-#, php-format
 msgid "Include country code (example: %s)."
 msgstr ""
 
@@ -2877,7 +2885,6 @@ msgid "Include country code."
 msgstr ""
 
 #: includes/wallregi-giftcard-phone.php:207
-#, php-format
 msgid "Include country code. Example: %s"
 msgstr ""
 
@@ -2911,7 +2918,7 @@ msgstr ""
 msgid "Initial purchase"
 msgstr "الشراء الأولي"
 
-#: includes/class-wallregi-bulk-import.php:401
+#: includes/class-wallregi-bulk-import.php:429
 msgid ""
 "initial_amount must be a positive integer; current_amount must be zero or "
 "positive."
@@ -2986,7 +2993,7 @@ msgstr ""
 msgid "Invalid gift card."
 msgstr "بطاقة هدية غير صالحة."
 
-#: includes/class-wallregi-bulk-import.php:800
+#: includes/class-wallregi-bulk-import.php:828
 msgid "Invalid JSON line."
 msgstr ""
 
@@ -3043,16 +3050,12 @@ msgstr "العنصر غير موجود"
 msgid "Item not found."
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:742
+#: includes/class-wallregi-bulk-import.php:770
 msgid "Job file is missing or unreadable."
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:658
+#: includes/class-wallregi-bulk-import.php:686
 msgid "Job not found."
-msgstr ""
-
-#: admin/views/bulk-import-page.php:109
-msgid "Job status"
 msgstr ""
 
 #: backend/templates/support/support.php:35
@@ -3083,7 +3086,6 @@ msgid "Key expiry (your site time)"
 msgstr ""
 
 #: backend/templates/settings/partials/template-parts/content-wallet.php:149
-#, php-format
 msgid "Key expiry (your site time): %s"
 msgstr ""
 
@@ -3115,6 +3117,14 @@ msgstr ""
 
 #: backend/templates/settings/partials/settings-data/pdf-data.php:555
 msgid "Large price block styling on the PDF."
+msgstr ""
+
+#: admin/views/bulk-import-page.php:221
+msgid "Latest Note:"
+msgstr ""
+
+#: includes/class-wallregi-bulk-import.php:239
+msgid "Latest Update:"
 msgstr ""
 
 #: backend/templates/settings/partials/settings-data/form-data.php:239
@@ -3406,6 +3416,14 @@ msgid ""
 " office/VPN), but you still want to limit each account."
 msgstr ""
 
+#: includes/class-wallregi-bulk-import.php:241
+msgid "Line"
+msgstr ""
+
+#: includes/class-wallregi-bulk-import.php:232
+msgid "Line "
+msgstr ""
+
 #: includes/wallregi-manual-giftcard-create.php:268
 msgid "Linked product must be a gift card (wxgiftcard) product."
 msgstr ""
@@ -3416,6 +3434,10 @@ msgstr ""
 
 #: backend/templates/all_features/features.php:15
 msgid "Live character counter for the gift message field"
+msgstr ""
+
+#: admin/views/bulk-import-page.php:165
+msgid "Live Import Job Status & Progress"
 msgstr ""
 
 #: backend/backend.php:1318
@@ -3543,7 +3565,6 @@ msgid "Marketing automation events (received, redeemed, balance low)"
 msgstr ""
 
 #: frontend/frontend.php:251
-#, php-format
 msgid "Maximum allowed amount is %s. Value adjusted."
 msgstr ""
 
@@ -3551,9 +3572,8 @@ msgstr ""
 msgid "Maximum combined gift card redemption for this order has been reached."
 msgstr ""
 
-#: admin/views/bulk-import-page.php:86
-#, php-format
-msgid "Maximum file size 5 MB; up to %1$d data rows per file."
+#: admin/views/bulk-import-page.php:102
+msgid "Maximum file size: 5 MB • Up to %1$d rows per import batch."
 msgstr ""
 
 #: backend/templates/settings/partials/settings-data/general-data.php:229
@@ -3575,11 +3595,11 @@ msgid "Maximum message length (characters)"
 msgstr ""
 
 #: frontend/frontend.php:254
-#, php-format
 msgid "Maximum quantity allowed is %s."
 msgstr ""
 
 #: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:158
+#: includes/class-wallregi-bulk-import.php:242
 msgid "Message"
 msgstr ""
 
@@ -3595,15 +3615,14 @@ msgstr ""
 msgid "Middle content block layout"
 msgstr ""
 
-#: admin/views/bulk-import-page.php:22
+#: admin/views/bulk-import-page.php:32
 msgid ""
-"Migrate from YITH Gift Cards, WP Swings Ultimate Gift Cards, PW Gift Cards, "
-"or any spreadsheet: export balances to CSV, map columns below, validate, "
-"then import in the background."
+"Migrate from YITH Gift Cards, WP Swings, PW Gift Cards, or any spreadsheet: "
+"upload your CSV, validate data integrity, and import in the background "
+"without timeout issues."
 msgstr ""
 
 #: frontend/frontend.php:252
-#, php-format
 msgid "Minimum allowed amount is %s. Value adjusted."
 msgstr ""
 
@@ -3611,11 +3630,15 @@ msgstr ""
 msgid "Minimum and maximum custom amount limits"
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:653
+#: backend/backend.php:2379
+msgid "Missing gift code."
+msgstr ""
+
+#: includes/class-wallregi-bulk-import.php:681
 msgid "Missing job id."
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:283
+#: includes/class-wallregi-bulk-import.php:311
 msgid "Missing or empty header row."
 msgstr ""
 
@@ -3623,12 +3646,11 @@ msgstr ""
 msgid "Missing or invalid gift card fields."
 msgstr "حقول بطاقة الهدية مفقودة أو غير صالحة."
 
-#: includes/class-wallregi-bulk-import.php:301
-#, php-format
+#: includes/class-wallregi-bulk-import.php:329
 msgid "Missing required column: %s"
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:577
+#: includes/class-wallregi-bulk-import.php:605
 msgid "Missing staging token. Validate the CSV again."
 msgstr ""
 
@@ -3638,12 +3660,6 @@ msgstr ""
 
 #: backend/templates/all_features/features.php:86
 msgid "More notification channels (SMS, WhatsApp where supported)"
-msgstr ""
-
-#: admin/views/bulk-import-page.php:60
-msgid ""
-"must be one of: 1 month, 3 months, 6 months, 1 year — or a fixed calendar "
-"date (YYYY-MM-DD)."
 msgstr ""
 
 #: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:153
@@ -3659,6 +3675,14 @@ msgid ""
 "Need assistance or have questions? Our team is here to help you every step "
 "of the way. Explore our support channels below to get in touch, find helpful "
 "resources, or connect with our community."
+msgstr ""
+
+#: includes/class-wallregi-bulk-import.php:247
+msgid "Network error during validation."
+msgstr ""
+
+#: includes/class-wallregi-bulk-import.php:250
+msgid "Network error while queueing."
 msgstr ""
 
 #: backend/backend.php:1267
@@ -3694,8 +3718,14 @@ msgid "No delivery contact"
 msgstr ""
 
 #: includes/class-wallregi-bulk-import.php:130
-#: includes/class-wallregi-bulk-import.php:463
+#: includes/class-wallregi-bulk-import.php:491
 msgid "No file uploaded."
+msgstr ""
+
+#: admin/views/bulk-import-page.php:154
+msgid ""
+"No file validated yet. Select a CSV above and click \"Validate CSV\" to "
+"review row integrity before queuing."
 msgstr ""
 
 #: includes/class-wallregi-admin-order-giftcard.php:137
@@ -3708,6 +3738,12 @@ msgstr "لم يتم استلام بيانات بطاقة الهدية."
 
 #: backend/backend.php:2173
 msgid "No gift cards found."
+msgstr ""
+
+#: admin/views/bulk-import-page.php:232
+msgid ""
+"No import job currently in progress. Validate your CSV and click \"Start "
+"Import (Async)\" to monitor live background progress here."
 msgstr ""
 
 #: backend/templates/security/audit-log.php:165
@@ -3726,7 +3762,7 @@ msgstr "لا توجد عمليات استرداد أو تعديلات مسجّل
 msgid "No scheduled or sent gift card deliveries match your filters."
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:493
+#: includes/class-wallregi-bulk-import.php:521
 msgid "No valid data rows found. Add at least one row below the header."
 msgstr ""
 
@@ -3859,10 +3895,6 @@ msgstr ""
 msgid "Normal"
 msgstr ""
 
-#: admin/views/bulk-import-page.php:120
-msgid "Note"
-msgstr ""
-
 #: backend/wallregi-welcome/wallregi-setup-notice.php:109
 msgid "Notice dismissed for 1 hour"
 msgstr ""
@@ -3881,10 +3913,20 @@ msgstr ""
 msgid "Open GiftToWallet settings"
 msgstr ""
 
+#: admin/views/bulk-import-page.php:317 admin/views/bulk-import-page.php:325
+#: admin/views/bulk-import-page.php:333 admin/views/bulk-import-page.php:341
+#: admin/views/bulk-import-page.php:349
+msgid "Optional"
+msgstr ""
+
 #: backend/templates/settings/partials/settings-data/general-data.php:2330
 msgid ""
 "Optional code on the PDF. Barcode and PDF417 encode the card number; QR "
 "opens checkout to apply the card."
+msgstr ""
+
+#: admin/views/bulk-import-page.php:311
+msgid "Optional Columns (5)"
 msgstr ""
 
 #: backend/templates/all_features/features.php:14
@@ -3962,6 +4004,12 @@ msgstr ""
 
 #: includes/class-wallregi-admin-order-giftcard.php:179
 msgid "Order total is already zero; no remaining amount for a gift card."
+msgstr ""
+
+#: admin/views/bulk-import-page.php:266
+msgid ""
+"Original face value of the gift card (e.g. 100 or 50.00). Must be greater "
+"than 0."
 msgstr ""
 
 #: frontend/my-account-gift-cards.php:626
@@ -4125,7 +4173,7 @@ msgid "PDF: title, price & message"
 msgstr ""
 
 #: backend/templates/dashboard/scheduled-deliveries.php:128
-#: includes/database-functions.php:31 includes/wallregi-sms-contract.php:254
+#: includes/database-functions.php:48 includes/wallregi-sms-contract.php:254
 msgid "Pending"
 msgstr ""
 
@@ -4140,12 +4188,16 @@ msgstr ""
 #: backend/backend.php:1553 backend/backend.php:1588
 #: includes/class-wallregi-admin-order-giftcard.php:410
 #: includes/class-wallregi-admin-order-giftcard.php:458
-#: includes/class-wallregi-bulk-import.php:451
-#: includes/class-wallregi-bulk-import.php:565
-#: includes/class-wallregi-bulk-import.php:641
+#: includes/class-wallregi-bulk-import.php:479
+#: includes/class-wallregi-bulk-import.php:593
+#: includes/class-wallregi-bulk-import.php:669
 #: includes/class-wallregi-wallet-epass-product-admin.php:242
 #: includes/class-wallregi-wallet-epass-product-admin.php:267
 msgid "Permission denied."
+msgstr ""
+
+#: admin/views/bulk-import-page.php:327
+msgid "Personal gift greeting or card note (e.g. Enjoy your gift!)."
 msgstr ""
 
 #: backend/backend.php:675
@@ -4165,7 +4217,6 @@ msgid "Personal message — field label"
 msgstr ""
 
 #: backend/backend.php:1341
-#, php-format
 msgid "Placeholder copied: %s"
 msgstr ""
 
@@ -4191,7 +4242,7 @@ msgid ""
 "Availability may vary; not commitments for any release."
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:216
+#: includes/class-wallregi-bulk-import.php:223
 msgid "Please choose a CSV file first."
 msgstr ""
 
@@ -4266,6 +4317,12 @@ msgstr ""
 msgid "Please enter the recipient's name."
 msgstr ""
 
+#: includes/class-wallregi-bulk-import.php:229
+msgid ""
+"Please review and fix the following errors in your CSV file before starting "
+"the import."
+msgstr ""
+
 #: backend/backend.php:1387
 msgid "Please select a valid expiry date"
 msgstr ""
@@ -4281,13 +4338,6 @@ msgstr ""
 #: backend/templates/settings/partials/settings-data/form-data.php:939
 #: backend/templates/settings/partials/settings-data/pdf-data.php:1000
 msgid "Position"
-msgstr ""
-
-#: backend/templates/all_features/features.php:152
-msgid ""
-"Potential extensions, integrations, and research ideas (including optional "
-"AI-assisted tools). Availability and privacy terms will vary; not "
-"commitments for any release."
 msgstr ""
 
 #: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:173
@@ -4329,6 +4379,10 @@ msgstr ""
 #: includes/class-wallregi-pro-admin-placeholders.php:352
 #: includes/class-wallregi-pro-admin-placeholders.php:434
 msgid "Pro"
+msgstr ""
+
+#: admin/views/bulk-import-page.php:43
+msgid "Pro Active • Up to %d rows/file"
 msgstr ""
 
 #: backend/templates/all_features/features.php:128
@@ -4435,11 +4489,15 @@ msgstr ""
 msgid "Pro: WooCommerce REST gift card reads — max per IP per window"
 msgstr ""
 
+#: includes/database-functions.php:46
+msgid "Processing"
+msgstr ""
+
 #: frontend/frontend.php:238
 msgid "Processing..."
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:215
+#: includes/class-wallregi-bulk-import.php:222
 msgid "Processing…"
 msgstr ""
 
@@ -4454,16 +4512,11 @@ msgstr ""
 msgid "Product Image"
 msgstr "صورة المنتج"
 
-#: includes/class-wallregi-bulk-import.php:441
+#: includes/class-wallregi-bulk-import.php:469
 msgid "product_id must be 0 or a valid wxgiftcard product."
 msgstr ""
 
-#: admin/views/bulk-import-page.php:118
-msgid "Progress"
-msgstr ""
-
-#: includes/class-wallregi-bulk-import.php:882
-#, php-format
+#: includes/class-wallregi-bulk-import.php:910
 msgid "Progress: %1$d created, %2$d skipped (duplicate), %3$d failed."
 msgstr ""
 
@@ -4481,7 +4534,7 @@ msgstr ""
 msgid "QR Code Only"
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:214
+#: includes/class-wallregi-bulk-import.php:221
 msgid "Queueing import…"
 msgstr ""
 
@@ -4527,12 +4580,10 @@ msgid "Re-send SMS"
 msgstr ""
 
 #: backend/backend.php:1357
-#, php-format
 msgid "Re-send the gift card email for code %s to the recipient now?"
 msgstr ""
 
 #: backend/backend.php:1363
-#, php-format
 msgid "Re-send the gift card SMS for code %s to the recipient now?"
 msgstr ""
 
@@ -4634,7 +4685,7 @@ msgstr ""
 msgid "Recipient name field label"
 msgstr ""
 
-#: backend/backend.php:1389 includes/class-wallregi-bulk-import.php:412
+#: backend/backend.php:1389 includes/class-wallregi-bulk-import.php:440
 #: includes/wallregi-manual-giftcard-create.php:237
 msgid "Recipient name is required."
 msgstr ""
@@ -4694,20 +4745,48 @@ msgstr ""
 msgid "Refund"
 msgstr ""
 
+#: admin/views/bulk-import-page.php:282
+msgid ""
+"Relative term (1 month, 3 months, 6 months, 1 year) OR exact calendar date "
+"(YYYY-MM-DD)."
+msgstr ""
+
 #: includes/class-wallregi-admin-order-giftcard.php:75
 #: includes/class-wallregi-admin-order-giftcard.php:129
 msgid "Remove"
+msgstr ""
+
+#: admin/views/bulk-import-page.php:120
+msgid "Remove file"
 msgstr ""
 
 #: frontend/coupon-integration.php:841
 msgid "Remove gift card"
 msgstr ""
 
+#: includes/class-wallregi-bulk-import.php:244
+msgid "Request failed."
+msgstr ""
+
+#: admin/views/bulk-import-page.php:264 admin/views/bulk-import-page.php:272
+#: admin/views/bulk-import-page.php:280 admin/views/bulk-import-page.php:288
+#: admin/views/bulk-import-page.php:296 admin/views/bulk-import-page.php:304
+msgid "Required"
+msgstr ""
+
+#: admin/views/bulk-import-page.php:258
+msgid "Required Columns (6)"
+msgstr ""
+
 #: backend/templates/security/audit-log.php:156
 msgid "Result"
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:218
+#: admin/views/bulk-import-page.php:185
+msgid "Resumed Job: %1$d / %2$d rows (%3$d%%)"
+msgstr ""
+
+#: includes/class-wallregi-bulk-import.php:225
 msgid "Resuming import progress for your last job."
 msgstr ""
 
@@ -4830,8 +4909,7 @@ msgstr ""
 msgid "Role-based purchase limits & B2B-style rules (beyond current caps)"
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:325
-#, php-format
+#: includes/class-wallregi-bulk-import.php:353
 msgid ""
 "Row limit exceeded (%d rows). Split into multiple files or upgrade to "
 "GiftRocket Pro for a higher limit."
@@ -4843,10 +4921,6 @@ msgstr ""
 
 #: backend/wallregi-welcome/giftrocket-notice.php:93
 msgid "SALE BOOSTER DEAL"
-msgstr ""
-
-#: backend/templates/settings/partials/template-parts/content-wallet-global-pass.php:94
-msgid "Save configuration"
 msgstr ""
 
 #: backend/templates/dashboard/manual-giftcards/manual-giftcards.php:283
@@ -4884,6 +4958,10 @@ msgstr ""
 
 #: backend/templates/settings/partials/settings-data/form-data.php:82
 msgid "Scheduled delivery label"
+msgstr ""
+
+#: admin/views/bulk-import-page.php:343
+msgid "Scheduled delivery timestamp in YYYY-MM-DD HH:MM:SS format."
 msgstr ""
 
 #: backend/templates/dashboard/scheduled-deliveries.php:166
@@ -4936,6 +5014,10 @@ msgstr ""
 msgid "See behind-the-scenes content and our latest updates on Instagram."
 msgstr ""
 
+#: admin/views/bulk-import-page.php:81
+msgid "Select & Validate CSV File"
+msgstr ""
+
 #: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:88
 msgid "Select a product"
 msgstr ""
@@ -4975,10 +5057,6 @@ msgid ""
 "log."
 msgstr ""
 
-#: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:157
-msgid "Send Gift Card Email"
-msgstr ""
-
 #: backend/templates/dashboard/manual-giftcards/partials/manual-giftcards-fields.php:182
 msgid "Send gift card now"
 msgstr ""
@@ -5009,9 +5087,13 @@ msgstr ""
 msgid "Sender Name is required."
 msgstr ""
 
-#: backend/backend.php:1390 includes/class-wallregi-bulk-import.php:422
+#: backend/backend.php:1390 includes/class-wallregi-bulk-import.php:450
 #: includes/wallregi-manual-giftcard-create.php:257
 msgid "Sender name is required."
+msgstr ""
+
+#: admin/views/bulk-import-page.php:306
+msgid "Sender name or store name (e.g. ACME Store)."
 msgstr ""
 
 #: backend/templates/settings/partials/settings-data/form-data.php:137
@@ -5027,7 +5109,7 @@ msgid "Sending SMS…"
 msgstr ""
 
 #: backend/templates/dashboard/scheduled-deliveries.php:129
-#: includes/database-functions.php:27 includes/wallregi-sms-contract.php:250
+#: includes/database-functions.php:42 includes/wallregi-sms-contract.php:250
 msgid "Sent"
 msgstr ""
 
@@ -5170,7 +5252,6 @@ msgid "Show sample scannable code on product page"
 msgstr ""
 
 #: backend/templates/security/audit-log.php:138
-#, php-format
 msgid "Showing %1$d of %2$d entries."
 msgstr ""
 
@@ -5222,11 +5303,12 @@ msgstr ""
 msgid "Skip & Continue Setup"
 msgstr ""
 
-#: admin/views/bulk-import-page.php:116
-msgid "Skipped (duplicate)"
+#: admin/views/bulk-import-page.php:210
+#: includes/class-wallregi-bulk-import.php:237
+msgid "Skipped (Dup)"
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:856
+#: includes/class-wallregi-bulk-import.php:884
 msgid "Skipped: code already exists."
 msgstr ""
 
@@ -5240,7 +5322,6 @@ msgstr ""
 
 #: backend/backend.php:2530 backend/backend.php:2684
 #: backend/templates/dashboard/scheduled-deliveries.php:205
-#, php-format
 msgid "SMS: %s"
 msgstr ""
 
@@ -5280,7 +5361,6 @@ msgid "Something went wrong. Please try again."
 msgstr "حدث خطأ. يرجى المحاولة مرة أخرى."
 
 #: frontend/frontend.php:257
-#, php-format
 msgid "Something went wrong: %s"
 msgstr ""
 
@@ -5295,23 +5375,22 @@ msgid ""
 "under GiftRocket → AI)."
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:582
+#: includes/class-wallregi-bulk-import.php:610
 msgid "Staging data expired. Validate the CSV again."
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:590
+#: includes/class-wallregi-bulk-import.php:618
 msgid "Staging file is missing."
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:585
+#: includes/class-wallregi-bulk-import.php:613
 msgid "Staging token does not belong to the current user."
 msgstr ""
 
-#: admin/views/bulk-import-page.php:99
-msgid "Start import (async)"
+#: admin/views/bulk-import-page.php:133
+msgid "Start Import (Async)"
 msgstr ""
 
-#: admin/views/bulk-import-page.php:114
 #: backend/templates/dashboard/dashboard.php:150
 msgid "Status"
 msgstr "الحالة"
@@ -5384,7 +5463,6 @@ msgid "System status"
 msgstr ""
 
 #: frontend/frontend.php:376
-#, php-format
 msgid "Taken from your %s when you place the order."
 msgstr "تُؤخذ من %s عند إتمام الطلب."
 
@@ -5661,24 +5739,24 @@ msgid "This gift card does not have a valid recipient email."
 msgstr ""
 
 #: frontend/blocks/class-wallregi-blocks-integration.php:643
-#: includes/database-functions.php:553
+#: includes/database-functions.php:638
 msgid "This gift card has already been used."
 msgstr ""
 
 #: frontend/blocks/class-wallregi-blocks-integration.php:637
-#: includes/database-functions.php:543
+#: includes/database-functions.php:628
 msgid "This gift card has been cancelled."
 msgstr ""
 
 #: frontend/blocks/class-wallregi-blocks-integration.php:632
 #: frontend/blocks/class-wallregi-blocks-integration.php:640
-#: includes/database-functions.php:534 includes/database-functions.php:548
+#: includes/database-functions.php:619 includes/database-functions.php:633
 msgid "This gift card has expired."
 msgstr ""
 
 #: frontend/blocks/class-wallregi-blocks-integration.php:628
 #: includes/class-wallregi-admin-order-giftcard.php:187
-#: includes/database-functions.php:527
+#: includes/database-functions.php:612
 msgid "This gift card has no remaining balance."
 msgstr ""
 
@@ -5709,10 +5787,10 @@ msgid ""
 "attempts. Please wait 5 minutes and try again.”"
 msgstr ""
 
-#: admin/views/bulk-import-page.php:124
+#: admin/views/bulk-import-page.php:227
 msgid ""
-"This job is still running in the background. Counts refresh automatically "
-"every few seconds."
+"This job is running in the background. Counts refresh automatically every 2 "
+"seconds."
 msgstr ""
 
 #: includes/class-wallregi-admin-order-giftcard.php:156
@@ -5735,9 +5813,9 @@ msgid ""
 msgstr ""
 
 #: includes/class-wallregi-admin-order-giftcard.php:426
-#: includes/class-wallregi-bulk-import.php:457
-#: includes/class-wallregi-bulk-import.php:571
-#: includes/class-wallregi-bulk-import.php:647
+#: includes/class-wallregi-bulk-import.php:485
+#: includes/class-wallregi-bulk-import.php:599
+#: includes/class-wallregi-bulk-import.php:675
 msgid "Too many requests. Please try again later."
 msgstr ""
 
@@ -5893,6 +5971,14 @@ msgstr ""
 msgid "Top Right"
 msgstr ""
 
+#: admin/views/bulk-import-page.php:202
+msgid "Total"
+msgstr ""
+
+#: includes/class-wallregi-bulk-import.php:235
+msgid "Total Rows"
+msgstr ""
+
 #: backend/templates/settings/status-settings.php:84
 msgid "Transaction database table"
 msgstr ""
@@ -5961,16 +6047,16 @@ msgid ""
 "empty to use the site logo."
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:508
+#: includes/class-wallregi-bulk-import.php:536
 msgid "Upload directory is not available."
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:475
+#: includes/class-wallregi-bulk-import.php:503
 msgid ""
 "Upload was not accepted by the server. Check PHP upload limits and try again."
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:479
+#: includes/class-wallregi-bulk-import.php:507
 msgid "Uploaded file is not readable."
 msgstr ""
 
@@ -6039,20 +6125,44 @@ msgstr ""
 msgid "User"
 msgstr ""
 
-#: admin/views/bulk-import-page.php:96
+#: admin/views/bulk-import-page.php:298
+msgid "Valid email address of recipient where card is delivered."
+msgstr ""
+
+#: admin/views/bulk-import-page.php:129
 msgid "Validate CSV"
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:217
+#: includes/class-wallregi-bulk-import.php:224
 msgid "Validate the CSV successfully before starting the import."
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:213
+#: includes/class-wallregi-bulk-import.php:220
 msgid "Validating…"
 msgstr ""
 
-#: admin/views/bulk-import-page.php:106
-msgid "Validation summary"
+#: includes/class-wallregi-bulk-import.php:231
+msgid "Validation Error / Reason"
+msgstr ""
+
+#: includes/class-wallregi-bulk-import.php:245
+msgid "Validation failed. Please fix the CSV and try again."
+msgstr ""
+
+#: includes/class-wallregi-bulk-import.php:228
+msgid "Validation Issues Found:"
+msgstr ""
+
+#: includes/class-wallregi-bulk-import.php:246
+msgid "Validation passed! Ready to start background import."
+msgstr ""
+
+#: includes/class-wallregi-bulk-import.php:226
+msgid "Validation Passed:"
+msgstr ""
+
+#: admin/views/bulk-import-page.php:148
+msgid "Validation Summary & Health Check"
 msgstr ""
 
 #: backend/wallregi-welcome/giftrocket-welcome.php:152
@@ -6104,12 +6214,6 @@ msgid ""
 "Visitors who open a URL with ?wallregi_apply_giftcard= (for example from a "
 "PDF QR code) are sent here. When customers must choose how much to redeem, "
 "they are redirected to the same page after the link is processed."
-msgstr ""
-
-#: backend/templates/settings/partials/settings-data/general-data.php:98
-msgid ""
-"Visual pattern for showing the code (e.g. asterisks and dashes). Does not "
-"control the real code generation rules."
 msgstr ""
 
 #: backend/backend.php:1564 backend/backend.php:1599
@@ -6164,7 +6268,7 @@ msgstr ""
 msgid "Wallet Ready Gift Cards for WooCommerce"
 msgstr ""
 
-#: includes/wallregi-admin-menu.php:133
+#: includes/wallregi-admin-menu.php:132
 msgid ""
 "Wallet Ready Gift Cards requires WooCommerce for full functionality. Please "
 "install and activate WooCommerce to create, sell, and manage gift cards."
@@ -6174,12 +6278,6 @@ msgstr ""
 msgid ""
 "Wallet Ready Gift Cards requires WooCommerce to be installed and activated "
 "to use the plugin's full functionality."
-msgstr ""
-
-#: wallet-ready-gift-cards-for-woocommerce.php:82
-msgid ""
-"Wallet Ready Gift Cards requires WooCommerce to run. Please install and "
-"activate WooCommerce."
 msgstr ""
 
 #. Author of the plugin
@@ -6254,13 +6352,6 @@ msgid ""
 "card product in the WooCommerce Product edit screen under General data."
 msgstr ""
 
-#: admin/views/bulk-import-page.php:64
-msgid ""
-"when set must be 5–19 characters with at least one letter and one digit "
-"(same rules as manual issuance). Duplicate codes in the file or already in "
-"the database are skipped and logged."
-msgstr ""
-
 #: backend/backend.php:378
 msgid ""
 "When set to billing or shipping, the recipient form is hidden on the product "
@@ -6318,20 +6409,14 @@ msgid "yes delete"
 msgstr ""
 
 #: includes/class-wallregi-admin-order-giftcard.php:276
-#, php-format
 msgid "You can apply at most %d gift cards to a single order."
 msgstr ""
 
-#: frontend/assets/js/blocks/blocks-integration.js:326
-msgid "You cannot apply more gift cards for this order."
-msgstr ""
-
 #: frontend/frontend.php:255
-#, php-format
 msgid "You cannot select more than %s gift cards."
 msgstr ""
 
-#: includes/class-wallregi-bulk-import.php:661
+#: includes/class-wallregi-bulk-import.php:689
 msgid "You cannot view this job."
 msgstr ""
 
@@ -6369,12 +6454,6 @@ msgstr "لم تشتري أي بطاقات هدايا بعد."
 msgid "Your plugin has been successfully activated!"
 msgstr ""
 
-#: admin/views/bulk-import-page.php:38
-#, php-format
-msgid ""
-"Your site may import up to %d rows per file (GiftRocket Pro license active)."
-msgstr ""
-
 #: backend/templates/support/support.php:56
 msgid "YouTube:"
 msgstr ""
@@ -6402,7 +6481,3 @@ msgstr ""
 #: frontend/my-account-gift-cards.php:525
 msgid "← Gift cards"
 msgstr "← بطاقات الهدايا"
-
-#: backend/backend.php:526 backend/backend.php:540
-msgid "🖼️ Recommended Gift Card PDF Image Size: 923×400 px"
-msgstr ""

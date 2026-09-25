@@ -265,6 +265,23 @@ jQuery(document).ready(function ($) {
         toggleExpiryDateWrapper();
     });
 
+    // Toggle Custom PDF Layout panel
+    function toggleCustomPdfPanel() {
+        var checkbox = document.getElementById('wallregi_enable_custom_pdf_layout');
+        var panel = document.querySelector('.wallregi-custom-pdf-panel');
+        if (checkbox && panel) {
+            panel.style.display = checkbox.checked ? 'block' : 'none';
+        }
+    }
+
+    // Run on load
+    toggleCustomPdfPanel();
+
+    // Bind checkbox change
+    $('#wallregi_enable_custom_pdf_layout').on('change', function () {
+        toggleCustomPdfPanel();
+    });
+
     // Clear Manual Expiry Date button
     $('#clear_manual_expiry_date').on('click', function () {
         $('#wallregi_manual_expiry_date').val('');
