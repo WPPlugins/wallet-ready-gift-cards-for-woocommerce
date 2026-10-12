@@ -1,28 +1,33 @@
 /**
- * Gift Rocket BFCM Admin Notice Handler
+ * Gift Rocket — Halloween Deal Admin Notice
  */
 jQuery(document).ready(function ($) {
     'use strict';
 
-    $(document).on('click', '.giftrocket-campaign-notice .notice-dismiss', function () {
-        var $notice = $(this).closest('.giftrocket-campaign-notice');
-
-        if (typeof GiftRocketNotice !== 'undefined' && GiftRocketNotice.ajax_url) {
+    function dismissHalloweenNotice($notice, dismissAction) {
+        if (typeof giftrocketHalloweenNotice !== 'undefined' && giftrocketHalloweenNotice.ajax_url) {
             $.ajax({
-                url: GiftRocketNotice.ajax_url,
+                url: giftrocketHalloweenNotice.ajax_url,
                 type: 'POST',
                 data: {
-                    action: 'giftrocket_dismiss_notice',
-                    dismiss_action: 'later',
-                    nonce: GiftRocketNotice.nonce
+                    action: 'giftrocket_dismiss_halloween_notice',
+                    dismiss_action: dismissAction,
+                    nonce: giftrocketHalloweenNotice.nonce
                 }
             });
         }
 
-        $notice.fadeTo(100, 0, function () {
-            $notice.slideUp(100, function () {
+        $notice.fadeTo(150, 0, function () {
+            $notice.slideUp(180, function () {
                 $notice.remove();
             });
         });
+    }
+
+    // X button = snooze 3 days
+    $(document).on('click', '.giftrocket-halloween-notice .giftrocket-hw-close', function (e) {
+        e.preventDefault();
+        dismissHalloweenNotice($(this).closest('.giftrocket-halloween-notice'), 'later');
     });
+
 });

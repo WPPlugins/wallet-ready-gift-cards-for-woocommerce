@@ -35,7 +35,7 @@
          * @return bool
          */
         public function is_virtual() {
-            return apply_filters( 'woocommerce_is_virtual', true, $this );
+            return apply_filters( 'woocommerce_is_virtual', true, $this ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter.
         }
 
         /**
@@ -44,7 +44,7 @@
          * @return bool
          */
         public function needs_shipping() {
-            return apply_filters( 'woocommerce_product_needs_shipping', false, $this );
+            return apply_filters( 'woocommerce_product_needs_shipping', false, $this ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter.
         }
 
         public function add_to_cart_url(){
@@ -71,7 +71,11 @@
         }
 
         public function is_purchasable() {
-            return true;
+            // Gift card amounts come from the gift card form, so an empty catalog price is allowed,
+            // but drafts/private/trashed products must not be purchasable by shoppers.
+            $purchasable = $this->exists()
+                && ( 'publish' === $this->get_status() || current_user_can( 'edit_post', $this->get_id() ) );
+            return apply_filters( 'woocommerce_is_purchasable', $purchasable, $this ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter.
         }
        
         public function is_sold_individually() {

@@ -31,3 +31,212 @@
 .wallregi_giftcard_list_table td {
 	text-align: right;
 }
+
+/* Recipient + delivery columns (gift card list) */
+.wallregi_table.widefat th.column-recipient {
+    width: 18%;
+}
+.wallregi_table.widefat th.column-delivery {
+    width: 9%;
+    text-align: center;
+}
+.wallregi_recipient_cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+.wallregi_recipient_cell .wallregi_recipient_name {
+    font-weight: 600;
+    color: #1d2327;
+}
+.wallregi_recipient_cell .wallregi_recipient_phone {
+    color: #50575e;
+    text-decoration: none;
+}
+.wallregi_delivery_badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #f0f0f1;
+    color: #3c434a;
+    white-space: nowrap;
+}
+.wallregi_delivery_badge.wallregi_delivery_sms,
+.wallregi_delivery_badge.wallregi_delivery_both {
+    background: #e7f0fb;
+    color: #135e96;
+}
+.wallregi_delivery_badge.wallregi_delivery_none {
+    background: #fcf0f1;
+    color: #8a2424;
+}
+
+/* ==================================
+   GIFT CARD LIST TABLE (layout v2)
+=======================================*/
+#wallregi_giftcard_filter_form {
+    overflow-x: auto;
+}
+#wallregi_giftcard_table {
+    min-width: 1180px;
+    table-layout: fixed;
+}
+#wallregi_giftcard_table thead th {
+    text-transform: none;
+    font-weight: 600;
+    white-space: nowrap;
+    vertical-align: middle;
+    text-align: center;
+    padding: 12px 8px;
+}
+#wallregi_giftcard_table tbody td,
+#wallregi_giftcard_table tbody th.check-column {
+    vertical-align: middle;
+    padding: 12px 8px;
+}
+#wallregi_giftcard_table tbody td {
+    text-align: center;
+}
+#wallregi_giftcard_table .column-code       { width: 17%; }
+#wallregi_giftcard_table .column-order      { width: 6%; }
+#wallregi_giftcard_table .column-balance    { width: 8%; }
+#wallregi_giftcard_table .column-redeem     { width: 8%; }
+#wallregi_giftcard_table .column-expiration { width: 9%; }
+#wallregi_giftcard_table .column-recipient  { width: 18%; }
+#wallregi_giftcard_table .column-delivery   { width: 9%; }
+#wallregi_giftcard_table .column-status     { width: 8%; }
+#wallregi_giftcard_table .column-actions    { width: 184px; }
+
+#wallregi_giftcard_table td.column-balance,
+#wallregi_giftcard_table td.column-redeem,
+#wallregi_giftcard_table td.column-expiration {
+    white-space: nowrap;
+}
+#wallregi_giftcard_table td.column-recipient {
+    line-break: auto;
+    word-break: break-word;
+}
+#wallregi_giftcard_table .wallregi_recipient_cell {
+    gap: 3px;
+    line-height: 1.35;
+}
+#wallregi_giftcard_table .wallregi_recipient_cell .wallregi_recipient_phone {
+    font-size: 12px;
+}
+#wallregi_giftcard_table .wallregi_order_link {
+    font-weight: 600;
+    text-decoration: none;
+}
+#wallregi_giftcard_table .wallregi_order_manual {
+    color: #646970;
+    font-style: italic;
+}
+
+/* Code cell */
+#wallregi_giftcard_table .giftcard_code_field {
+    padding: 4px 6px 4px 10px;
+    border-width: 1px;
+}
+#wallregi_giftcard_table .giftcard_code_field .giftcard_code {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#wallregi_giftcard_table .giftcard_code_field > .wallregi_copy_to_clipboard {
+    flex: 0 0 auto;
+    font-size: 12px;
+    padding: 3px 8px;
+}
+
+/* Status */
+#wallregi_giftcard_table td.column-status .status-label {
+    white-space: nowrap;
+}
+
+/* Actions: keep the cell a real table cell; lay out the buttons inside it */
+#wallregi_giftcard_table td.column-actions {
+    display: table-cell;
+}
+#wallregi_giftcard_table .wallregi_row_actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+#wallregi_giftcard_table .wallregi_row_actions > a,
+#wallregi_giftcard_table .wallregi_row_actions > button,
+#wallregi_giftcard_table .wallregi_row_actions > span.dashicons {
+    flex: 0 0 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    background: #eef0f5;
+    color: #7d60a9;
+    font-size: 16px;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: none;
+    transition: background 0.2s ease-in-out, color 0.2s ease-in-out;
+}
+#wallregi_giftcard_table .wallregi_row_actions > a .dashicons,
+#wallregi_giftcard_table .wallregi_row_actions > button .dashicons {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    line-height: 1;
+}
+#wallregi_giftcard_table .wallregi_row_actions > a:hover,
+#wallregi_giftcard_table .wallregi_row_actions > a:focus,
+#wallregi_giftcard_table .wallregi_row_actions > button:hover:not(:disabled),
+#wallregi_giftcard_table .wallregi_row_actions > button:focus,
+#wallregi_giftcard_table .wallregi_row_actions > span.dashicons:hover,
+#wallregi_giftcard_table .wallregi_row_actions > span.dashicons:focus {
+    background: #7d60a9;
+    color: #fff;
+    outline: none;
+}
+#wallregi_giftcard_table .wallregi_row_actions > span.dashicons-trash {
+    color: #b32d2e;
+}
+#wallregi_giftcard_table .wallregi_row_actions > span.dashicons-trash:hover,
+#wallregi_giftcard_table .wallregi_row_actions > span.dashicons-trash:focus {
+    background: #b32d2e;
+    color: #fff;
+}
+#wallregi_giftcard_table .wallregi_row_actions > .wallregi-epass-issue-missing-pass {
+    background: #fff4e5;
+    border-color: #e0a336;
+    color: #b54708;
+}
+#wallregi_giftcard_table .wallregi_row_actions > .wallregi-epass-issue-missing-pass:hover:not(:disabled) {
+    background: #d97706;
+    border-color: #c2410c;
+    color: #fff;
+}
+#wallregi_giftcard_table .wallregi_row_actions > span.description {
+    flex-basis: 100%;
+    width: auto;
+    height: auto;
+    background: none;
+    border-radius: 0;
+    font-size: 12px;
+}

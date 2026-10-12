@@ -10,8 +10,8 @@
  * Domain Path:        /languages
  * Requires at least:  6.5
  * Requires PHP:       8.1
- * Tested up to:       7.0
- * Version:            1.1.2
+ * Tested up to:       7.1
+ * Version:            1.1.3
  */
 
 // Exit if accessed directly
@@ -24,7 +24,7 @@ if (!defined('WALLREGI_PLUGIN_FILE')) {
 }
 
 if (!defined('WALLREGI_VERSION')) {
-    define('WALLREGI_VERSION', '1.1.2');
+    define('WALLREGI_VERSION', '1.1.3');
 }
 
 if (!defined('WALLREGI_PLUGIN_DIR')) {
@@ -57,6 +57,7 @@ wallregi_register_rtl();
 require_once plugin_dir_path(__FILE__) . 'includes/database-functions.php';
 require_once plugin_dir_path(__FILE__) . 'includes/wallregi-sms-contract.php';
 require_once plugin_dir_path(__FILE__) . 'includes/wallregi-giftcard-phone.php';
+require_once plugin_dir_path(__FILE__) . 'includes/wallregi-phone-input.php';
 require_once plugin_dir_path(__FILE__) . 'includes/wallregi-admin-menu.php';
 require_once plugin_dir_path(__FILE__) . 'includes/wallregi-wallet-provider.php';
 require_once plugin_dir_path(__FILE__) . 'includes/wallregi-pro-capabilities.php';
@@ -68,7 +69,6 @@ require_once plugin_dir_path(__FILE__) . 'includes/wallregi-manual-giftcard-crea
 require_once plugin_dir_path(__FILE__) . 'includes/class-wallregi-bulk-import.php';
 require_once plugin_dir_path(__FILE__) . 'backend/wallregi-welcome/giftrocket-welcome.php';
 require_once plugin_dir_path(__FILE__) . 'backend/wallregi-welcome/giftrocket-notice.php';
-require_once plugin_dir_path(__FILE__) . 'backend/wallregi-welcome/wallregi-setup-notice.php';
 
 // === Activation Hook ===
 register_activation_hook(__FILE__, 'wallregi_activation');
@@ -251,7 +251,7 @@ if (wallregi_is_woocommerce_active()) {
                         <span class="edit_giftcard_heading_text"><?php esc_html_e('Edit Gift Card', 'wallet-ready-gift-cards-for-woocommerce'); ?></span>
                     </h3>
 
-                    <span class="wallregi_edit_modal_close">&times;</span>
+                    <span class="wallregi_edit_modal_close" role="button" tabindex="0" aria-label="<?php esc_attr_e('Close', 'wallet-ready-gift-cards-for-woocommerce'); ?>">&times;</span>
                 </div>
 
                 <form id="wallregi_edit_modal_form">
@@ -271,7 +271,7 @@ if (wallregi_is_woocommerce_active()) {
                             </ul>
                             <div class="wallregi_manual_price_item" style="display: none;">
                                 <div class="wallregi_custom_price_wraper">
-                                    <input placeholder="<?php echo esc_attr('(' . wallregi_get_currency_symbol() . ') ' . $wallregi_settings['manual_price_placeholder']); ?>" type="number" name="wallregi_custom_price[]" data-min="<?php echo esc_attr($wallregi_settings['min_cprice']); ?>" data-max="<?php echo esc_attr($wallregi_settings['max_cprice']); ?>" onclick="wallregiEditGiftCardManualPriceEnable(this)" onfocusout="wallregiEditGiftCardManualPriceFocusOut(this)" onkeyup="wallregiEditGiftCardManualPriceKeyUp(this)" class="wallregi_edit_input wallregi_cprice_input_field">
+                                    <input placeholder="<?php echo esc_attr('(' . wallregi_get_currency_symbol() . ') ' . $wallregi_settings['manual_price_placeholder']); ?>" type="number" step="<?php echo esc_attr(wallregi_get_giftcard_amount_step()); ?>" name="wallregi_custom_price[]" data-min="<?php echo esc_attr($wallregi_settings['min_cprice']); ?>" data-max="<?php echo esc_attr($wallregi_settings['max_cprice']); ?>" onclick="wallregiEditGiftCardManualPriceEnable(this)" onfocusout="wallregiEditGiftCardManualPriceFocusOut(this)" onkeyup="wallregiEditGiftCardManualPriceKeyUp(this)" class="wallregi_edit_input wallregi_cprice_input_field">
                                 </div>
                             </div>
                         </div>
@@ -442,7 +442,7 @@ if (wallregi_is_woocommerce_active()) {
  * Initialize the plugin tracker
  * @return  void
  */
-function appsero_init_tracker_wallet_ready_gift_cards_for_woocommerce()
+function wallregi_init_appsero_tracker()
 {
     if (!class_exists('Appsero\Client')) {
         $autoload = __DIR__ . '/vendor/autoload.php';
@@ -459,4 +459,4 @@ function appsero_init_tracker_wallet_ready_gift_cards_for_woocommerce()
     $client->insights()->init();
 }
 
-appsero_init_tracker_wallet_ready_gift_cards_for_woocommerce();
+wallregi_init_appsero_tracker();

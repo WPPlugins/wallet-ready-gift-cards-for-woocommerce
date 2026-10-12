@@ -137,6 +137,7 @@ $wallregi_show_new_form = (
                                         class="regular-text <?php echo esc_attr($wallregi_field['class'] ?? ''); ?>"
                                         placeholder="<?php echo esc_attr($wallregi_field['placeholder'] ?? ''); ?>"
                                         min="<?php echo esc_attr($wallregi_field['min'] ?? ''); ?>"
+                                        <?php if (!empty($wallregi_field['step'])) : ?>step="<?php echo esc_attr($wallregi_field['step']); ?>"<?php endif; ?>
                                     />
                                 </div>
 

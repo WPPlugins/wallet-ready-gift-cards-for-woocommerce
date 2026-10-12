@@ -19,13 +19,15 @@ const WALLREGI_TEXT_DOMAIN = 'wallet-ready-gift-cards-for-woocommerce';
  */
 function wallregi_register_i18n()
 {
-	// add_action('init', 'wallregi_load_textdomain', 0);
+	// Load the translations bundled in /languages (ar, es_*); without this they were never used.
+	add_action('init', 'wallregi_load_textdomain', 0);
 }
 
 /**
- * Load plugin translations from the languages directory.
+ * Load the plugin translations.
  *
- * Looks for: wp-content/plugins/{plugin}/languages/{domain}-{locale}.mo
+ * Translations from translate.wordpress.org (wp-content/languages/plugins) are loaded first,
+ * then the files bundled in /languages fill any strings they do not cover.
  */
 function wallregi_load_textdomain()
 {
@@ -33,20 +35,41 @@ function wallregi_load_textdomain()
 		return;
 	}
 
-	load_plugin_textdomain(
-		WALLREGI_TEXT_DOMAIN,
-		false,
-		dirname(plugin_basename(WALLREGI_PLUGIN_FILE)) . '/languages'
+	$locale = determine_locale();
+	$mofile = WALLREGI_TEXT_DOMAIN . '-' . $locale . '.mo';
+	$paths  = array(
+		WP_LANG_DIR . '/plugins/' . $mofile,
+		plugin_dir_path(WALLREGI_PLUGIN_FILE) . 'languages/' . $mofile,
 	);
+	foreach ($paths as $path) {
+		if (is_readable($path)) {
+			load_textdomain(WALLREGI_TEXT_DOMAIN, $path, $locale);
+		}
+	}
 }
 
 /**
- * Translate a string (shortcut for extensions).
+ * Text that a store owner typed into the plugin settings (button labels, notices, messages).
  *
- * @param string $text Text to translate.
+ * Such text is not part of the plugin's translation files, so it is passed through a filter
+ * that multilingual plugins can hook into instead of __().
+ *
+ * @param string $text Text from the settings.
+ * @return string
+ */
+function wallregi_setting_text($text)
+{
+	return (string) apply_filters('wallregi_setting_text', (string) $text);
+}
+
+/**
+ * Kept for extensions that call it: settings text is not in the translation files,
+ * so this now returns the text through the wallregi_setting_text filter.
+ *
+ * @param string $text Text.
  * @return string
  */
 function wallregi_translate($text)
 {
-	return __($text, WALLREGI_TEXT_DOMAIN);
+	return wallregi_setting_text($text);
 }

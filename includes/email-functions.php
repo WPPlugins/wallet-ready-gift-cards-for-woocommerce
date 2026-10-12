@@ -66,7 +66,7 @@
 
         // Prepare email content
         $recipient_email        = $giftcard_data->receipent_email;
-        $giftcard_value         = $giftcard_data->current_amount;
+        $giftcard_value         = wallregi_giftcard_amount_display($giftcard_data->current_amount);
         $sender_name            = $giftcard_data->sender_name;
         $receiver_name          = $giftcard_data->receipent_name;
         $giftcard_code          = $giftcard_data->giftcard_number;
@@ -77,11 +77,13 @@
 
         $wallregi_calculated_expiry_date = '';
 
-        if (!empty($wallregi_giftcard_create_date) && $wallregi_giftcard_create_date != "0000-00-00" && 'custom' !== (string) $wallregi_expiry_period) {
+        if (!empty($wallregi_giftcard_create_date) && $wallregi_giftcard_create_date != "0000-00-00" && 'custom' !== (string) $wallregi_expiry_period && '' !== trim((string) $wallregi_expiry_period)) {
             try {
                 $wallregi_create_date = new DateTime($wallregi_giftcard_create_date);
-                $wallregi_create_date->modify("+$wallregi_expiry_period");
-                $wallregi_calculated_expiry_date = $wallregi_create_date->format('Y-m-d');
+                // An unparseable period (e.g. "never") returns false with a warning on PHP < 8.3; skip it quietly.
+                if (false !== @$wallregi_create_date->modify('+' . trim((string) $wallregi_expiry_period))) {
+                    $wallregi_calculated_expiry_date = $wallregi_create_date->format('Y-m-d');
+                }
             } catch (Exception $e) {
                 $wallregi_calculated_expiry_date = 'Invalid date';
             }
@@ -244,8 +246,7 @@
 
             // Delete the PDF file after sending the email.
             if ( ! empty( $pdf_path ) && file_exists( $pdf_path ) ) {
-                // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-                @unlink( $pdf_path );
+                wp_delete_file( $pdf_path );
             }
         }
 

@@ -36,15 +36,17 @@ function wallregi_gift_cards_admin_url( array $query_args = [] ) {
  * Redirect legacy URLs (Products → Gift Cards) to the top-level menu URL.
  */
 function wallregi_redirect_legacy_gift_cards_admin_url() {
-	if ( ! is_admin() || ! isset( $_GET['post_type'], $_GET['page'] ) ) {
-		return;
-	}
-	if ( 'product' !== $_GET['post_type'] || wallregi_gift_cards_parent_menu_slug() !== $_GET['page'] ) {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only redirect of an old admin URL; the target screen checks its own nonce.
+	$post_type = isset( $_GET['post_type'] ) ? sanitize_key( wp_unslash( $_GET['post_type'] ) ) : '';
+	$page      = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
+	$tab       = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : '';
+	$nonce     = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+	if ( ! is_admin() || 'product' !== $post_type || wallregi_gift_cards_parent_menu_slug() !== $page ) {
 		return;
 	}
 
-	$tab    = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : '';
-	$nonce  = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
 	$target = wallregi_gift_cards_admin_url();
 	if ( '' !== $tab ) {
 		$target = add_query_arg( 'tab', $tab, $target );

@@ -93,10 +93,10 @@ class WALLREGI_Cron_Schedule
             $query .= ' LIMIT 50';
 
             // Select scheduled gift cards
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom table; query built from fixed fragments, values prepared.
             $giftcards = $wpdb->get_results(
                 $wpdb->prepare(
-                    $query,
+                    $query, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed SQL fragments with placeholders.
                     wallregi_giftcard_db_table_name(),
                     $now
                 )
@@ -107,10 +107,10 @@ class WALLREGI_Cron_Schedule
 
                 // Atomically mark selected gift cards as in-flight processing (status 3) so subsequent cron runs cannot claim them
                 $placeholders = implode(',', array_fill(0, count($giftcard_codes), '%s'));
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $placeholders is a list of %s placeholders, one per code.
                 $wpdb->query(
                     $wpdb->prepare(
-                        "UPDATE %i SET `email_status` = 3 WHERE `giftcard_number` IN ($placeholders) AND `email_status` = 0",
+                        "UPDATE %i SET `email_status` = 3 WHERE `giftcard_number` IN ($placeholders) AND `email_status` = 0", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Placeholders only.
                         array_merge([wallregi_giftcard_db_table_name()], $giftcard_codes)
                     )
                 );

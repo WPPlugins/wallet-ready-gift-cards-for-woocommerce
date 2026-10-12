@@ -143,7 +143,7 @@ $wallregi_hub_tabs = apply_filters(
 		// Email (separate option).
 		$wallregi_email_ctx    = wallregi_admin_settings_bootstrap_email();
 		$wallregi_settings     = $wallregi_email_ctx['wallregi_settings'];
-		$email_fields          = $wallregi_email_ctx['email_fields'];
+		$wallregi_email_fields          = $wallregi_email_ctx['email_fields'];
 		include WALLREGI_PLUGIN_DIR . 'backend/templates/settings/partials/settings-ui/email-settings-ui.php';
 
 		// Google / Apple Wallet (placeholder panel; extend with options later).

@@ -109,8 +109,9 @@ function wallregi_get_checkout_identity_for_giftcard( WC_Order $order, $source )
 		}
 	}
 
-	if ( defined( 'WOOCOMMERCE_CHECKOUT' ) && WOOCOMMERCE_CHECKOUT && isset( $_POST['woocommerce-process-checkout-nonce'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		if ( '' === $b_first && isset( $_POST['billing_first_name'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce verifies the checkout nonce before processing; a new customer account created during checkout would make a second check fail.
+	if ( defined( 'WOOCOMMERCE_CHECKOUT' ) && WOOCOMMERCE_CHECKOUT && isset( $_POST['woocommerce-process-checkout-nonce'] ) ) {
+		if ( '' === $b_first && isset( $_POST['billing_first_name'] ) ) {
 			$b_first = sanitize_text_field( wp_unslash( (string) $_POST['billing_first_name'] ) );
 		}
 		if ( '' === $b_last && isset( $_POST['billing_last_name'] ) ) {
@@ -129,6 +130,7 @@ function wallregi_get_checkout_identity_for_giftcard( WC_Order $order, $source )
 			$s_co = sanitize_text_field( wp_unslash( (string) $_POST['shipping_company'] ) );
 		}
 	}
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 	$b_email = sanitize_email( $b_email );
 	if ( ! is_email( $b_email ) ) {

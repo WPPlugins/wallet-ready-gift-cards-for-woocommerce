@@ -32,21 +32,22 @@ if ( isset( $_GET['wallregi_audit_s'] ) && isset( $_GET['_wpnonce_audit'] ) && w
 }
 
 $wallregi_per_page = 50;
-$wallregi_paged    = isset( $_GET['paged'] ) ? max( 1, (int) wp_unslash( $_GET['paged'] ) ) : 1;
+// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Page number for a read-only admin list.
+$wallregi_paged    = isset( $_GET['paged'] ) ? max( 1, absint( wp_unslash( $_GET['paged'] ) ) ) : 1;
 $wallregi_offset   = ( $wallregi_paged - 1 ) * $wallregi_per_page;
 
 if ( '' !== $wallregi_search ) {
-	$like = '%' . $wpdb->esc_like( $wallregi_search ) . '%';
+	$wallregi_like = '%' . $wpdb->esc_like( $wallregi_search ) . '%';
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Admin audit list.
 	$wallregi_total = (int) $wpdb->get_var(
 		$wpdb->prepare(
 			'SELECT COUNT(*) FROM %i WHERE (`action` LIKE %s OR `ip` LIKE %s OR `identifier` LIKE %s OR `detail` LIKE %s OR `result` LIKE %s)',
 			$wallregi_table,
-			$like,
-			$like,
-			$like,
-			$like,
-			$like
+			$wallregi_like,
+			$wallregi_like,
+			$wallregi_like,
+			$wallregi_like,
+			$wallregi_like
 		)
 	);
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -54,11 +55,11 @@ if ( '' !== $wallregi_search ) {
 		$wpdb->prepare(
 			'SELECT * FROM %i WHERE (`action` LIKE %s OR `ip` LIKE %s OR `identifier` LIKE %s OR `detail` LIKE %s OR `result` LIKE %s) ORDER BY `id` DESC LIMIT %d OFFSET %d',
 			$wallregi_table,
-			$like,
-			$like,
-			$like,
-			$like,
-			$like,
+			$wallregi_like,
+			$wallregi_like,
+			$wallregi_like,
+			$wallregi_like,
+			$wallregi_like,
 			$wallregi_per_page,
 			$wallregi_offset
 		),

@@ -2,37 +2,46 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Gift Rocket Campaign Admin Notice.
+ * GiftRocket — Halloween Deal Admin Notice
  */
 class Giftrocket_Campaign_Notice {
-	/**
-	 * Notice start date.
-	 *
-	 * @var string
-	 */
-	private $notice_start_date = '2026-01-01';
 
 	/**
-	 * Notice end date.
+	 * Option key for dismiss state.
 	 *
 	 * @var string
 	 */
-	private $notice_end_date = '2030-12-31';
+	private $option_name = 'giftrocket_halloween_deal_notice';
 
 	/**
-	 * Option name for notice dismissal state.
+	 * Deal URL.
 	 *
 	 * @var string
 	 */
-	private $option_name = 'giftrocket_campaign_notice';
+	private $deal_url = 'https://www.webcartisan.com/halloween-deals/#wc-ps-row-two-article';
+
+	/**
+	 * Agency Bundle Deal URL.
+	 *
+	 * @var string
+	 */
+	private $bundle_url = 'https://www.webcartisan.com/halloween-deals/#agency-bundle';
+
+	/**
+	 * Folder that holds the Halloween artwork (same images as the deals page).
+	 *
+	 * @var string
+	 */
+	private $img_base = 'https://www.webcartisan.com/wp-content/uploads/2026/10/';
 
 	/**
 	 * Constructor.
 	 */
 	public function __construct() {
-		add_action( 'admin_notices', array( $this, 'show_admin_notice' ) );
+		// in_admin_header prints the banner at the very top of the page, above the page title.
+		add_action( 'in_admin_header', array( $this, 'show_admin_notice' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
-		add_action( 'wp_ajax_giftrocket_dismiss_notice', array( $this, 'ajax_dismiss_notice' ) );
+		add_action( 'wp_ajax_giftrocket_dismiss_halloween_notice', array( $this, 'ajax_dismiss_notice' ) );
 	}
 
 	/**
@@ -41,21 +50,23 @@ class Giftrocket_Campaign_Notice {
 	 * @return bool
 	 */
 	private function should_show_notice() {
+		if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'manage_woocommerce' ) ) {
+			return false;
+		}
+
 		$pro_plugin_path = WP_PLUGIN_DIR . '/wallet-ready-gift-cards-for-woocommerce-pro/wallet-ready-gift-cards-for-woocommerce-pro.php';
 		if ( file_exists( $pro_plugin_path ) ) {
 			return false;
 		}
 
-		$current_date     = current_time( 'Y-m-d' );
-		$current_datetime = current_time( 'mysql' );
+		$notice_status = get_option( $this->option_name, array() );
 
-		if ( $current_date < $this->notice_start_date || $current_date > $this->notice_end_date ) {
+		if ( ! empty( $notice_status['dismissed'] ) ) {
 			return false;
 		}
 
-		$notice_status = get_option( $this->option_name, array() );
-
 		if ( isset( $notice_status['dismissed_until'] ) ) {
+			$current_datetime = current_time( 'mysql' );
 			if ( $current_datetime < $notice_status['dismissed_until'] ) {
 				return false;
 			}
@@ -65,7 +76,7 @@ class Giftrocket_Campaign_Notice {
 	}
 
 	/**
-	 * Display admin notice.
+	 * Display Halloween Deal admin notice.
 	 *
 	 * @return void
 	 */
@@ -74,43 +85,45 @@ class Giftrocket_Campaign_Notice {
 			return;
 		}
 
-		$icon_url = 'https://ps.w.org/wallet-ready-gift-cards-for-woocommerce/assets/icon-128X128.png?rev=3534403';
-		$deal_url = 'https://giftrocketwp.com/sale-booster-admin';
+		$img = $this->img_base;
 		?>
-		<div class="notice giftrocket-campaign-notice is-dismissible">
-			<button type="button" class="notice-dismiss">
-				<span class="screen-reader-text"><?php esc_html_e( 'Dismiss this notice.', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
-			</button>
-			<div class="wallregi-notice-glow"></div>
-			<div class="wallregi-notice-inner">
-				<div class="wallregi-notice-icon-container">
-					<img src="<?php echo esc_url( $icon_url ); ?>" alt="<?php esc_attr_e( 'Gift Rocket Logo', 'wallet-ready-gift-cards-for-woocommerce' ); ?>" class="wallregi-notice-icon" />
+		<?php // Not using the core "notice" class on purpose: WordPress JS moves those below the page title. ?>
+		<div class="giftrocket-hw-notice giftrocket-halloween-notice" role="region" aria-label="<?php esc_attr_e( 'Halloween Sale', 'wallet-ready-gift-cards-for-woocommerce' ); ?>">
+
+			<button type="button" class="giftrocket-hw-close" aria-label="<?php esc_attr_e( 'Dismiss this notice.', 'wallet-ready-gift-cards-for-woocommerce' ); ?>">&times;</button>
+
+			<img class="giftrocket-hw-ghost" src="<?php echo esc_url( $img . 'Cute-Glowing-Purple-Ghost-Sticker-2.png' ); ?>" alt="" aria-hidden="true">
+
+			<div class="giftrocket-hw-art">
+				<div class="giftrocket-hw-title">
+					<img class="giftrocket-hw-sale" src="<?php echo esc_url( $img . 'halloween-sale-text.png' ); ?>" alt="<?php esc_attr_e( 'Halloween Sale', 'wallet-ready-gift-cards-for-woocommerce' ); ?>">
 				</div>
 
-				<div class="wallregi-notice-body">
-					<div class="wallregi-notice-badge">
-						<span class="wallregi-badge-dot"></span>
-						<span><?php esc_html_e( 'SALE BOOSTER DEAL', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
-						<span class="wallregi-badge-discount"><?php esc_html_e( '25% OFF', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
-					</div>
-					<h3 class="wallregi-notice-title">
-						<?php esc_html_e( 'Boost Sales with GiftRocket Gift Cards!', 'wallet-ready-gift-cards-for-woocommerce' ); ?>
-					</h3>
-					<p class="wallregi-notice-slogan">
-						<?php esc_html_e( 'Create wallet-ready gift cards for your WooCommerce store and drive repeat purchases with ease.', 'wallet-ready-gift-cards-for-woocommerce' ); ?>
-					</p>
+				<div class="giftrocket-hw-discount">
+					<span class="giftrocket-hw-flat"><?php esc_html_e( 'Flat', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
+					<img class="giftrocket-hw-30" src="<?php echo esc_url( $img . 'Glossy_Dripping_Halloween_30_-removebg-preview.png' ); ?>" alt="30%">
+					<img class="giftrocket-hw-off" src="<?php echo esc_url( $img . 'off.png' ); ?>" alt="<?php esc_attr_e( 'OFF', 'wallet-ready-gift-cards-for-woocommerce' ); ?>">
 				</div>
+			</div>
 
-				<div class="wallregi-notice-actions">
-					<a href="<?php echo esc_url( $deal_url ); ?>" target="_blank" rel="noopener noreferrer" class="wallregi-notice-cta-btn">
-						<span><?php esc_html_e( 'Get 25% Discount', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
-						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-							<line x1="5" y1="12" x2="19" y2="12"></line>
-							<polyline points="12 5 19 12 12 19"></polyline>
-						</svg>
+			<div class="giftrocket-hw-body">
+				<p class="giftrocket-hw-text">
+					<?php esc_html_e( 'Upgrade your WooCommerce store with GiftRocket Pro! Unlock Apple Wallet & Google Pay digital passes, scheduled delivery, custom PDF templates, and instant QR redemption.', 'wallet-ready-gift-cards-for-woocommerce' ); ?>
+				</p>
+
+				<div class="giftrocket-hw-actions">
+					<span class="giftrocket-hw-cta">
+						<a href="<?php echo esc_url( $this->deal_url ); ?>" target="_blank" rel="noopener noreferrer" class="giftrocket-hw-btn-primary">
+							<?php esc_html_e( 'Get Deal (30% OFF)', 'wallet-ready-gift-cards-for-woocommerce' ); ?> <span aria-hidden="true">→</span>
+						</a>
+					</span>
+
+					<a href="<?php echo esc_url( $this->bundle_url ); ?>" target="_blank" rel="noopener noreferrer" class="giftrocket-hw-bundle">
+						<img src="<?php echo esc_url( $img . 'agency-bundle-button.png' ); ?>" alt="<?php esc_attr_e( 'Agency Bundle', 'wallet-ready-gift-cards-for-woocommerce' ); ?>">
 					</a>
 				</div>
 			</div>
+
 		</div>
 		<?php
 	}
@@ -129,23 +142,23 @@ class Giftrocket_Campaign_Notice {
 			'giftrocket-campaign-notice',
 			WALLREGI_PLUGIN_URL . 'backend/assets/css/campaign-notice.css',
 			array(),
-			WALLREGI_VERSION
+			defined( 'WALLREGI_VERSION' ) ? WALLREGI_VERSION : '1.1.2'
 		);
 
 		wp_enqueue_script(
 			'giftrocket-campaign-notice',
 			WALLREGI_PLUGIN_URL . 'backend/assets/js/bfcm-admin-notice.js',
 			array( 'jquery' ),
-			WALLREGI_VERSION,
+			defined( 'WALLREGI_VERSION' ) ? WALLREGI_VERSION : '1.1.2',
 			true
 		);
 
 		wp_localize_script(
 			'giftrocket-campaign-notice',
-			'GiftRocketNotice',
+			'giftrocketHalloweenNotice',
 			array(
 				'ajax_url' => admin_url( 'admin-ajax.php' ),
-				'nonce'    => wp_create_nonce( 'giftrocket_notice_nonce' ),
+				'nonce'    => wp_create_nonce( 'giftrocket_halloween_notice_nonce' ),
 			)
 		);
 	}
@@ -156,25 +169,40 @@ class Giftrocket_Campaign_Notice {
 	 * @return void
 	 */
 	public function ajax_dismiss_notice() {
-		check_ajax_referer( 'giftrocket_notice_nonce', 'nonce' );
+		check_ajax_referer( 'giftrocket_halloween_notice_nonce', 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_send_json_error( array( 'message' => 'Unauthorized' ), 403 );
+		}
 
 		$action = isset( $_POST['dismiss_action'] ) ? sanitize_text_field( wp_unslash( $_POST['dismiss_action'] ) ) : '';
 
 		if ( 'later' === $action ) {
-			$tomorrow = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) + DAY_IN_SECONDS );
+			$until = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) + ( 3 * DAY_IN_SECONDS ) );
 			update_option(
 				$this->option_name,
 				array(
-					'dismissed_until' => $tomorrow,
+					'dismissed_until' => $until,
 				)
 			);
 
 			wp_send_json_success(
 				array(
-					'message'         => 'Notice dismissed until tomorrow',
-					'dismissed_until' => $tomorrow,
+					'message'         => 'Notice snoozed for 3 days',
+					'dismissed_until' => $until,
 				)
 			);
+		}
+
+		if ( 'forever' === $action ) {
+			update_option(
+				$this->option_name,
+				array(
+					'dismissed' => true,
+				)
+			);
+
+			wp_send_json_success( array( 'message' => 'Notice dismissed' ) );
 		}
 
 		wp_send_json_error( array( 'message' => 'Invalid action' ) );

@@ -47,6 +47,92 @@ function wallregi_giftcard_sms_delivery_available() {
 }
 
 /**
+ * Asset version for cache busting: plugin version plus file modification time.
+ *
+ * @param string $relative_path Path relative to the plugin directory.
+ * @return string
+ */
+function wallregi_asset_version( $relative_path ) {
+	$file = WALLREGI_PLUGIN_DIR . ltrim( (string) $relative_path, '/' );
+	return ( is_readable( $file ) ) ? WALLREGI_VERSION . '.' . (string) filemtime( $file ) : WALLREGI_VERSION;
+}
+
+/**
+ * Allowed HTML for the admin gift card list cells built by the helpers below.
+ *
+ * @return array<string, array<string, bool>>
+ */
+function wallregi_admin_giftcard_cell_allowed_html() {
+	return array(
+		'div'  => array( 'class' => true ),
+		'span' => array( 'class' => true ),
+		'a'    => array( 'href' => true, 'class' => true ),
+	);
+}
+
+/**
+ * Whether the admin gift card list should show the delivery method column.
+ *
+ * @return bool
+ */
+function wallregi_admin_show_delivery_column() {
+	return (bool) apply_filters( 'wallregi_admin_show_delivery_column', wallregi_giftcard_sms_delivery_available() );
+}
+
+/**
+ * Recipient cell for the admin gift card list: name, email and (when set) phone.
+ *
+ * @param array<string, mixed> $row Gift card DB row.
+ * @return string Escaped HTML.
+ */
+function wallregi_render_admin_giftcard_recipient_cell( array $row ) {
+	$name  = trim( (string) ( $row['receipent_name'] ?? '' ) );
+	$email = trim( (string) ( $row['receipent_email'] ?? '' ) );
+	$phone = trim( (string) ( $row['receipent_phone'] ?? '' ) );
+
+	// Placeholder address stored for SMS-only cards; not a real recipient email.
+	if ( 'sms-only@invalid.local' === $email ) {
+		$email = '';
+	}
+
+	$html = '';
+	if ( '' !== $name ) {
+		$html .= '<span class="wallregi_recipient_name">' . esc_html( $name ) . '</span>';
+	}
+	if ( '' !== $email ) {
+		$html .= '<a href="mailto:' . esc_attr( $email ) . '" class="wallregi_recipient">' . esc_html( $email ) . '</a>';
+	}
+	if ( '' !== $phone ) {
+		$html .= '<a href="tel:' . esc_attr( preg_replace( '/[^\d+]/', '', $phone ) ) . '" class="wallregi_recipient_phone">' . esc_html( $phone ) . '</a>';
+	}
+	if ( '' === $html ) {
+		$html = '<span class="wallregi_recipient_empty">&mdash;</span>';
+	}
+
+	return '<div class="wallregi_recipient_cell">' . $html . '</div>';
+}
+
+/**
+ * Delivery method cell for the admin gift card list.
+ *
+ * @param array<string, mixed> $row Gift card DB row.
+ * @return string Escaped HTML.
+ */
+function wallregi_render_admin_giftcard_delivery_cell( array $row ) {
+	$raw     = sanitize_key( (string) ( $row['delivery_channel'] ?? '' ) );
+	$channel = '' === $raw ? WALLREGI_DELIVERY_CHANNEL_EMAIL : $raw;
+	$labels  = array(
+		WALLREGI_DELIVERY_CHANNEL_EMAIL => __( 'Email', 'wallet-ready-gift-cards-for-woocommerce' ),
+		WALLREGI_DELIVERY_CHANNEL_SMS   => __( 'SMS', 'wallet-ready-gift-cards-for-woocommerce' ),
+		WALLREGI_DELIVERY_CHANNEL_BOTH  => __( 'Email + SMS', 'wallet-ready-gift-cards-for-woocommerce' ),
+		WALLREGI_DELIVERY_CHANNEL_NONE  => __( 'No delivery', 'wallet-ready-gift-cards-for-woocommerce' ),
+	);
+	$label = isset( $labels[ $channel ] ) ? $labels[ $channel ] : $labels[ WALLREGI_DELIVERY_CHANNEL_EMAIL ];
+
+	return '<span class="wallregi_delivery_badge wallregi_delivery_' . esc_attr( $channel ) . '">' . esc_html( $label ) . '</span>';
+}
+
+/**
  * Human-readable label for a stored delivery channel slug.
  *
  * @param mixed $channel Raw channel value.
@@ -181,6 +267,75 @@ function wallregi_giftcard_should_send_email_for_channel( $giftcard_data ) {
 }
 
 /**
+ * Whether a gift card uses SMS delivery through any provider (SMS extension or GiftToWallet).
+ *
+ * Use this for admin display / manual send. wallregi_giftcard_should_send_sms_for_channel()
+ * is the native SMS extension sender gate and is false while GiftToWallet handles SMS.
+ *
+ * @param object|array $giftcard_data Gift card DB row or array.
+ * @return bool
+ */
+function wallregi_giftcard_channel_includes_sms( $giftcard_data ) {
+	if ( ! wallregi_giftcard_sms_delivery_available() ) {
+		return false;
+	}
+
+	$channel = is_array( $giftcard_data )
+		? ( $giftcard_data['delivery_channel'] ?? WALLREGI_DELIVERY_CHANNEL_EMAIL )
+		: ( $giftcard_data->delivery_channel ?? WALLREGI_DELIVERY_CHANNEL_EMAIL );
+
+	$channel  = wallregi_normalize_delivery_channel( $channel );
+	$includes = in_array( $channel, array( WALLREGI_DELIVERY_CHANNEL_SMS, WALLREGI_DELIVERY_CHANNEL_BOTH ), true );
+
+	/**
+	 * Filter whether a gift card uses SMS delivery (any provider).
+	 *
+	 * @param bool         $includes      Whether the card uses SMS.
+	 * @param string       $channel       Normalized delivery channel.
+	 * @param object|array $giftcard_data Gift card row.
+	 */
+	return (bool) apply_filters( 'wallregi_giftcard_channel_includes_sms', $includes, $channel, $giftcard_data );
+}
+
+/**
+ * SMS status and sent time for display, whichever provider sent it.
+ *
+ * GiftToWallet also records the send time in epass_data (smsSentAt); older rows may only
+ * have that marker, so it is used as a fallback.
+ *
+ * @param object|array $giftcard_data Gift card DB row or array.
+ * @return array{status: int, sent_at: string} sent_at in site-local MySQL format or ''.
+ */
+function wallregi_giftcard_sms_delivery_state( $giftcard_data ) {
+	$row     = is_array( $giftcard_data ) ? $giftcard_data : (array) $giftcard_data;
+	$status  = isset( $row['sms_status'] ) ? (int) $row['sms_status'] : 0;
+	$sent_at = isset( $row['sms_sent_at'] ) ? (string) $row['sms_sent_at'] : '';
+	if ( '0000-00-00 00:00:00' === $sent_at ) {
+		$sent_at = '';
+	}
+
+	if ( ! empty( $row['epass_data'] ) && ( 1 !== $status || '' === $sent_at ) ) {
+		$epass = json_decode( (string) $row['epass_data'], true );
+		if ( is_array( $epass ) && ! empty( $epass['smsSentAt'] ) ) {
+			$timestamp = strtotime( (string) $epass['smsSentAt'] );
+			if ( false !== $timestamp ) {
+				if ( 0 === $status ) {
+					$status = 1;
+				}
+				if ( '' === $sent_at && 1 === $status ) {
+					$sent_at = get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $timestamp ) );
+				}
+			}
+		}
+	}
+
+	return array(
+		'status'  => $status,
+		'sent_at' => $sent_at,
+	);
+}
+
+/**
  * Whether automated SMS delivery should run for this gift card row.
  *
  * @param object|array $giftcard_data Gift card DB row or array.
@@ -250,6 +405,8 @@ function wallregi_giftcard_sms_status_label( $status ) {
 			return __( 'Sent', 'wallet-ready-gift-cards-for-woocommerce' );
 		case 2:
 			return __( 'Failed', 'wallet-ready-gift-cards-for-woocommerce' );
+		case 3:
+			return __( 'Sending', 'wallet-ready-gift-cards-for-woocommerce' );
 		default:
 			return __( 'Pending', 'wallet-ready-gift-cards-for-woocommerce' );
 	}
@@ -582,7 +739,7 @@ function wallregi_render_cart_edit_delivery_fields( array $giftcard_data = array
 				</select>
 			</div>
 		</div>
-		<div class="wallregi_form_item wallregi_edit_recipient_phone_item wallregi_recipient_phone_item" style="<?php echo $needs_phone ? '' : 'display:none;'; ?>">
+		<div class="wallregi_form_item wallregi_edit_recipient_phone_item wallregi_recipient_phone_item<?php echo ( function_exists( 'wallregi_phone_country_selector_enabled' ) && wallregi_phone_country_selector_enabled() ) ? ' wallregi-has-country-selector' : ''; ?>" style="<?php echo $needs_phone ? '' : 'display:none;'; ?>">
 			<div class="wallregi_input_box">
 				<span class="wallregi_placeholder__text wallregi_receiver_phone_label<?php echo ( '' !== $phone || $needs_phone ) ? ' wallregi_label_floated' : ''; ?>"><?php esc_html_e( 'Recipient phone', 'wallet-ready-gift-cards-for-woocommerce' ); ?><span class="wallregi_phone_required_mark" style="<?php echo $needs_phone ? '' : 'display:none;'; ?>">*</span></span>
 				<input
@@ -600,7 +757,7 @@ function wallregi_render_cart_edit_delivery_fields( array $giftcard_data = array
 			<?php if ( '' !== $phone_help ) : ?>
 				<p class="wallregi_field_help wallregi_receiver_phone_help"><?php echo esc_html( $phone_help ); ?></p>
 			<?php endif; ?>
-			<?php do_action( 'wallregi_after_receiver_phone_field', (int) $product_id ); ?>
+			<?php do_action( 'wallregi_after_receiver_phone_field', absint( $giftcard_data['product_id'] ?? 0 ) ); ?>
 		</div>
 	</div>
 	<?php
@@ -683,6 +840,10 @@ function wallregi_enqueue_cart_edit_delivery_styles() {
 
 	if ( ! wallregi_cart_edit_delivery_is_available() ) {
 		return;
+	}
+
+	if ( function_exists( 'wallregi_enqueue_phone_input_assets' ) ) {
+		wallregi_enqueue_phone_input_assets();
 	}
 
 	if ( defined( 'WALLREGI_SMS_PLUGIN_URL' ) && defined( 'WALLREGI_SMS_VERSION' ) ) {

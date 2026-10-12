@@ -341,6 +341,14 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
                 $this->wallregi_throw_store_api_error( 'empty_giftcard_code', __( 'Please enter a gift card code.', 'wallet-ready-gift-cards-for-woocommerce' ) );
             }
 
+            // Same rate limit as the classic apply endpoint, so codes cannot be guessed through the Store API.
+            if ( ! apply_filters( 'wallregi_security_allow_apply_giftcard_coupon_ajax', true, array( 'code' => $coupon_code ) ) ) {
+                $this->wallregi_throw_store_api_error(
+                    'giftcard_rate_limited',
+                    function_exists( 'wallregi_security_rate_limit_message' ) ? wallregi_security_rate_limit_message() : __( 'Too many attempts. Please try again later.', 'wallet-ready-gift-cards-for-woocommerce' )
+                );
+            }
+
             $applied_giftcards = WC()->session ? WC()->session->get( 'applied_giftcards', [] ) : [];
             if ( wallregi_is_giftcard_applied_in_session( $coupon_code ) ) {
                 $this->wallregi_throw_store_api_error( 'giftcard_already_applied', __( 'Gift card already applied.', 'wallet-ready-gift-cards-for-woocommerce' ) );
@@ -362,17 +370,17 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
             $buyer_ui = (bool) apply_filters( 'wallregi_is_buyer_giftcard_redeem_amount_ui_enabled', false );
             $redeem_raw = isset( $data['redeemAmount'] ) ? wp_unslash( (string) $data['redeemAmount'] ) : '';
             $redeem_amount = null;
-            if ( '' !== trim( $redeem_raw ) && function_exists( 'wc_format_decimal' ) && function_exists( 'wc_get_price_decimals' ) ) {
-                $parsed = wc_format_decimal( $redeem_raw, wc_get_price_decimals() );
+            if ( '' !== trim( $redeem_raw ) && function_exists( 'wc_format_decimal' ) ) {
+                $parsed = wc_format_decimal( $redeem_raw );
                 if ( is_numeric( $parsed ) ) {
-                    $redeem_amount = max( 0, (int) round( (float) $parsed ) );
+                    $redeem_amount = wallregi_round_giftcard_amount( $parsed );
                 }
             }
 
             if ( $buyer_ui && ( null === $redeem_amount || '' === trim( $redeem_raw ) ) ) {
                 $this->wallregi_throw_store_api_error(
                     'redeem_amount_required',
-                    __( 'Please choose how much to redeem from this gift card.', 'wallet-ready-gift-cards-for-woocommerce-pro' )
+                    __( 'Please choose how much to redeem from this gift card.', 'wallet-ready-gift-cards-for-woocommerce' )
                 );
             }
 
@@ -380,7 +388,7 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
                 if ( null === $redeem_amount || $redeem_amount <= 0 ) {
                     $this->wallregi_throw_store_api_error(
                         'invalid_redeem_amount',
-                        __( 'Please enter a valid amount to redeem.', 'wallet-ready-gift-cards-for-woocommerce-pro' )
+                        __( 'Please enter a valid amount to redeem.', 'wallet-ready-gift-cards-for-woocommerce' )
                     );
                 }
                 $amount_check = apply_filters( 'wallregi_validate_buyer_redeem_amount_for_apply', true, $canonical_code, $redeem_amount, $giftcard );
@@ -526,7 +534,7 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
                         $giftcard_data[ $field ] = $sanitized_msg;
                         break;
                     case 'giftcard_price':
-                        $giftcard_data[ $field ] = max( 0, intval( sanitize_text_field( $raw_value ) ) );
+                        $giftcard_data[ $field ] = wallregi_parse_giftcard_amount( sanitize_text_field( $raw_value ) );
                         break;
                     default:
                         $giftcard_data[ $field ] = sanitize_text_field( $raw_value );
@@ -544,6 +552,20 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
                     $this->wallregi_throw_store_api_error( 'invalid_delivery_fields', $delivery_validated->get_error_message() );
                 }
                 $giftcard_data = $delivery_validated;
+            }
+
+            if ( function_exists( 'wallregi_validate_giftcard_purchase_amount' ) ) {
+                $amount_check = wallregi_validate_giftcard_purchase_amount(
+                    isset( $cart[ $cart_item_key ]['product_id'] ) ? (int) $cart[ $cart_item_key ]['product_id'] : 0,
+                    isset( $giftcard_data['giftcard_price'] ) ? $giftcard_data['giftcard_price'] : 0
+                );
+                if ( is_wp_error( $amount_check ) ) {
+                    $this->wallregi_throw_store_api_error( 'invalid_giftcard_amount', $amount_check->get_error_message() );
+                }
+                $giftcard_data['giftcard_price'] = $amount_check;
+                if ( isset( $cart[ $cart_item_key ]['product_id'] ) ) {
+                    $giftcard_data['product_id'] = (int) $cart[ $cart_item_key ]['product_id'];
+                }
             }
 
             $cart[ $cart_item_key ]['giftcard_data'] = $giftcard_data;
@@ -693,9 +715,11 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
 
         private function wallregi_throw_store_api_error( $code, $message ) {
             if ( class_exists( '\Automattic\WooCommerce\StoreApi\Exceptions\RouteException' ) ) {
-                throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException( 'wallregi_' . $code, $message, 400 );
+                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Returned as JSON by the Store API; the block checkout escapes it when displaying.
+                throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException( 'wallregi_' . sanitize_key( $code ), $message, 400 );
             }
 
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Caught by the Store API and returned as JSON, never echoed.
             throw new Exception( $message );
         }
     }

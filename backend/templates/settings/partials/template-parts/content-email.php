@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
                 <div class="panel_rows">
                     <div class="option_showhide full_width_body">
                         <table class="form-table" id="wallregi_email_settings">
-                            <?php foreach ($email_fields as $wallregi_field): 
+                            <?php foreach ($wallregi_email_fields as $wallregi_field): 
                                 $wallregi_name  = esc_attr($wallregi_field['name']);
                                 $wallregi_key   = esc_attr($wallregi_field['key']);
                                 $wallregi_value = esc_attr($wallregi_settings[$wallregi_key] ?? '');

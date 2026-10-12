@@ -240,7 +240,7 @@ function wallregi_security_prune_audit_log() {
 
 	global $wpdb;
 	$table  = wallregi_security_audit_db_table_name();
-	$cutoff = date( 'Y-m-d H:i:s', current_time( 'timestamp' ) - ( $days * DAY_IN_SECONDS ) );
+	$cutoff = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - ( $days * DAY_IN_SECONDS ) );
 
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Scheduled retention cleanup.
 	$wpdb->query(

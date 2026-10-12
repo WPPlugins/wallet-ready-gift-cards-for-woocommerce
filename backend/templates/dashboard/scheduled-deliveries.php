@@ -65,14 +65,14 @@ if ( '' !== $wallregi_search_query ) {
 
 $wallregi_where_sql = 'WHERE ' . implode( ' AND ', $wallregi_where_parts );
 
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Admin scheduled delivery list.
+// WHERE is built only from fixed SQL fragments with %s placeholders; every value is passed to prepare().
 $wallregi_count_sql  = "SELECT COUNT(*) FROM %i {$wallregi_where_sql}";
 $wallregi_count_args = array_merge( array( $wallregi_table ), $wallregi_where_args );
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Admin list; SQL built from fixed fragments, all values prepared.
 $wallregi_total_items = (int) $wpdb->get_var( $wpdb->prepare( $wallregi_count_sql, ...$wallregi_count_args ) );
 
 $wallregi_total_pages = $wallregi_per_page > 0 ? (int) ceil( $wallregi_total_items / $wallregi_per_page ) : 1;
 
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Admin scheduled delivery list.
 $wallregi_list_sql = "
 	SELECT *
 	FROM %i
@@ -85,6 +85,7 @@ $wallregi_list_args = array_merge(
 	$wallregi_where_args,
 	array( $wallregi_per_page, $wallregi_offset )
 );
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Admin list; SQL built from fixed fragments, all values prepared.
 $wallregi_deliveries = $wpdb->get_results( $wpdb->prepare( $wallregi_list_sql, ...$wallregi_list_args ), ARRAY_A );
 
 $wallregi_base_url_args = array(
@@ -177,7 +178,13 @@ $wallregi_sms_available = function_exists( 'wallregi_giftcard_sms_delivery_avail
 						<?php
 						$wallregi_giftcard_id    = isset( $wallregi_row['id'] ) ? (int) $wallregi_row['id'] : 0;
 						$wallregi_email_status   = isset( $wallregi_row['email_status'] ) ? (int) $wallregi_row['email_status'] : 0;
-						$wallregi_sms_status     = isset( $wallregi_row['sms_status'] ) ? (int) $wallregi_row['sms_status'] : 0;
+						$wallregi_sms_state      = function_exists( 'wallregi_giftcard_sms_delivery_state' )
+							? wallregi_giftcard_sms_delivery_state( $wallregi_row )
+							: array(
+								'status'  => isset( $wallregi_row['sms_status'] ) ? (int) $wallregi_row['sms_status'] : 0,
+								'sent_at' => (string) ( $wallregi_row['sms_sent_at'] ?? '' ),
+							);
+						$wallregi_sms_status     = (int) $wallregi_sms_state['status'];
 						$wallregi_channel        = function_exists( 'wallregi_normalize_delivery_channel' )
 							? wallregi_normalize_delivery_channel( $wallregi_row['delivery_channel'] ?? WALLREGI_DELIVERY_CHANNEL_EMAIL )
 							: WALLREGI_DELIVERY_CHANNEL_EMAIL;
@@ -185,8 +192,9 @@ $wallregi_sms_available = function_exists( 'wallregi_giftcard_sms_delivery_avail
 						$wallregi_show_email     = function_exists( 'wallregi_giftcard_should_send_email_for_channel' )
 							? wallregi_giftcard_should_send_email_for_channel( $wallregi_row_obj )
 							: in_array( $wallregi_channel, array( WALLREGI_DELIVERY_CHANNEL_EMAIL, WALLREGI_DELIVERY_CHANNEL_BOTH ), true );
-						$wallregi_show_sms       = $wallregi_sms_available && function_exists( 'wallregi_giftcard_should_send_sms_for_channel' )
-							? wallregi_giftcard_should_send_sms_for_channel( $wallregi_row_obj )
+						// Any SMS provider (SMS extension or GiftToWallet), not only the native sender gate.
+						$wallregi_show_sms       = $wallregi_sms_available && function_exists( 'wallregi_giftcard_channel_includes_sms' )
+							? wallregi_giftcard_channel_includes_sms( $wallregi_row_obj )
 							: false;
 						$wallregi_can_resend_email = $wallregi_show_email && ! empty( $wallregi_row['receipent_email'] ) && is_email( $wallregi_row['receipent_email'] );
 						$wallregi_can_resend_sms   = $wallregi_show_sms && ! empty( $wallregi_row['receipent_phone'] );
@@ -199,11 +207,11 @@ $wallregi_sms_available = function_exists( 'wallregi_giftcard_sms_delivery_avail
 								wallregi_format_giftcard_admin_datetime( $wallregi_row['sent_at'] )
 							);
 						}
-						if ( $wallregi_show_sms && ! empty( $wallregi_row['sms_sent_at'] ) && '0000-00-00 00:00:00' !== (string) $wallregi_row['sms_sent_at'] ) {
+						if ( $wallregi_show_sms && '' !== $wallregi_sms_state['sent_at'] && '0000-00-00 00:00:00' !== (string) $wallregi_sms_state['sent_at'] ) {
 							$wallregi_sent_at_lines[] = sprintf(
 								/* translators: %s: formatted datetime */
 								__( 'SMS: %s', 'wallet-ready-gift-cards-for-woocommerce' ),
-								wallregi_format_giftcard_admin_datetime( $wallregi_row['sms_sent_at'] )
+								wallregi_format_giftcard_admin_datetime( $wallregi_sms_state['sent_at'] )
 							);
 						}
 						?>

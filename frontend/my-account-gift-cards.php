@@ -104,20 +104,21 @@ if ( ! class_exists( 'WALLREGI_My_Account_Gift_Cards' ) ) {
                 return [];
             }
 
-            $gc_table_sql = wallregi_giftcard_db_table_sql();
+            $gc_table = wallregi_giftcard_db_table_name();
 
             if ( $this->wallregi_wc_orders_use_hpos() ) {
                 $orders_table = $wpdb->prefix . 'wc_orders';
-                $orders_sql   = '`' . esc_sql( $orders_table ) . '`';
 
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Gift cards for logged-in purchaser (HPOS).
                 $results = $wpdb->get_results(
                     $wpdb->prepare(
                         "SELECT gc.*
-						FROM {$gc_table_sql} AS gc
-						INNER JOIN {$orders_sql} AS o ON o.`id` = gc.`order_id` AND o.`customer_id` = %d
+						FROM %i AS gc
+						INNER JOIN %i AS o ON o.`id` = gc.`order_id` AND o.`customer_id` = %d
 						WHERE gc.`order_id` > 0
 						ORDER BY gc.`created_at` DESC",
+                        $gc_table,
+                        $orders_table,
                         $user_id
                     )
                 );
@@ -127,7 +128,7 @@ if ( ! class_exists( 'WALLREGI_My_Account_Gift_Cards' ) ) {
                 $results = $wpdb->get_results(
                     $wpdb->prepare(
                         "SELECT gc.*
-						FROM {$gc_table_sql} AS gc
+						FROM %i AS gc
 						INNER JOIN {$wpdb->posts} AS p ON p.`ID` = gc.`order_id`
 							AND p.`post_type` IN ( 'shop_order', 'shop_order_placehold' )
 						INNER JOIN {$wpdb->postmeta} AS pm ON pm.`post_id` = p.`ID`
@@ -135,6 +136,7 @@ if ( ! class_exists( 'WALLREGI_My_Account_Gift_Cards' ) ) {
 							AND pm.`meta_value` = %s
 						WHERE gc.`order_id` > 0
 						ORDER BY gc.`created_at` DESC",
+                        $gc_table,
                         (string) $user_id
                     )
                 );
@@ -166,12 +168,12 @@ if ( ! class_exists( 'WALLREGI_My_Account_Gift_Cards' ) ) {
                 return null;
             }
 
-            $gc_sql = wallregi_giftcard_db_table_sql();
 
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Single row by PK.
             $row = $wpdb->get_row(
                 $wpdb->prepare(
-                    "SELECT * FROM {$gc_sql} WHERE `id` = %d",
+                    "SELECT * FROM %i WHERE `id` = %d",
+                    wallregi_giftcard_db_table_name(),
                     $giftcard_db_id
                 )
             );
@@ -233,14 +235,7 @@ if ( ! class_exists( 'WALLREGI_My_Account_Gift_Cards' ) ) {
                 return '';
             }
 
-            return add_query_arg(
-                [
-                    'giftcard-pdf' => 'true',
-                    'noncekey'     => wp_create_nonce( 'gcpdf_nonce' ),
-                    'giftcode'     => base64_encode( $num ),
-                ],
-                site_url( '/' )
-            );
+            return function_exists( 'wallregi_giftcard_pdf_download_url' ) ? wallregi_giftcard_pdf_download_url( $num ) : '';
         }
 
         /**
@@ -471,12 +466,12 @@ if ( ! class_exists( 'WALLREGI_My_Account_Gift_Cards' ) ) {
                 return;
             }
 
-            $tx_sql = wallregi_transaction_db_table_sql();
 
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Ledger rows for owned gift card.
             $ledger = $wpdb->get_results(
                 $wpdb->prepare(
-                    "SELECT * FROM {$tx_sql} WHERE `giftcard_id` = %d ORDER BY `created_at` ASC, `id` ASC",
+                    "SELECT * FROM %i WHERE `giftcard_id` = %d ORDER BY `created_at` ASC, `id` ASC",
+                    wallregi_transaction_db_table_name(),
                     $giftcard_id
                 )
             );

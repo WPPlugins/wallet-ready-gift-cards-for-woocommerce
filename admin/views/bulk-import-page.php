@@ -9,14 +9,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$sample_url    = isset( $wallregi_bulk_sample_url ) ? (string) $wallregi_bulk_sample_url : '';
-$max_rows      = isset( $wallregi_bulk_max_rows ) ? (int) $wallregi_bulk_max_rows : 500;
-$pro_cap       = ! empty( $wallregi_bulk_pro_high_cap );
-$resume_job_id = isset( $wallregi_pro_bulk_resume_job_id ) ? (string) $wallregi_pro_bulk_resume_job_id : '';
-$resume_job    = isset( $wallregi_pro_bulk_resume_job ) && is_array( $wallregi_pro_bulk_resume_job ) ? $wallregi_pro_bulk_resume_job : null;
+$wallregi_sample_url    = isset( $wallregi_bulk_sample_url ) ? (string) $wallregi_bulk_sample_url : '';
+$wallregi_max_rows      = isset( $wallregi_bulk_max_rows ) ? (int) $wallregi_bulk_max_rows : 500;
+$wallregi_pro_cap       = ! empty( $wallregi_bulk_pro_high_cap );
+$wallregi_resume_job_id = isset( $wallregi_pro_bulk_resume_job_id ) ? (string) $wallregi_pro_bulk_resume_job_id : '';
+$wallregi_resume_job    = isset( $wallregi_pro_bulk_resume_job ) && is_array( $wallregi_pro_bulk_resume_job ) ? $wallregi_pro_bulk_resume_job : null;
 ?>
 
-<div class="wallregi-pro-bulk-import wallregi-bulk-dashboard" id="wallregi-pro-bulk-wrap" data-resume-job-id="<?php echo esc_attr( $resume_job_id ); ?>">
+<div class="wallregi-pro-bulk-import wallregi-bulk-dashboard" id="wallregi-pro-bulk-wrap" data-resume-job-id="<?php echo esc_attr( $wallregi_resume_job_id ); ?>">
 
 	<!-- Top Header Banner -->
 	<header class="wallregi-bulk-header">
@@ -34,14 +34,14 @@ $resume_job    = isset( $wallregi_pro_bulk_resume_job ) && is_array( $wallregi_p
 		</div>
 
 		<div class="wallregi-bulk-header__actions">
-			<?php if ( $pro_cap ) : ?>
+			<?php if ( $wallregi_pro_cap ) : ?>
 				<div class="wallregi-tier-tag wallregi-tier-tag--pro">
 					<span class="dashicons dashicons-yes-alt"></span>
 					<?php
 					printf(
 						/* translators: %d: maximum CSV data rows */
 						esc_html__( 'Pro Active • Up to %d rows/file', 'wallet-ready-gift-cards-for-woocommerce' ),
-						(int) $max_rows
+						(int) $wallregi_max_rows
 					);
 					?>
 				</div>
@@ -52,14 +52,14 @@ $resume_job    = isset( $wallregi_pro_bulk_resume_job ) && is_array( $wallregi_p
 					printf(
 						/* translators: %d: maximum CSV data rows */
 						esc_html__( 'Free Tier • Up to %d rows/file', 'wallet-ready-gift-cards-for-woocommerce' ),
-						(int) $max_rows
+						(int) $wallregi_max_rows
 					);
 					?>
 				</div>
 			<?php endif; ?>
 
-			<?php if ( $sample_url ) : ?>
-				<a class="wallregi-sample-btn" href="<?php echo esc_url( $sample_url ); ?>" download>
+			<?php if ( $wallregi_sample_url ) : ?>
+				<a class="wallregi-sample-btn" href="<?php echo esc_url( $wallregi_sample_url ); ?>" download>
 					<span class="dashicons dashicons-download"></span>
 					<span><?php esc_html_e( 'Download Sample CSV', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
 				</a>
@@ -100,7 +100,7 @@ $resume_job    = isset( $wallregi_pro_bulk_resume_job ) && is_array( $wallregi_p
 								printf(
 									/* translators: 1: max file size in MB, 2: max rows */
 									esc_html__( 'Maximum file size: 5 MB • Up to %1$d rows per import batch.', 'wallet-ready-gift-cards-for-woocommerce' ),
-									(int) $max_rows
+									(int) $wallregi_max_rows
 								);
 								?>
 							</p>
@@ -167,12 +167,12 @@ $resume_job    = isset( $wallregi_pro_bulk_resume_job ) && is_array( $wallregi_p
 				</div>
 				<div class="wallregi-bulk-card__body">
 					<div id="wallregi-pro-bulk-job-status">
-						<?php if ( $resume_job && '' !== $resume_job_id ) : ?>
+						<?php if ( $wallregi_resume_job && '' !== $wallregi_resume_job_id ) : ?>
 							<?php
-							$total     = isset( $resume_job['total'] ) ? (int) $resume_job['total'] : 0;
-							$progress  = isset( $resume_job['next_line_index'] ) ? (int) $resume_job['next_line_index'] : 0;
-							$pct       = $total > 0 ? min( 100, (int) round( ( $progress / $total ) * 100 ) ) : 0;
-							$st_status = isset( $resume_job['status'] ) ? strtolower( (string) $resume_job['status'] ) : 'processing';
+							$wallregi_total     = isset( $wallregi_resume_job['total'] ) ? (int) $wallregi_resume_job['total'] : 0;
+							$wallregi_progress  = isset( $wallregi_resume_job['next_line_index'] ) ? (int) $wallregi_resume_job['next_line_index'] : 0;
+							$wallregi_pct       = $wallregi_total > 0 ? min( 100, (int) round( ( $wallregi_progress / $wallregi_total ) * 100 ) ) : 0;
+							$wallregi_st_status = isset( $wallregi_resume_job['status'] ) ? strtolower( (string) $wallregi_resume_job['status'] ) : 'processing';
 							?>
 							<div class="wallregi-job-status-card">
 								<div class="wallregi-progress-header">
@@ -183,43 +183,43 @@ $resume_job    = isset( $wallregi_pro_bulk_resume_job ) && is_array( $wallregi_p
 											printf(
 												/* translators: 1: current line, 2: total rows, 3: percentage */
 												esc_html__( 'Resumed Job: %1$d / %2$d rows (%3$d%%)', 'wallet-ready-gift-cards-for-woocommerce' ),
-												(int) $progress,
-												(int) $total,
-												(int) $pct
+												(int) $wallregi_progress,
+												(int) $wallregi_total,
+												(int) $wallregi_pct
 											);
 											?>
 										</strong>
 									</div>
-									<span class="wallregi-status-pill wallregi-status-pill--processing"><?php echo esc_html( $st_status ); ?></span>
+									<span class="wallregi-status-pill wallregi-status-pill--processing"><?php echo esc_html( $wallregi_st_status ); ?></span>
 								</div>
 
 								<div class="wallregi-progress-bar-wrap">
-									<div class="wallregi-progress-bar-fill" style="width: <?php echo esc_attr( (string) $pct ); ?>%;"></div>
+									<div class="wallregi-progress-bar-fill" style="width: <?php echo esc_attr( (string) $wallregi_pct ); ?>%;"></div>
 								</div>
 
 								<div class="wallregi-job-metrics-grid">
 									<div class="wallregi-metric-box">
 										<span class="wallregi-metric-box__label"><?php esc_html_e( 'Total', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
-										<div class="wallregi-metric-box__value"><?php echo esc_html( (string) $total ); ?></div>
+										<div class="wallregi-metric-box__value"><?php echo esc_html( (string) $wallregi_total ); ?></div>
 									</div>
 									<div class="wallregi-metric-box wallregi-metric-box--created">
 										<span class="wallregi-metric-box__label"><?php esc_html_e( 'Created', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
-										<div class="wallregi-metric-box__value"><?php echo esc_html( (string) ( $resume_job['inserted'] ?? 0 ) ); ?></div>
+										<div class="wallregi-metric-box__value"><?php echo esc_html( (string) ( $wallregi_resume_job['inserted'] ?? 0 ) ); ?></div>
 									</div>
 									<div class="wallregi-metric-box wallregi-metric-box--skipped">
 										<span class="wallregi-metric-box__label"><?php esc_html_e( 'Skipped (Dup)', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
-										<div class="wallregi-metric-box__value"><?php echo esc_html( (string) ( $resume_job['skipped_duplicate'] ?? 0 ) ); ?></div>
+										<div class="wallregi-metric-box__value"><?php echo esc_html( (string) ( $wallregi_resume_job['skipped_duplicate'] ?? 0 ) ); ?></div>
 									</div>
 									<div class="wallregi-metric-box wallregi-metric-box--failed">
 										<span class="wallregi-metric-box__label"><?php esc_html_e( 'Failed', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
-										<div class="wallregi-metric-box__value"><?php echo esc_html( (string) ( $resume_job['failed'] ?? 0 ) ); ?></div>
+										<div class="wallregi-metric-box__value"><?php echo esc_html( (string) ( $wallregi_resume_job['failed'] ?? 0 ) ); ?></div>
 									</div>
 								</div>
 
-								<?php if ( ! empty( $resume_job['last_message'] ) ) : ?>
+								<?php if ( ! empty( $wallregi_resume_job['last_message'] ) ) : ?>
 									<div style="padding:10px 14px; background:var(--wr-slate-50); border:1px solid var(--wr-slate-200); border-radius:6px; font-size:12.5px; color:var(--wr-slate-600); margin-bottom:14px;">
 										<strong><?php esc_html_e( 'Latest Note:', 'wallet-ready-gift-cards-for-woocommerce' ); ?></strong>
-										<?php echo esc_html( (string) $resume_job['last_message'] ); ?>
+										<?php echo esc_html( (string) $wallregi_resume_job['last_message'] ); ?>
 									</div>
 								<?php endif; ?>
 

@@ -200,6 +200,13 @@ function wallregi_get_giftcard_phone_validation_rules( $country = '' ) {
 		}
 	}
 
+	// Country code selector: the country is picked from a list, numbers are always stored as E.164.
+	$selector = function_exists( 'wallregi_phone_input_settings' ) ? wallregi_phone_input_settings() : array( 'enabled' => false );
+	if ( ! empty( $selector['enabled'] ) ) {
+		$require = 'yes';
+		$country = (string) $selector['default_country'];
+	}
+
 	$require_intl = ( 'yes' === $require );
 	$active_ph    = $require_intl ? $intl_ph : $local_ph;
 	$help_intl    = sprintf(
@@ -213,7 +220,11 @@ function wallregi_get_giftcard_phone_validation_rules( $country = '' ) {
 		$local_ph
 	);
 
+	$help_selector = __( 'Choose the country, then enter the mobile number.', 'wallet-ready-gift-cards-for-woocommerce' );
+
 	$rules = array(
+		'country_selector'     => empty( $selector['enabled'] ) ? 'no' : 'yes',
+		'allowed_countries'    => empty( $selector['allowed_countries'] ) ? array() : array_values( (array) $selector['allowed_countries'] ),
 		'country'              => $country,
 		'calling_code'         => wallregi_giftcard_phone_get_country_calling_code( $country ),
 		'require_country_code' => $require,
@@ -222,7 +233,7 @@ function wallregi_get_giftcard_phone_validation_rules( $country = '' ) {
 		'active_placeholder'   => $active_ph,
 		'help_text_intl'       => $help_intl,
 		'help_text_local'      => $help_local,
-		'active_help_text'     => $require_intl ? $help_intl : $help_local,
+		'active_help_text'     => ! empty( $selector['enabled'] ) ? $help_selector : ( $require_intl ? $help_intl : $help_local ),
 		'min_digits'           => 7,
 		'max_digits'           => 15,
 		'min_intl_digits'      => 8,
@@ -234,6 +245,8 @@ function wallregi_get_giftcard_phone_validation_rules( $country = '' ) {
 				__( 'Include country code (example: %s).', 'wallet-ready-gift-cards-for-woocommerce' ),
 				$intl_ph
 			),
+			'invalid_selector'    => __( 'Please enter a valid mobile number for the selected country.', 'wallet-ready-gift-cards-for-woocommerce' ),
+			'country_not_allowed' => __( 'Phone numbers from this country are not accepted.', 'wallet-ready-gift-cards-for-woocommerce' ),
 			'invalid_local' => sprintf(
 				/* translators: %s: example local phone number without country code */
 				__( 'Enter a valid phone number without country code (example: %s).', 'wallet-ready-gift-cards-for-woocommerce' ),
@@ -273,6 +286,16 @@ function wallregi_validate_giftcard_phone( $raw, $required = true, $country = ''
 	}
 
 	$rules         = wallregi_get_giftcard_phone_validation_rules( $country );
+
+	if ( 'yes' === ( $rules['country_selector'] ?? 'no' ) && function_exists( 'wallregi_phone_validate_e164' ) ) {
+		$e164 = wallregi_phone_validate_e164( $clean, $rules );
+		if ( is_wp_error( $e164 ) ) {
+			return $e164;
+		}
+		/** This filter is documented below. */
+		return (string) apply_filters( 'wallregi_giftcard_recipient_phone_validated', $e164, $raw );
+	}
+
 	$require_intl  = ( 'yes' === ( $rules['require_country_code'] ?? 'yes' ) );
 	$min_local     = max( 1, (int) ( $rules['min_digits'] ?? 7 ) );
 	$max_local     = max( $min_local, (int) ( $rules['max_digits'] ?? 15 ) );

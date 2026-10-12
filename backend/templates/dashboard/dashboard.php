@@ -25,6 +25,9 @@ $wallregi_gift_cards = $wpdb->get_results(
 
 $wallregi_all_items = $wallregi_gift_cards;
 
+// Delivery method column only when SMS delivery exists (SMS extension or GiftToWallet SMS).
+$wallregi_show_delivery_column = function_exists( 'wallregi_admin_show_delivery_column' ) && wallregi_admin_show_delivery_column();
+
 
 
 $wallregi_current_page = 1;
@@ -146,7 +149,10 @@ $wallregi_gift_cards = $wpdb->get_results(
                         <th scope="col" id="balance" class="manage-column column-balance"><?php esc_html_e('Balance', 'wallet-ready-gift-cards-for-woocommerce'); ?></th>
                         <th scope="col" id="redeem" class="manage-column column-redeem"><?php esc_html_e('Redeem', 'wallet-ready-gift-cards-for-woocommerce'); ?></th>
                         <th scope="col" id="expiration" class="manage-column column-expiration"><?php esc_html_e('Expire On', 'wallet-ready-gift-cards-for-woocommerce'); ?></th>
-                        <th scope="col" id="recipient" class="manage-column column-recipient"><?php esc_html_e('Email', 'wallet-ready-gift-cards-for-woocommerce'); ?></th>
+                        <th scope="col" id="recipient" class="manage-column column-recipient"><?php esc_html_e('Recipient', 'wallet-ready-gift-cards-for-woocommerce'); ?></th>
+                        <?php if ( $wallregi_show_delivery_column ) : ?>
+                            <th scope="col" id="delivery" class="manage-column column-delivery"><?php esc_html_e('Delivery', 'wallet-ready-gift-cards-for-woocommerce'); ?></th>
+                        <?php endif; ?>
                         <th scope="col" id="status" class="manage-column column-status"><?php esc_html_e('Status', 'wallet-ready-gift-cards-for-woocommerce'); ?></th>
                         <th scope="col" id="actions" class="manage-column column-actions"><?php esc_html_e('Actions', 'wallet-ready-gift-cards-for-woocommerce'); ?></th>
                         
@@ -176,25 +182,23 @@ $wallregi_gift_cards = $wpdb->get_results(
                             </td>
                             <td class="order column-order" data-colname="order">
                                 <?php
-
-                                if (!empty($wallregi_gift_card['order_id'])) {
-                                    $wallregi_gift_card['order_id'];
-                                } elseif (empty($wallregi_gift_card['order_id'])) { 
-                                    // phpcs:ignore
-                                    $wallregi_gift_card['order_id'] = esc_html_e('Manual', 'wallet-ready-gift-cards-for-woocommerce');
-                                }
-
-                                ?>
-
-                                <span><?php echo esc_html($wallregi_gift_card['order_id']); ?></span>
-
+                                $wallregi_row_order_id  = absint( $wallregi_gift_card['order_id'] ?? 0 );
+                                $wallregi_row_order_obj = ( $wallregi_row_order_id && function_exists( 'wc_get_order' ) ) ? wc_get_order( $wallregi_row_order_id ) : false;
+                                if ( $wallregi_row_order_obj ) :
+                                    ?>
+                                    <a href="<?php echo esc_url( $wallregi_row_order_obj->get_edit_order_url() ); ?>" class="wallregi_order_link"><?php echo esc_html( (string) $wallregi_row_order_id ); ?></a>
+                                <?php elseif ( $wallregi_row_order_id ) : ?>
+                                    <span><?php echo esc_html( (string) $wallregi_row_order_id ); ?></span>
+                                <?php else : ?>
+                                    <span class="wallregi_order_manual"><?php esc_html_e( 'Manual', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
+                                <?php endif; ?>
                             </td>
                             <td class="balance column-balance" data-colname="balance">
-                                <span class="wallregi_giftcard_price"><?php echo esc_html($wallregi_gift_card['current_amount']); ?></span>
+                                <span class="wallregi_giftcard_price"><?php echo esc_html(wallregi_giftcard_amount_display($wallregi_gift_card['current_amount'])); ?></span>
                                 <span class="wallregi_currency_symbol"><?php echo esc_html(wallregi_get_currency_symbol()); ?></span>
                             </td>
                             <td class="redeem column-redeem" data-colname="redeem">
-                                <span class="wallregi_redeem_amout"><?php echo esc_html($wallregi_gift_card['total_redeem']); ?></span>
+                                <span class="wallregi_redeem_amout"><?php echo esc_html(wallregi_giftcard_amount_display($wallregi_gift_card['total_redeem'])); ?></span>
                                 <span class="wallregi_currency_symbol"><?php echo esc_html(wallregi_get_currency_symbol()); ?></span>
                             </td>
                             <td class="expiration column-expiration" data-colname="expire on">
@@ -205,11 +209,13 @@ $wallregi_gift_cards = $wpdb->get_results(
 
                                 $wallregi_calculated_expiry_date = '';
 
-                                if (!empty($wallregi_giftcard_create_date) && $wallregi_giftcard_create_date != "0000-00-00" && 'custom' !== (string) $wallregi_expiry_period) {
+                                if (!empty($wallregi_giftcard_create_date) && $wallregi_giftcard_create_date != "0000-00-00" && 'custom' !== (string) $wallregi_expiry_period && '' !== trim((string) $wallregi_expiry_period)) {
                                     try {
                                         $wallregi_create_date = new DateTime($wallregi_giftcard_create_date);
-                                        $wallregi_create_date->modify("+$wallregi_expiry_period");
-                                        $wallregi_calculated_expiry_date = $wallregi_create_date->format('Y-m-d');
+                                        // An unparseable period (e.g. "never") returns false with a warning on PHP < 8.3; skip it quietly.
+                                        if (false !== @$wallregi_create_date->modify('+' . trim((string) $wallregi_expiry_period))) {
+                                            $wallregi_calculated_expiry_date = $wallregi_create_date->format('Y-m-d');
+                                        }
                                     } catch (Exception $e) {
                                         $wallregi_calculated_expiry_date = 'Invalid date';
                                     }
@@ -227,10 +233,13 @@ $wallregi_gift_cards = $wpdb->get_results(
                             ?>
                             </td>
                             <td class="recipient column-recipient" data-colname="recipient">
-                                <a href="mailto:<?php echo esc_attr($wallregi_gift_card['receipent_email']); ?>" class="wallregi_recipient">
-                                    <?php echo esc_html($wallregi_gift_card['receipent_email']); ?>
-                                </a>
+                                <?php echo wp_kses( wallregi_render_admin_giftcard_recipient_cell( $wallregi_gift_card ), wallregi_admin_giftcard_cell_allowed_html(), array( 'http', 'https', 'mailto', 'tel' ) ); ?>
                             </td>
+                            <?php if ( $wallregi_show_delivery_column ) : ?>
+                                <td class="delivery column-delivery" data-colname="delivery">
+                                    <?php echo wp_kses( wallregi_render_admin_giftcard_delivery_cell( $wallregi_gift_card ), wallregi_admin_giftcard_cell_allowed_html(), array( 'http', 'https', 'mailto', 'tel' ) ); ?>
+                                </td>
+                            <?php endif; ?>
                      
                             <td class="enabled column-status" data-colname="status">
                                 <?php
@@ -267,18 +276,23 @@ $wallregi_gift_cards = $wpdb->get_results(
                                     $wallregi_passLink = '';
                                 }
                                 ?>
+                                <div class="wallregi_row_actions">
                                 <a
                                     href="<?php echo esc_url( wallregi_gift_cards_admin_url( [
                                         'tab' => 'new_giftcard',
                                         'postid' => $wallregi_gift_card['id'],
                                         'action' => 'edit',
                                         '_wpnonce' => wp_create_nonce( 'wallregi_nonce_action' ),
-                                    ] ) ); ?>">
+                                    ] ) ); ?>"
+                                    title="<?php esc_attr_e( 'Edit', 'wallet-ready-gift-cards-for-woocommerce' ); ?>"
+                                    aria-label="<?php esc_attr_e( 'Edit gift card', 'wallet-ready-gift-cards-for-woocommerce' ); ?>">
                                     <span class="dashicons dashicons-edit"></span>
                                 </a>
- 
+
                                 <a href="#" class="wallregi_download_pdf"
                                     data-giftcode="<?php echo esc_attr($wallregi_gift_card['giftcard_number']) ?>"
+                                    title="<?php esc_attr_e( 'Download PDF', 'wallet-ready-gift-cards-for-woocommerce' ); ?>"
+                                    aria-label="<?php esc_attr_e( 'Download PDF', 'wallet-ready-gift-cards-for-woocommerce' ); ?>"
                                     onclick="wallregiDownloadPDF(this, event)">
                                     <span class="dashicons dashicons-pdf"></span>
                                 </a>
@@ -305,7 +319,10 @@ $wallregi_gift_cards = $wpdb->get_results(
                                 // phpcs:ignore
                                 do_action( 'wallregi_giftcard_dashboard_wallet_actions', $wallregi_gift_card );
                                 ?>
-                                <span class="dashicons dashicons-trash"></span>
+                                <span class="dashicons dashicons-trash" role="button" tabindex="0"
+                                    title="<?php esc_attr_e( 'Delete', 'wallet-ready-gift-cards-for-woocommerce' ); ?>"
+                                    aria-label="<?php esc_attr_e( 'Delete gift card', 'wallet-ready-gift-cards-for-woocommerce' ); ?>"></span>
+                                </div>
                             </td>
                             
                         </tr>

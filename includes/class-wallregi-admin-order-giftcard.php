@@ -23,6 +23,7 @@ if ( ! class_exists( 'WALLREGI_Admin_Order_Giftcard' ) ) {
 			add_action( 'admin_enqueue_scripts', array( $this, 'wallregi_enqueue_admin_scripts' ) );
 			add_action( 'wp_ajax_wallregi_admin_order_apply_giftcard', array( $this, 'wallregi_ajax_apply_giftcard' ) );
 			add_action( 'wp_ajax_wallregi_admin_order_remove_giftcard', array( $this, 'wallregi_ajax_remove_giftcard' ) );
+			add_action( 'wp_ajax_wallregi_admin_order_restore_to_giftcard', array( $this, 'wallregi_ajax_restore_to_giftcard' ) );
 		}
 
 		/**
@@ -77,6 +78,8 @@ if ( ! class_exists( 'WALLREGI_Admin_Order_Giftcard' ) ) {
 						'amountInvalid' => __( 'Enter a valid amount to redeem.', 'wallet-ready-gift-cards-for-woocommerce' ),
 						'working'       => __( 'Please wait…', 'wallet-ready-gift-cards-for-woocommerce' ),
 						'reloadHint'    => __( 'Gift card updated. The order totals will refresh.', 'wallet-ready-gift-cards-for-woocommerce' ),
+						/* translators: 1: amount, 2: gift card code */
+						'restoreConfirm' => __( 'Give %1$s back to gift card %2$s? This credits the card right away and cannot be undone from here.', 'wallet-ready-gift-cards-for-woocommerce' ),
 					),
 				)
 			);
@@ -90,6 +93,9 @@ if ( ! class_exists( 'WALLREGI_Admin_Order_Giftcard' ) ) {
 				. '.wallregi-admin-order-giftcard-applied li { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid #e0e0e0; }'
 				. '.wallregi-admin-order-giftcard-applied li:last-child { border-bottom: 0; }'
 				. '.wallregi-admin-order-giftcard-msg { margin-top: 8px; }'
+				. '.wallregi-admin-order-giftcard-applied li { flex-wrap: wrap; gap: 6px; }'
+				. '.wallregi-admin-order-restore-form { display: flex; gap: 6px; align-items: center; }'
+				. '.wallregi-admin-order-restore-form input { width: 90px; min-width: 0 !important; }'
 			);
 		}
 
@@ -110,6 +116,8 @@ if ( ! class_exists( 'WALLREGI_Admin_Order_Giftcard' ) ) {
 			$editable   = $order->is_editable();
 			$buyer_ui   = (bool) apply_filters( 'wallregi_is_buyer_giftcard_redeem_amount_ui_enabled', false );
 			$order_curr = $order->get_currency();
+			// Paid orders can't be edited, but part of the gift card payment can be given back (partial refunds).
+			$can_restore = ! $editable && $order->has_status( array( 'processing', 'completed' ) );
 			?>
 			<tr class="wallregi-admin-order-giftcard-row">
 				<td colspan="3">
@@ -128,6 +136,30 @@ if ( ! class_exists( 'WALLREGI_Admin_Order_Giftcard' ) ) {
 											<button type="button" class="button button-small wallregi-admin-order-remove-giftcard" data-code="<?php echo esc_attr( $row['number'] ); ?>">
 												<?php esc_html_e( 'Remove', 'wallet-ready-gift-cards-for-woocommerce' ); ?>
 											</button>
+										<?php elseif ( $can_restore ) : ?>
+											<?php
+											$wallregi_restorable = wallregi_order_get_active_giftcard_debit( $order, $row['number'] );
+											$wallregi_partial    = wallregi_order_get_giftcard_partial_restored( $order, $row['number'] );
+											?>
+											<?php if ( $wallregi_restorable > 0 ) : ?>
+												<span class="wallregi-admin-order-restore-form">
+													<input type="number" class="wallregi-admin-order-restore-amount" min="0" max="<?php echo esc_attr( wallregi_giftcard_amount_plain( $wallregi_restorable ) ); ?>" step="<?php echo esc_attr( wallregi_get_giftcard_amount_step() ); ?>" value="<?php echo esc_attr( wallregi_giftcard_amount_plain( $wallregi_restorable ) ); ?>" aria-label="<?php esc_attr_e( 'Amount to give back', 'wallet-ready-gift-cards-for-woocommerce' ); ?>" />
+													<button type="button" class="button button-small wallregi-admin-order-restore-giftcard" data-code="<?php echo esc_attr( $row['number'] ); ?>">
+														<?php esc_html_e( 'Restore to gift card', 'wallet-ready-gift-cards-for-woocommerce' ); ?>
+													</button>
+												</span>
+											<?php endif; ?>
+											<?php if ( $wallregi_partial > 0 ) : ?>
+												<small style="width:100%;">
+													<?php
+													printf(
+														/* translators: %s: amount */
+														esc_html__( 'Already given back: %s', 'wallet-ready-gift-cards-for-woocommerce' ),
+														wp_kses_post( wc_price( $wallregi_partial, array( 'currency' => $order_curr ) ) )
+													);
+													?>
+												</small>
+											<?php endif; ?>
 										<?php endif; ?>
 									</li>
 								<?php endforeach; ?>
@@ -153,7 +185,13 @@ if ( ! class_exists( 'WALLREGI_Admin_Order_Giftcard' ) ) {
 							</p>
 						<?php else : ?>
 							<p class="description" style="margin:6px 0 0;">
-								<?php esc_html_e( 'This order can no longer be edited. Gift card changes are disabled.', 'wallet-ready-gift-cards-for-woocommerce' ); ?>
+								<?php
+								if ( $can_restore && ! empty( $rows ) ) {
+									esc_html_e( 'To refund the part paid by gift card, use "Restore to gift card": WooCommerce refunds only reach the payment gateway, so this credits the card directly.', 'wallet-ready-gift-cards-for-woocommerce' );
+								} else {
+									esc_html_e( 'This order can no longer be edited. Gift card changes are disabled.', 'wallet-ready-gift-cards-for-woocommerce' );
+								}
+								?>
 							</p>
 						<?php endif; ?>
 						<div class="wallregi-admin-order-giftcard-msg" aria-live="polite"></div>
@@ -169,7 +207,7 @@ if ( ! class_exists( 'WALLREGI_Admin_Order_Giftcard' ) ) {
 		 * @param WC_Order $order    Order.
 		 * @param object   $giftcard DB row.
 		 * @param int|null $requested Optional requested amount (Pro partial redeem).
-		 * @return int|WP_Error
+		 * @return float|WP_Error
 		 */
 		private function wallregi_calculate_discount_for_order( $order, $giftcard, $requested = null ) {
 			$remaining = wallregi_order_get_remaining_giftcard_payable( $order );
@@ -180,7 +218,7 @@ if ( ! class_exists( 'WALLREGI_Admin_Order_Giftcard' ) ) {
 				);
 			}
 
-			$balance = (int) $giftcard->current_amount;
+			$balance = wallregi_round_giftcard_amount( $giftcard->current_amount );
 			if ( $balance <= 0 ) {
 				return new WP_Error(
 					'wallregi_no_balance',
@@ -190,13 +228,13 @@ if ( ! class_exists( 'WALLREGI_Admin_Order_Giftcard' ) ) {
 
 			$buyer_ui = (bool) apply_filters( 'wallregi_is_buyer_giftcard_redeem_amount_ui_enabled', false );
 			if ( $buyer_ui && null !== $requested && $requested > 0 ) {
-				$discount = min( (int) $requested, $balance, (int) round( $remaining ) );
+				$discount = min( wallregi_round_giftcard_amount( $requested ), $balance, wallregi_round_giftcard_amount( $remaining ) );
 				$check    = apply_filters( 'wallregi_validate_buyer_redeem_amount_for_apply', true, $giftcard->giftcard_number, $discount, $giftcard );
 				if ( is_wp_error( $check ) ) {
 					return $check;
 				}
 			} else {
-				$discount = min( $balance, (int) round( $remaining ) );
+				$discount = min( $balance, wallregi_round_giftcard_amount( $remaining ) );
 			}
 
 			$already = wallregi_order_get_wallet_redemption_total( $order );
@@ -209,7 +247,7 @@ if ( ! class_exists( 'WALLREGI_Admin_Order_Giftcard' ) ) {
 						__( 'Maximum combined gift card redemption for this order has been reached.', 'wallet-ready-gift-cards-for-woocommerce' )
 					);
 				}
-				$discount = min( $discount, max( 0, (int) round( $cap ) ) );
+				$discount = min( $discount, wallregi_round_giftcard_amount( $cap ) );
 			}
 
 			if ( $discount <= 0 ) {
@@ -320,6 +358,7 @@ if ( ! class_exists( 'WALLREGI_Admin_Order_Giftcard' ) ) {
 
 			$order->update_meta_data( '_wallregi_giftcard_applied', 'yes' );
 			$order->update_meta_data( '_giftcard_discount_' . $code, $discount );
+			$order->delete_meta_data( '_wallregi_giftcard_restored_' . $code );
 			$order->update_meta_data( '_giftcard_fee_item_id_' . $code, $fee_item_id );
 
 			$order->calculate_totals( true );
@@ -358,7 +397,9 @@ if ( ! class_exists( 'WALLREGI_Admin_Order_Giftcard' ) ) {
 			}
 
 			$code = strtoupper( str_replace( ' ', '-', trim( (string) $code ) ) );
-			$amount = (int) $order->get_meta( '_giftcard_discount_' . $code, true );
+			$amount = function_exists( 'wallregi_round_giftcard_amount' )
+				? wallregi_round_giftcard_amount( $order->get_meta( '_giftcard_discount_' . $code, true ) )
+				: (int) $order->get_meta( '_giftcard_discount_' . $code, true );
 			if ( $amount <= 0 ) {
 				return new WP_Error(
 					'wallregi_not_applied',
@@ -366,10 +407,17 @@ if ( ! class_exists( 'WALLREGI_Admin_Order_Giftcard' ) ) {
 				);
 			}
 
-			$restore = wallregi_order_restore_giftcard_balance( $order, $code, $amount, 'admin_order_remove' );
-			if ( is_wp_error( $restore ) ) {
-				return $restore;
+			// If the balance was already given back (order was cancelled/refunded), do not credit it twice.
+			$already_restored = function_exists( 'wallregi_order_giftcard_debit_is_restored' ) && wallregi_order_giftcard_debit_is_restored( $order, $code );
+			if ( ! $already_restored ) {
+				// Anything already given back with "Restore to gift card" is not credited again.
+				$net     = wallregi_round_giftcard_amount( $amount - wallregi_order_get_giftcard_partial_restored( $order, $code ) );
+				$restore = $net > 0 ? wallregi_order_restore_giftcard_balance( $order, $code, $net, 'admin_order_remove' ) : true;
+				if ( is_wp_error( $restore ) ) {
+					return $restore;
+				}
 			}
+			$order->delete_meta_data( '_wallregi_giftcard_restored_' . $code );
 
 			$fee_item_id = (int) $order->get_meta( '_giftcard_fee_item_id_' . $code, true );
 			if ( $fee_item_id > 0 ) {
@@ -392,6 +440,7 @@ if ( ! class_exists( 'WALLREGI_Admin_Order_Giftcard' ) ) {
 
 			$order->delete_meta_data( '_giftcard_discount_' . $code );
 			$order->delete_meta_data( '_giftcard_fee_item_id_' . $code );
+			$order->delete_meta_data( '_wallregi_giftcard_partial_restored_' . $code );
 
 			if ( empty( wallregi_order_get_wallet_redemptions( $order ) ) ) {
 				$order->delete_meta_data( '_wallregi_giftcard_applied' );
@@ -428,12 +477,12 @@ if ( ! class_exists( 'WALLREGI_Admin_Order_Giftcard' ) ) {
 			}
 
 			$requested = null;
-			if ( isset( $_POST['redeem_amount'] ) && '' !== trim( (string) $_POST['redeem_amount'] ) ) {
-				$raw = wp_unslash( (string) $_POST['redeem_amount'] );
+			$raw = isset( $_POST['redeem_amount'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['redeem_amount'] ) ) ) : '';
+			if ( '' !== $raw ) {
 				if ( function_exists( 'wc_format_decimal' ) && function_exists( 'wc_get_price_decimals' ) ) {
 					$parsed = wc_format_decimal( $raw, wc_get_price_decimals() );
 					if ( is_numeric( $parsed ) ) {
-						$requested = max( 0, (int) round( (float) $parsed ) );
+						$requested = wallregi_round_giftcard_amount( $parsed );
 					}
 				}
 			}
@@ -469,6 +518,56 @@ if ( ! class_exists( 'WALLREGI_Admin_Order_Giftcard' ) ) {
 			wp_send_json_success(
 				array(
 					'message' => __( 'Gift card removed. Reloading order…', 'wallet-ready-gift-cards-for-woocommerce' ),
+					'reload'  => true,
+				)
+			);
+		}
+
+		/**
+		 * "Restore to gift card": give part of the gift card payment back to the card on a paid order.
+		 */
+		public function wallregi_ajax_restore_to_giftcard() {
+			check_ajax_referer( self::AJAX_NONCE_ACTION, 'nonce' );
+
+			if ( ! current_user_can( 'edit_shop_orders' ) && ! current_user_can( 'manage_woocommerce' ) ) {
+				wp_send_json_error( array( 'message' => __( 'Permission denied.', 'wallet-ready-gift-cards-for-woocommerce' ) ), 403 );
+			}
+
+			$order_id = isset( $_POST['order_id'] ) ? absint( $_POST['order_id'] ) : 0;
+			$code     = isset( $_POST['giftcard_code'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['giftcard_code'] ) ) : '';
+			$amount   = isset( $_POST['amount'] ) ? wallregi_parse_giftcard_amount( sanitize_text_field( wp_unslash( (string) $_POST['amount'] ) ) ) : 0.0;
+
+			$order = wc_get_order( $order_id );
+			if ( ! $order instanceof WC_Order ) {
+				wp_send_json_error( array( 'message' => __( 'Order not found.', 'wallet-ready-gift-cards-for-woocommerce' ) ) );
+			}
+			if ( ! $order->has_status( array( 'processing', 'completed' ) ) ) {
+				wp_send_json_error( array( 'message' => __( 'Gift card amounts can be given back only on processing or completed orders. Use "Remove" on editable orders; cancelled or refunded orders already return the full gift card amount.', 'wallet-ready-gift-cards-for-woocommerce' ) ) );
+			}
+
+			$result = wallregi_order_partial_restore_giftcard( $order, $code, $amount );
+			if ( is_wp_error( $result ) ) {
+				wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+			}
+
+			if ( function_exists( 'wallregi_security_audit_log' ) ) {
+				wallregi_security_audit_log(
+					'admin_order_restore_to_giftcard',
+					'success',
+					array(
+						'detail'     => 'order ' . $order_id,
+						'identifier' => function_exists( 'wallregi_security_redact_code' ) ? wallregi_security_redact_code( $code ) : '',
+					)
+				);
+			}
+
+			wp_send_json_success(
+				array(
+					'message' => sprintf(
+						/* translators: %s: amount */
+						__( '%s given back to the gift card. Reloading order…', 'wallet-ready-gift-cards-for-woocommerce' ),
+						html_entity_decode( wp_strip_all_tags( wc_price( $result, array( 'currency' => $order->get_currency() ) ) ), ENT_QUOTES, 'UTF-8' )
+					),
 					'reload'  => true,
 				)
 			);

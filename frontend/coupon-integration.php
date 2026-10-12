@@ -72,7 +72,14 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
             // Handle removing gift card from session
             add_action('wp', [$this, 'wallregi_remove_giftcard_from_session']);
 
-            add_action( 'woocommerce_new_order', array( $this, 'wallregi_apply_giftcard_on_order' ) );
+            // Debit gift card balances once per checkout attempt, before payment, idempotently per order
+            // (a retried/resumed order only debits the difference). Classic + Store API (Blocks).
+            add_action( 'woocommerce_checkout_order_processed', array( $this, 'wallregi_apply_giftcard_on_classic_checkout' ), 10, 3 );
+            add_action( 'woocommerce_store_api_checkout_order_processed', array( $this, 'wallregi_apply_giftcard_on_store_api_checkout' ), 10, 1 );
+
+            // Keep applied gift cards in the session until the order is actually paid (cart emptied),
+            // so a failed payment + retry still carries the discount.
+            add_action( 'woocommerce_cart_emptied', array( $this, 'wallregi_clear_giftcard_session_after_checkout' ) );
 
             add_action('woocommerce_order_status_changed', [$this, 'wallregi_process_giftcard_discount'], 10, 3);
 
@@ -129,7 +136,7 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
             </div>
             <?php endif; ?>
             <?php
-            
+
         }
 
         /**
@@ -157,12 +164,12 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
             $canonical_code = wallregi_get_canonical_giftcard_number( $coupon_code, $giftcard );
 
             $buyer_ui = (bool) apply_filters( 'wallregi_is_buyer_giftcard_redeem_amount_ui_enabled', false );
-            $redeem_raw = isset( $_POST['redeem_amount'] ) ? wp_unslash( (string) $_POST['redeem_amount'] ) : '';
+            $redeem_raw = isset( $_POST['redeem_amount'] ) ? sanitize_text_field( wp_unslash( $_POST['redeem_amount'] ) ) : '';
             $redeem_amount = null;
-            if ( '' !== trim( $redeem_raw ) && function_exists( 'wc_format_decimal' ) && function_exists( 'wc_get_price_decimals' ) ) {
-                $parsed = wc_format_decimal( $redeem_raw, wc_get_price_decimals() );
+            if ( '' !== trim( $redeem_raw ) && function_exists( 'wc_format_decimal' ) ) {
+                $parsed = wc_format_decimal( $redeem_raw );
                 if ( is_numeric( $parsed ) ) {
-                    $redeem_amount = max( 0, (int) round( (float) $parsed ) );
+                    $redeem_amount = wallregi_round_giftcard_amount( $parsed );
                 }
             }
 
@@ -175,7 +182,7 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
 
             if ( $buyer_ui ) {
                 if ( null === $redeem_amount || $redeem_amount <= 0 ) {
-                    wp_send_json_error( [ 'message' => __( 'Please enter a valid amount to redeem.', 'wallet-ready-gift-cards-for-woocommerce-pro' ) ] );
+                    wp_send_json_error( [ 'message' => __( 'Please enter a valid amount to redeem.', 'wallet-ready-gift-cards-for-woocommerce' ) ] );
                 }
                 $amount_check = apply_filters( 'wallregi_validate_buyer_redeem_amount_for_apply', true, $canonical_code, $redeem_amount, $giftcard );
                 if ( is_wp_error( $amount_check ) ) {
@@ -489,6 +496,14 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                     $giftcard = $this->wallregi_database_query_data( $canonical );
                     $card_balance = ( $giftcard && isset( $giftcard->current_amount ) ) ? (float) $giftcard->current_amount : 0.0;
 
+                    // A card that became cancelled/expired after it was applied gives no discount.
+                    if ( $giftcard && ! $this->wallregi_giftcard_row_is_spendable( $giftcard ) ) {
+                        $card_balance = 0.0;
+                    } elseif ( $giftcard ) {
+                        // Balance already held by this shopper's pending order (payment retry) is still theirs to use.
+                        $card_balance += $this->wallregi_get_session_reserved_giftcard_amount( $canonical );
+                    }
+
                     if ($card_balance > 0 && $order_total > 0) {
                         $buyer_amount = 0.0;
                         foreach ( $buyer_amounts as $buyer_key => $buyer_value ) {
@@ -784,7 +799,7 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
             $request->set_param( 'payment_method', '' );
             $this->wallregi_clear_chosen_payment_method_session();
         }
-        
+
         /**
         * Show gift card amount usage on cart totals
         */
@@ -906,7 +921,7 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                     wp_safe_redirect(wc_get_cart_url());
                     exit;
                 }
-                
+
             }
         }
 
@@ -915,32 +930,143 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
          *
          * @param int $order_id The ID of the new order.
          */
+        public function wallregi_apply_giftcard_on_classic_checkout( $order_id, $posted_data = [], $order = null ) {
+            $order = $order instanceof WC_Order ? $order : wc_get_order( $order_id );
+            if ( ! self::wallregi_order_is_from_current_cart( $order ) ) {
+                return;
+            }
+            $result = $this->wallregi_apply_giftcard_on_order( $order );
+            if ( is_wp_error( $result ) ) {
+                $this->wallregi_after_failed_checkout_debit( $order );
+                // Let WooCommerce reuse this order on the next attempt instead of creating another one.
+                if ( WC()->session ) {
+                    WC()->session->set( 'order_awaiting_payment', $order->get_id() );
+                }
+                // Caught by WC_Checkout::process_checkout() and shown as a checkout error; no payment is taken.
+                throw new Exception( esc_html( $result->get_error_message() ) );
+            }
+        }
+
+        public function wallregi_apply_giftcard_on_store_api_checkout( $order ) {
+            // Also fires for Blocks "pay for order" of an existing order: only handle orders built from this cart.
+            if ( ! self::wallregi_order_is_from_current_cart( $order ) ) {
+                return;
+            }
+            $result = $this->wallregi_apply_giftcard_on_order( $order );
+            if ( is_wp_error( $result ) ) {
+                $this->wallregi_after_failed_checkout_debit( $order );
+                if ( class_exists( '\Automattic\WooCommerce\StoreApi\Exceptions\RouteException' ) ) {
+                    throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException( 'wallregi_giftcard_balance', esc_html( $result->get_error_message() ), 400 );
+                }
+                throw new Exception( esc_html( $result->get_error_message() ) );
+            }
+        }
+
+        /**
+         * Whether this order was just built from the shopper's current cart (not a "pay for order" of an
+         * existing order, and not an admin-created order).
+         *
+         * @param WC_Order|false $order Order.
+         * @return bool
+         */
+        public static function wallregi_order_is_from_current_cart( $order ) {
+            if ( ! $order instanceof WC_Order || ! function_exists( 'WC' ) || ! WC()->cart || ! WC()->session ) {
+                return false;
+            }
+            if ( WC()->cart->is_empty() ) {
+                return false;
+            }
+            $hash = WC()->cart->get_cart_hash();
+            return '' !== $hash && $order->has_cart_hash( $hash );
+        }
+
+        /**
+         * A checkout debit failed: give back GiftToWallet funds redeemed earlier in this request.
+         *
+         * @param WC_Order $order Order.
+         * @return void
+         */
+        private function wallregi_after_failed_checkout_debit( $order ) {
+            if ( class_exists( 'WALLREGI_GTW_Checkout_Redeem' ) && method_exists( 'WALLREGI_GTW_Checkout_Redeem', 'reverse_order_redeems' ) ) {
+                WALLREGI_GTW_Checkout_Redeem::reverse_order_redeems( $order, 'local_debit_failed' );
+            }
+        }
+
+        /**
+         * Whether a gift card row can still be spent (not cancelled/expired, not past expiry date).
+         *
+         * @param object $giftcard Row.
+         * @return bool
+         */
+        private function wallregi_giftcard_row_is_spendable( $giftcard ) {
+            $status = isset( $giftcard->status ) ? (string) $giftcard->status : 'active';
+            if ( in_array( $status, [ 'cancelled', 'expired' ], true ) ) {
+                return false;
+            }
+            $expiry = isset( $giftcard->expiry_date ) ? (string) $giftcard->expiry_date : '';
+            if ( '' !== $expiry && '0000-00-00' !== $expiry && $expiry < current_time( 'Y-m-d' ) ) {
+                return false;
+            }
+            return true;
+        }
+
+        /**
+         * Amount of a gift card already debited on the shopper's own unpaid order (classic or Store API),
+         * which will be re-synced when that order is resubmitted.
+         *
+         * @param string $code Gift card number.
+         * @return float
+         */
+        private function wallregi_get_session_reserved_giftcard_amount( $code ) {
+            if ( ! WC()->session ) {
+                return 0.0;
+            }
+            $reserved = 0.0;
+            $order_ids = array_unique( array_filter( [
+                absint( WC()->session->get( 'wallregi_debit_order_id' ) ),
+                absint( WC()->session->get( 'order_awaiting_payment' ) ),
+                absint( WC()->session->get( 'store_api_draft_order' ) ),
+            ] ) );
+            foreach ( $order_ids as $pending_order_id ) {
+                $pending = wc_get_order( $pending_order_id );
+                if ( ! $pending || ! $pending->has_status( [ 'pending', 'failed', 'checkout-draft' ] ) ) {
+                    continue;
+                }
+                $reserved += wallregi_order_get_active_giftcard_debit( $pending, wallregi_normalize_giftcard_number( $code ) );
+            }
+            return $reserved;
+        }
+
+        public function wallregi_clear_giftcard_session_after_checkout() {
+            if ( function_exists( 'WC' ) && WC() && WC()->session ) {
+                WC()->session->set( 'applied_giftcards', [] );
+                WC()->session->set( 'applied_giftcard_amounts', [] );
+                WC()->session->set( 'wallregi_debit_order_id', 0 );
+            }
+        }
+
+        /**
+         * Debit the gift cards applied in the session for this order (idempotent per order).
+         *
+         * @param int|WC_Order $order_id Order or order ID.
+         * @return true|WP_Error
+         */
         public function wallregi_apply_giftcard_on_order($order_id) {
-            global $wpdb;
-            $wallregi_giftcard_table = wallregi_giftcard_db_table_name();
-            $wallregi_transaction_table = wallregi_transaction_db_table_name();
-        
-            $order = wc_get_order($order_id);
-            if (!$order) return;
+            $order = $order_id instanceof WC_Order ? $order_id : wc_get_order($order_id);
+            if ( ! $order ) {
+                return true;
+            }
+            $order_id = $order->get_id();
 
             // Admin / REST / cron: no customer session (gift cards applied via admin use order meta + wallregi_order_redeem_giftcard_balance).
             if ( ! function_exists( 'WC' ) || ! WC() || ! WC()->session ) {
-                return;
+                return true;
             }
 
-            // Already redeemed on this order (e.g. wp-admin apply) — do not read session.
-            if ( 'yes' === $order->get_meta( '_wallregi_giftcard_applied', true ) ) {
-                if ( function_exists( 'wallregi_order_get_wallet_redemptions' ) ) {
-                    $existing = wallregi_order_get_wallet_redemptions( $order );
-                    if ( ! empty( $existing ) ) {
-                        return;
-                    }
-                }
-            }
-        
             $applied_giftcards = WC()->session->get('applied_giftcards', []);
             $applied_amounts = WC()->session->get('applied_giftcard_amounts', []);
-            $total_redeem = 0;
+            $applied_giftcards = is_array( $applied_giftcards ) ? $applied_giftcards : [];
+            $applied_amounts   = is_array( $applied_amounts ) ? $applied_amounts : [];
 
             if (
                 class_exists( 'WALLREGI_GTW_Checkout_Redeem' )
@@ -962,264 +1088,100 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                         && is_array( $gtw_redeemed[ $card ] )
                         && ! empty( $gtw_redeemed[ $card ]['redeemed'] )
                     );
-                    // GTW persist_redeemed_holds_on_order (priority 5) may clear session before this hook (priority 10).
                     $gtw_meta         = $order->get_meta( '_gtw_redeem_' . $card, true );
                     $order_meta_redeemed = is_array( $gtw_meta ) && ! empty( $gtw_meta['claim_id'] );
                     if ( ! $session_redeemed && ! $order_meta_redeemed ) {
                         if ( class_exists( 'WALLREGI_GTW_API_Client' ) ) {
                             WALLREGI_GTW_API_Client::log(
                                 'error',
-                                'Skipped local gift card deduction: GTW hold was not redeemed before order creation.',
+                                'Blocked checkout: GTW hold was not redeemed before order creation.',
                                 [
                                     'order_id'    => (int) $order_id,
-                                    'card_number' => $card,
+                                    'card_number' => function_exists( 'wallregi_security_redact_code' ) ? wallregi_security_redact_code( $card ) : $card,
                                 ]
                             );
                         }
-                        return;
+                        return new WP_Error( 'wallregi_gtw_not_redeemed', __( 'Your gift card could not be confirmed. Please remove it and apply it again.', 'wallet-ready-gift-cards-for-woocommerce' ) );
                     }
                 }
             }
-        
-            if (!empty($applied_giftcards) && !empty($applied_amounts)) {
-                foreach ($applied_giftcards as $coupon_code) {
-                    $discount_amount = 0.0;
-                    $canonical_code  = wallregi_get_canonical_giftcard_number( $coupon_code );
-                    if ( isset( $applied_amounts[ $coupon_code ] ) ) {
-                        $discount_amount = (float) $applied_amounts[ $coupon_code ];
-                    } elseif ( isset( $applied_amounts[ $canonical_code ] ) ) {
-                        $discount_amount = (float) $applied_amounts[ $canonical_code ];
-                    } else {
-                        foreach ( $applied_amounts as $amt_code => $amt_val ) {
-                            if ( wallregi_normalize_giftcard_number( $amt_code ) === wallregi_normalize_giftcard_number( $coupon_code ) ) {
-                                $discount_amount = (float) $amt_val;
-                                break;
-                            }
+
+            // Target amount per card for this order, from the last cart calculation.
+            $targets = [];
+            foreach ($applied_giftcards as $coupon_code) {
+                $canonical_code  = wallregi_get_canonical_giftcard_number( $coupon_code );
+                $discount_amount = 0.0;
+                if ( isset( $applied_amounts[ $coupon_code ] ) ) {
+                    $discount_amount = (float) $applied_amounts[ $coupon_code ];
+                } elseif ( isset( $applied_amounts[ $canonical_code ] ) ) {
+                    $discount_amount = (float) $applied_amounts[ $canonical_code ];
+                } else {
+                    foreach ( $applied_amounts as $amt_code => $amt_val ) {
+                        if ( wallregi_normalize_giftcard_number( $amt_code ) === wallregi_normalize_giftcard_number( $coupon_code ) ) {
+                            $discount_amount = (float) $amt_val;
+                            break;
                         }
-                    }
-        
-                    if ($discount_amount > 0) {
-                        // Deduct balance (ensure it never goes below 0)
-                        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
-                        $wpdb->query(
-                            $wpdb->prepare(
-                                'UPDATE %i SET `current_amount` = GREATEST(0, `current_amount` - %f), `total_redeem` = `total_redeem` + %f WHERE `giftcard_number` = %s',
-                                wallregi_giftcard_db_table_name(),
-                                $discount_amount,
-                                $discount_amount,
-                                $coupon_code
-                            )
-                        );
-
-                        // Check and update status to 'used' if balance is now zero
-                        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
-                        $current_balance = $wpdb->get_var(
-                            $wpdb->prepare(
-                                'SELECT `current_amount` FROM %i WHERE `giftcard_number` = %s',
-                                wallregi_giftcard_db_table_name(),
-                                $coupon_code
-                            )
-                        );
-
-                        if ((float) $current_balance <= 0) {
-                            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
-                            $wpdb->query(
-                                $wpdb->prepare(
-                                    'UPDATE %i SET `status` = %s WHERE `giftcard_number` = %s',
-                                    wallregi_giftcard_db_table_name(),
-                                    'used',
-                                    $coupon_code
-                                )
-                            );
-                        }
-        
-                        // Get correct giftcard_id
-                        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
-                        $giftcard_id = $wpdb->get_var(
-                            $wpdb->prepare(
-                                'SELECT `id` FROM %i WHERE `giftcard_number` = %s',
-                                wallregi_giftcard_db_table_name(),
-                                $coupon_code
-                            )
-                        );
-                        $giftcard_id = $giftcard_id ? absint( $giftcard_id ) : 0;
-
-                        if ($giftcard_id) {
-                            // Insert transaction
-                            $transaction_data = [
-                                'giftcard_id'     => $giftcard_id,
-                                'amount'          => $discount_amount,
-                                'order_id'        => $order_id,
-                                'created_at'      => current_time('mysql'),
-                                'updated_at'      => current_time('mysql'),
-                                'created_by'      => get_current_user_id(),
-                                'updated_by'      => get_current_user_id(),
-                                'message'         => sprintf(
-                                    'Gift card %s applied for order #%s. Discount: %s',
-                                    $coupon_code,
-                                    $order_id,
-                                    wc_price($discount_amount)
-                                ),
-                            ];
-                            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom transaction table.
-                            $wpdb->insert($wallregi_transaction_table, $transaction_data);
-                        }
-
-                        if ($giftcard_id) {
-                            /**
-                             * Gift card balance was reduced (e.g. checkout). Extensions sync wallet passes here.
-                             *
-                             * @param int   $giftcard_id wx_gift_cards.id.
-                             * @param array $context     order_id, coupon_code (gift card number), discount_amount.
-                             */
-                            do_action(
-                                'wallregi_giftcard_balance_changed',
-                                $giftcard_id,
-                                [
-                                    'order_id'         => (int) $order_id,
-                                    'coupon_code'      => (string) $coupon_code,
-                                    'discount_amount'  => (float) $discount_amount,
-                                    'context'          => 'checkout_redeem',
-                                ]
-                            );
-                        } 
-        
-                        // Update order meta
-                        $order->update_meta_data('_wallregi_giftcard_applied', 'yes');
-                        $order->update_meta_data('_giftcard_discount_' . $coupon_code, $discount_amount);
-                        $total_redeem += $discount_amount;
-                        $order->save();
                     }
                 }
-        
-                if ( WC()->session ) {
-                    WC()->session->set('applied_giftcards', []);
-                    WC()->session->set('applied_giftcard_amounts', []);
+                if ( $discount_amount > 0 ) {
+                    $targets[ $canonical_code ] = $discount_amount;
                 }
             }
+
+            if ( empty( $targets ) && empty( wallregi_order_get_wallet_redemptions( $order ) ) ) {
+                return true;
+            }
+
+            // A previous unpaid order from this session (payment failed, then the cart changed so WooCommerce
+            // created a new order) still holds a debit: release it first. If that order is paid later, its
+            // gift cards are charged again when it moves to processing/completed/on-hold.
+            $previous_id = absint( WC()->session->get( 'wallregi_debit_order_id' ) );
+            if ( $previous_id && $previous_id !== (int) $order_id ) {
+                $previous = wc_get_order( $previous_id );
+                if ( $previous && $previous->has_status( [ 'pending', 'failed', 'checkout-draft' ] ) && ! empty( wallregi_order_get_wallet_redemptions( $previous ) ) ) {
+                    wallregi_order_restore_all_giftcard_debits( $previous, 'superseded_order_release' );
+                    // Its total still includes the gift card discount: cancel it later if it stays unpaid,
+                    // so it can't be paid at the reduced price after the card is spent elsewhere.
+                    wallregi_queue_failed_order_release( $previous_id, time() + max( 1, wallregi_get_failed_order_release_hours() ) * HOUR_IN_SECONDS );
+                    $previous->add_order_note(
+                        /* translators: %d: new order ID */
+                        sprintf( __( 'Gift card balance released: the customer placed a new order (#%d) instead.', 'wallet-ready-gift-cards-for-woocommerce' ), (int) $order_id )
+                    );
+                }
+            }
+
+            $result = wallregi_order_sync_giftcard_debits( $order, $targets, 'checkout_redeem' );
+            if ( is_wp_error( $result ) ) {
+                return $result;
+            }
+
+            WC()->session->set( 'wallregi_debit_order_id', (int) $order_id );
+
+            return true;
         }
-        
 
         public function wallregi_process_giftcard_discount($order_id, $old_status, $new_status) {
-            global $wpdb;
-        
-            $wallregi_giftcard_table = wallregi_giftcard_db_table_name();
-            $wallregi_transaction_table = wallregi_transaction_db_table_name();
-        
-            // Get the order object
             $order = wc_get_order($order_id);
-            if (!$order) {
+            if (!$order || 'yes' !== $order->get_meta('_wallregi_giftcard_applied', true)) {
                 return;
             }
-        
-            // Check if a gift card was applied
-            $giftcard_applied = $order->get_meta('_wallregi_giftcard_applied', true);
-        
-            if ($giftcard_applied !== 'yes') {
+
+            // Cancelled / refunded: give the balance back exactly once (guarded by a per-card flag).
+            if (in_array($new_status, ['cancelled', 'refunded'], true)) {
+                wallregi_order_restore_all_giftcard_debits($order, 'order_refund_restore');
                 return;
             }
-        
-        
-            // Only process when order status changes to 'cancelled' or 'refunded'
-            if (in_array($new_status, ['cancelled', 'refunded'])) {
-        
-                // Retrieve applied gift cards from order meta
-                foreach ($order->get_meta_data() as $meta) {
-                    $meta_key = $meta->key;
-        
-                    if (strpos($meta_key, '_giftcard_discount_') !== false) {
-                        $giftcard_number = str_replace('_giftcard_discount_', '', $meta_key);
-                        $refund_amount = (float) $meta->value;
-        
-                        if ($refund_amount > 0) {
-        
-                            // Fetch the gift card ID before updating
-                            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
-                            $giftcard_id = $wpdb->get_var(
-                                $wpdb->prepare(
-                                    'SELECT `id` FROM %i WHERE `giftcard_number` = %s',
-                                    wallregi_giftcard_db_table_name(),
-                                    $giftcard_number
-                                )
-                            );
-        
-                            if (!$giftcard_id) {
-                                continue; // Skip to the next iteration if ID is missing
-                            }
-        
-                            // Restore gift card balance
-                            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
-                            $wpdb->query(
-                                $wpdb->prepare(
-                                    'UPDATE %i SET `current_amount` = `current_amount` + %f, `total_redeem` = `total_redeem` - %f WHERE `giftcard_number` = %s',
-                                    wallregi_giftcard_db_table_name(),
-                                    $refund_amount,
-                                    $refund_amount,
-                                    $giftcard_number
-                                )
-                            );
 
-                            // Check new balance and update status to 'active' if needed
-                            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
-                            $new_balance = $wpdb->get_var(
-                                $wpdb->prepare(
-                                    'SELECT `current_amount` FROM %i WHERE `giftcard_number` = %s',
-                                    wallregi_giftcard_db_table_name(),
-                                    $giftcard_number
-                                )
-                            );
+            // Payment failed: keep the balance reserved for a retry, then release it after the configured hours.
+            if ('failed' === $new_status) {
+                wallregi_schedule_failed_order_giftcard_release($order);
+                return;
+            }
 
-                            if ((float) $new_balance > 0) {
-                                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
-                                $wpdb->query(
-                                    $wpdb->prepare(
-                                        'UPDATE %i SET `status` = %s WHERE `giftcard_number` = %s',
-                                        wallregi_giftcard_db_table_name(),
-                                        'active',
-                                        $giftcard_number
-                                    )
-                                );
-                            }
-        
-        
-                            // Insert refund transaction record
-                            $transaction_data = [
-                                'giftcard_id'     => $giftcard_id,
-                                'amount'          => -$refund_amount,
-                                'order_id'        => $order_id,
-                                'created_at'      => current_time('mysql'),
-                                'updated_at'      => current_time('mysql'),
-                                'created_by'      => get_current_user_id(),
-                                'updated_by'      => get_current_user_id(),
-                                'message'         => sprintf(
-                                    'Gift card %s refunded for order #%s. Amount: %s',
-                                    $giftcard_number,
-                                    $order_id,
-                                    wc_price($refund_amount)
-                                ),
-                            ];
-                            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom transaction table.
-                            $wpdb->insert($wallregi_transaction_table, $transaction_data);
-
-                            /**
-                             * Gift card balance was restored (e.g. order cancelled/refunded). Extensions sync wallet passes here.
-                             *
-                             * @param int   $giftcard_id wx_gift_cards.id.
-                             * @param array $context     order_id, giftcard_number, refund_amount.
-                             */
-                            do_action(
-                                'wallregi_giftcard_balance_changed',
-                                (int) $giftcard_id,
-                                [
-                                    'order_id'         => (int) $order_id,
-                                    'giftcard_number'  => (string) $giftcard_number,
-                                    'refund_amount'    => (int) $refund_amount,
-                                    'context'          => 'order_refund_restore',
-                                ]
-                            );
-                        }
-                    }
-                }
+            // Reopened to a paid status after a restore: charge the cards again.
+            if (in_array($new_status, ['processing', 'completed', 'on-hold'], true)) {
+                wallregi_unschedule_failed_order_giftcard_release($order_id);
+                wallregi_order_reapply_restored_giftcard_debits($order);
             }
         }
 
@@ -1372,7 +1334,7 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
             </section>
             <?php
         }
-        
+
     }
 
     new WALLREGI_GiftCard_Coupon_Integration();

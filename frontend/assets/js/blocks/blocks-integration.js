@@ -264,7 +264,7 @@
                     data: {
                         action: 'apply_giftcard',
                         couponCode: couponCode,
-                        redeemAmount: String(Math.round(amt)),
+                        redeemAmount: String(amt),
                     },
                 })
                     .then(function () {

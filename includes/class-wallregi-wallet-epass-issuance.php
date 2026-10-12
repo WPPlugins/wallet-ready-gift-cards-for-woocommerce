@@ -173,14 +173,13 @@ function wallregi_epass_gift_value_for_slug( $slug, array $row ) {
 				? (string) wallregi_wallet_resolve_epass_stripe_image_url( $row )
 				: '';
 		case 'initial_balance':
-			return isset( $row['initial_amount'] ) ? (string) $row['initial_amount'] : '';
+			return isset( $row['initial_amount'] ) ? wallregi_giftcard_amount_plain( $row['initial_amount'] ) : '';
 		case 'current_balance':
-			return isset( $row['current_amount'] ) ? (string) $row['current_amount'] : '';
+			return isset( $row['current_amount'] ) ? wallregi_giftcard_amount_plain( $row['current_amount'] ) : '';
 		case 'used_balance':
 			$init = isset( $row['initial_amount'] ) ? (float) $row['initial_amount'] : 0;
 			$cur  = isset( $row['current_amount'] ) ? (float) $row['current_amount'] : 0;
-			$used = max( 0, (int) round( $init - $cur ) );
-			return (string) $used;
+			return wallregi_giftcard_amount_plain( max( 0, $init - $cur ) );
 		case 'expiry_date':
 			return isset( $row['expiry_date'] ) ? (string) $row['expiry_date'] : '';
 		default:

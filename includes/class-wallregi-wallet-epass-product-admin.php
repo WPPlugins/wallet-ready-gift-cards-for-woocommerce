@@ -101,9 +101,9 @@ class WALLREGI_Wallet_Epass_Product_Admin {
 		echo '<select name="wallregi_epass_template_uid" id="wallregi_epass_template_uid" style="max-width: 28rem;">';
 		echo '<option value="">' . esc_html__( '— Select —', 'wallet-ready-gift-cards-for-woocommerce' ) . '</option>';
 		if ( ! empty( $saved['template_uid'] ) && is_string( $saved['template_uid'] ) ) {
-			$uid   = esc_attr( $saved['template_uid'] );
+			$uid   = $saved['template_uid'];
 			$tname = isset( $saved['template_name'] ) ? (string) $saved['template_name'] : $saved['template_uid'];
-			echo '<option value="' . $uid . '" selected>' . esc_html( $tname ) . '</option>';
+			echo '<option value="' . esc_attr( $uid ) . '" selected>' . esc_html( $tname ) . '</option>';
 		}
 		echo '</select>';
 		echo '<span class="description wallregi-epass-template-status" style="display:block;margin-top:6px;"></span>';
@@ -169,7 +169,7 @@ class WALLREGI_Wallet_Epass_Product_Admin {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$template_id = isset( $_POST['wallregi_epass_template_id'] ) ? absint( wp_unslash( $_POST['wallregi_epass_template_id'] ) ) : 0;
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON is decoded and every field is sanitized below.
 		$snapshot_raw = isset( $_POST['wallregi_epass_pass_fields_json'] ) ? wp_unslash( (string) $_POST['wallregi_epass_pass_fields_json'] ) : '';
 		$snapshot     = json_decode( $snapshot_raw, true );
 		if ( ! is_array( $snapshot ) ) {
@@ -199,7 +199,7 @@ class WALLREGI_Wallet_Epass_Product_Admin {
 		$mapping = [];
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$posted_map = isset( $_POST['wallregi_epass_mapping'] ) && is_array( $_POST['wallregi_epass_mapping'] ) ? wp_unslash( $_POST['wallregi_epass_mapping'] ) : [];
+		$posted_map = isset( $_POST['wallregi_epass_mapping'] ) && is_array( $_POST['wallregi_epass_mapping'] ) ? map_deep( wp_unslash( $_POST['wallregi_epass_mapping'] ), 'sanitize_text_field' ) : [];
 
 		foreach ( array_keys( $labels ) as $slug ) {
 			$slug = (string) $slug;
@@ -217,9 +217,7 @@ class WALLREGI_Wallet_Epass_Product_Admin {
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$stripe_image_url = isset( $_POST['wallregi_epass_stripe_image_url'] )
-			? esc_url_raw( trim( wp_unslash( (string) $_POST['wallregi_epass_stripe_image_url'] ) ) )
-			: '';
+		$stripe_image_url = isset( $_POST['wallregi_epass_stripe_image_url'] ) ? trim( esc_url_raw( wp_unslash( $_POST['wallregi_epass_stripe_image_url'] ) ) ) : '';
 
 		$config = [
 			'template_uid'   => $template_uid,

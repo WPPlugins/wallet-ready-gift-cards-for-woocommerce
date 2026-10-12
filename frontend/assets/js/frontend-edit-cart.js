@@ -239,8 +239,10 @@ function wallregiSyncEditModalDeliveryFields($context) {
         return;
     }
 
+    // Skip only when the recipient fields are switched off (checkout billing/shipping receiver).
+    // Do not use :visible here: the modal is still hidden while it is being populated.
     const $wrap = $modal.find('.wallregi_edit_checkout_receiver_hidden_fields');
-    if ($wrap.length && !$wrap.is(':visible')) {
+    if ($wrap.length && 'none' === $wrap.get(0).style.display) {
         return;
     }
 
@@ -329,7 +331,14 @@ function wallregiPopulateEditModalDeliveryFields(giftcardData, $context) {
         $select.prop('selectedIndex', 0);
     }
 
-    $modal.find('.wallregi_edit_receiver_phone_field, #edit_receiver_phone').val(phone);
+    const $phoneInput = $modal.find('.wallregi_edit_receiver_phone_field, #edit_receiver_phone');
+    if (window.WallregiPhone && window.WallregiPhone.isEnabled()) {
+        $phoneInput.each(function () {
+            window.WallregiPhone.setNumber(this, phone);
+        });
+    } else {
+        $phoneInput.val(phone);
+    }
     wallregiSyncEditModalDeliveryFields($modal);
 }
 
@@ -377,11 +386,26 @@ function wallregiValidateEditModalDeliveryFields($context) {
     }
 
     if (needsPhone) {
-        const phoneRaw = wallregiGetEditModalInputValue($modal, '.wallregi_edit_receiver_phone_field, #edit_receiver_phone');
-        const phone = phoneRaw.replace(/[^\d+]/g, '');
-        if (phone === '' || phone.charAt(0) !== '+' || phone.length < 9) {
-            alert(messages.phoneRequired || 'Please enter a recipient phone number for SMS delivery.');
-            return false;
+        const phoneInput = $modal.find('.wallregi_edit_receiver_phone_field, #edit_receiver_phone').get(0);
+        if (window.WallregiPhone && window.WallregiPhone.isEnabled() && phoneInput) {
+            const check = window.WallregiPhone.validate(phoneInput);
+            if (!check.valid) {
+                alert(check.message || messages.phoneRequired || 'Please enter a recipient phone number for SMS delivery.');
+                return false;
+            }
+        } else {
+            const phoneRaw = wallregiGetEditModalInputValue($modal, '.wallregi_edit_receiver_phone_field, #edit_receiver_phone');
+            const check = (typeof window.wallregi_validate_giftcard_phone_client === 'function')
+                ? window.wallregi_validate_giftcard_phone_client(phoneRaw)
+                : null;
+            if (check && !check.valid) {
+                alert(check.message || messages.phoneRequired || 'Please enter a recipient phone number for SMS delivery.');
+                return false;
+            }
+            if (!check && phoneRaw.replace(/[^\d+]/g, '') === '') {
+                alert(messages.phoneRequired || 'Please enter a recipient phone number for SMS delivery.');
+                return false;
+            }
         }
     }
 
@@ -396,7 +420,9 @@ function wallregiCollectEditModalDeliveryPayload($context) {
 
     return {
         delivery_channel: $modal.find('.wallregi_edit_delivery_channel_select').val(),
-        receiver_phone: wallregiGetEditModalInputValue($modal, '.wallregi_edit_receiver_phone_field, #edit_receiver_phone'),
+        receiver_phone: (window.WallregiPhone && window.WallregiPhone.isEnabled())
+            ? window.WallregiPhone.getNumber($modal.find('.wallregi_edit_receiver_phone_field, #edit_receiver_phone').get(0))
+            : wallregiGetEditModalInputValue($modal, '.wallregi_edit_receiver_phone_field, #edit_receiver_phone'),
     };
 }
 
@@ -446,8 +472,7 @@ function wallregiHandleGiftcardEditButtonClick(data, event) {
 
     
     // does this price exist in your predefined list?
-    const existsInCustom = Array.isArray(customPrices)
-      && customPrices.includes(String(priceToCheck));
+    const existsInCustom = wallregiPriceIsPredefined(customPrices, priceToCheck);
 
 
     // Reset price section
@@ -455,6 +480,7 @@ function wallregiHandleGiftcardEditButtonClick(data, event) {
     $priceList.empty();
     jQuery('.wallregi_custom_price_item').hide();
     jQuery('.wallregi_manual_price_item').hide();
+    jQuery('.wallregi_cprice_input_field').val('');
 
     selectedGiftcardPrice = giftcardData.giftcard_price;
 
@@ -485,8 +511,8 @@ function wallregiHandleGiftcardEditButtonClick(data, event) {
   
       // branch on that:
       if (!existsInCustom) {
-        jQuery('.wallregi_edit_input').val(priceToCheck);
-      } 
+            jQuery('.wallregi_cprice_input_field').val(priceToCheck);
+        } 
 
     }
 
@@ -536,6 +562,13 @@ jQuery(document).ready(function () {
     jQuery('.wallregi_edit_modal_close').on('click', function () {
         jQuery('#wallregi_giftcard_edit_modal').fadeOut();
     });
+    // Close control is a span with role="button": support keyboard activation.
+    jQuery(document).on('keydown', '.wallregi_edit_modal_close', function (e) {
+        if ('Enter' === e.key || ' ' === e.key) {
+            e.preventDefault();
+            jQuery(this).trigger('click');
+        }
+    });
 
     // Checkout review rows can be re-rendered and inline onclick may be stripped.
     // Use delegated binding so edit works reliably on classic cart + checkout.
@@ -582,14 +615,14 @@ jQuery(document).ready(function () {
 
 
         // does this price exist in your predefined list?
-        const existsInCustom = Array.isArray(customPrices)
-        && customPrices.includes(String(priceToCheck));
+        const existsInCustom = wallregiPriceIsPredefined(customPrices, priceToCheck);
         
         // Reset price section
         const $priceList = jQuery('#wallregi_price_option_list');
         $priceList.empty();
         jQuery('.wallregi_custom_price_item').hide();
         jQuery('.wallregi_manual_price_item').hide();
+        jQuery('.wallregi_cprice_input_field').val('');
 
         selectedGiftcardPrice = giftcardData.giftcard_price;
 
@@ -620,9 +653,8 @@ jQuery(document).ready(function () {
         
             // branch on that:
             if (!existsInCustom) {
-                jQuery('.wallregi_edit_input').val(priceToCheck);
-            
-            } 
+            jQuery('.wallregi_cprice_input_field').val(priceToCheck);
+        } 
         }
 
         if (giftcardData.giftcard_heading) {
@@ -701,6 +733,23 @@ window.wallregiPopulateEditModalDeliveryFields = wallregiPopulateEditModalDelive
 window.wallregiResolveEditModal = wallregiResolveEditModal;
 
 
+
+/**
+ * Whether a cart price is one of the product's predefined amount buttons.
+ * Compared numerically: data-custom_prices may hold numbers or strings ("5000" vs 5000 vs "5000.00").
+ */
+function wallregiPriceIsPredefined(customPrices, price) {
+    if (!Array.isArray(customPrices) || price === null || price === undefined || String(price).trim() === '') {
+        return false;
+    }
+    const target = Number(String(price).replace(/,/g, ''));
+    if (!isFinite(target)) {
+        return false;
+    }
+    return customPrices.some(function (p) {
+        return Math.abs(Number(String(p).replace(/,/g, '')) - target) < 0.000001;
+    });
+}
 
 // Utility functions for price selection
 function wallregiSelectGiftcardPrice(element, price) {

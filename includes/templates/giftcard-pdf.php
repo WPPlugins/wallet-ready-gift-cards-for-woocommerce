@@ -406,17 +406,67 @@ function wallregi_check_woocommerce_active()
     }
     // Verify nonce
 
-    // If WooCommerce is active, call the function to generate the gift card PDF
-    if (isset($_GET['noncekey']) && isset($_GET['giftcode'])) {
-        // Verify the nonce
-
-        check_ajax_referer('gcpdf_nonce', 'noncekey');
-        $giftcode = sanitize_text_field(wp_unslash($_GET['giftcode']));
-
-        if (!empty($giftcode)) {
-            wallregi_generate_giftcard_pdf($giftcode, null);
-        }
+    // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Authorized by a per-card HMAC token (or admin capability) below.
+    if (!isset($_GET['giftcard-pdf'], $_GET['giftcode'])) {
+        return;
     }
+
+    $giftcode = sanitize_text_field(wp_unslash($_GET['giftcode']));
+    $token    = isset($_GET['gctoken']) ? sanitize_text_field(wp_unslash($_GET['gctoken'])) : '';
+    // phpcs:enable WordPress.Security.NonceVerification.Recommended
+    if ('' === $giftcode) {
+        return;
+    }
+
+    // The code travels base64-encoded in the URL (existing link format); authorization is the HMAC token below.
+    $code       = sanitize_text_field((string) base64_decode($giftcode, true)); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- URL-safe transport of the gift card code, not obfuscation.
+    $authorized = '' !== $code && '' !== $token && hash_equals(wallregi_giftcard_pdf_token($code), $token);
+
+    // Store staff may open any card's PDF.
+    // `manage_woocommerce` / `edit_shop_orders` are WooCommerce capabilities (shop manager / admin).
+    if (!$authorized && '' !== $code && is_user_logged_in() && (current_user_can('manage_woocommerce') || current_user_can('edit_shop_orders'))) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce capabilities.
+        $authorized = true;
+    }
+
+    if (!$authorized) {
+        // Same response whether or not the card exists, so the endpoint cannot be used to test codes.
+        wp_die(esc_html__('This gift card download link is invalid or has expired.', 'wallet-ready-gift-cards-for-woocommerce'), '', ['response' => 403]);
+    }
+
+    wallregi_generate_giftcard_pdf($giftcode, null);
+}
+
+/**
+ * Secret per-card token that authorizes a PDF download link.
+ *
+ * @param string $giftcard_number Gift card number (plain, not base64).
+ * @return string
+ */
+function wallregi_giftcard_pdf_token($giftcard_number)
+{
+    return substr(hash_hmac('sha256', 'giftcard-pdf|' . (string) $giftcard_number, wp_salt('auth')), 0, 32);
+}
+
+/**
+ * Public download URL for a gift card PDF (works for guests and in emails; tied to this one card).
+ *
+ * @param string $giftcard_number Gift card number.
+ * @return string
+ */
+function wallregi_giftcard_pdf_download_url($giftcard_number)
+{
+    $giftcard_number = trim((string) $giftcard_number);
+    if ('' === $giftcard_number) {
+        return '';
+    }
+    return add_query_arg(
+        [
+            'giftcard-pdf' => 'true',
+            'giftcode'     => rawurlencode(base64_encode($giftcard_number)), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- URL-safe transport of the gift card code.
+            'gctoken'      => wallregi_giftcard_pdf_token($giftcard_number),
+        ],
+        home_url('/')
+    );
 }
 
 function wallregi_getImageDataUri($url)
@@ -529,6 +579,7 @@ function wallregi_generate_giftcard_pdf($giftcode, $attach_pdf = null)
     );
 
     if (empty($giftcard_data)) {
+        ob_end_clean();
         return;
     }
 
@@ -536,7 +587,7 @@ function wallregi_generate_giftcard_pdf($giftcode, $attach_pdf = null)
     $receiver_name = $giftcard_data->receipent_name ?? '';
     $receiver_email = $giftcard_data->receipent_email ?? '';
     $sender_name = $giftcard_data->sender_name ?? '';
-    $giftcard_price = $giftcard_data->current_amount ?? '';
+    $giftcard_price = isset($giftcard_data->current_amount) ? wallregi_giftcard_amount_display($giftcard_data->current_amount) : '';
     $giftcard_image_url = $giftcard_data->giftcard_image ?? '';
     $wallregi_expiry_raw = isset($giftcard_data->expiry_date) ? (string) $giftcard_data->expiry_date : '';
     $wallregi_expiry_date = '';

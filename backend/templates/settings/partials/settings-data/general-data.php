@@ -222,6 +222,16 @@ return [
             'help_link'   => 'https://youtu.be/VARwm73xaUk',
         ],
         [
+            'name'        => 'wallregi_failed_order_release_hours',
+            'key'         => 'failed_order_release_hours',
+            'sec_name'    => __( 'Limits & formatting', 'wallet-ready-gift-cards-for-woocommerce' ),
+            'sec_key'     => 'advanced_settings',
+            'label'       => __( 'Release gift card balance after a failed payment (hours)', 'wallet-ready-gift-cards-for-woocommerce' ),
+            'description' => __( 'When a payment fails, the gift card amount stays reserved so the customer can retry. If the order is still unpaid after this many hours, it is cancelled and the amount goes back to the card. 0 = cancel and give it back immediately.', 'wallet-ready-gift-cards-for-woocommerce' ),
+            'type'        => 'number',
+            'default'     => 24,
+        ],
+        [
             'name'        => 'wallregi_max_giftcard_qty',
             'key'         => 'max_giftcard_qty',
             'sec_name'    => __( 'Limits & formatting', 'wallet-ready-gift-cards-for-woocommerce' ),

@@ -745,3 +745,15 @@ document.querySelectorAll('[data-depends-on]').forEach(function (el) {
         wallregiToggleDependentRows(dep);
     }
 });
+
+// Keyboard support for icon-only row actions rendered as <span role="button"> (e.g. delete).
+document.addEventListener('keydown', function (event) {
+    const target = event.target;
+    if (!target || !target.matches || !target.matches('#wallregi_giftcard_table [role="button"]')) {
+        return;
+    }
+    if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        target.click();
+    }
+});

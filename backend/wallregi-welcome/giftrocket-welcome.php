@@ -19,7 +19,9 @@ add_action( 'admin_menu', 'wallregi_register_welcome_page', 99 );
 add_action( 'current_screen', 'wallregi_set_welcome_page_title' );
 add_action( 'admin_head', 'wallregi_set_welcome_page_title', 1 );
 function wallregi_set_welcome_page_title() {
-    if ( isset( $_GET['page'] ) && 'wallregi-welcome' === $_GET['page'] ) {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen detection.
+    $page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+    if ( 'wallregi-welcome' === $page ) {
         global $title;
         if ( empty( $title ) ) {
             $title = __( 'GiftRocket Welcome', 'wallet-ready-gift-cards-for-woocommerce' );
@@ -32,7 +34,9 @@ function wallregi_set_welcome_page_title() {
  */
 function wallregi_disable_welcome_page_notices() {
 
-	if ( isset( $_GET['page'] ) && 'wallregi-welcome' === sanitize_key( wp_unslash( $_GET['page'] ) ) ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen detection.
+	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+	if ( 'wallregi-welcome' === $page ) {
 		remove_all_actions( 'admin_notices' );
 		remove_all_actions( 'all_admin_notices' );
 	}
@@ -63,13 +67,6 @@ function wallregi_enqueue_welcome_page_assets( $hook_suffix ) {
         WALLREGI_VERSION,
         'all'
     );
-    wp_enqueue_style(
-        'wallregi-setup-notice-style',
-        WALLREGI_PLUGIN_URL . 'backend/assets/css/wallregi-setup-notice.css',
-        array(),
-        WALLREGI_VERSION
-    );
-
     wp_enqueue_script( 'jquery' );
     wp_enqueue_script(
         'wallregi_welcome_page_script',
@@ -140,11 +137,7 @@ function wallregi_welcome_content() {
             </form>
 
         </div>
-        <?php if ( class_exists( 'WALLREGI_Setup_Help_Notice' ) && ! WALLREGI_Setup_Help_Notice::is_dismissed() ) : ?>
-            <div class="wallregi-content wallregi-notice-warning">
-                <?php WALLREGI_Setup_Help_Notice::render_card( false ); ?>
-            </div>
-        <?php endif; ?>
+
         <div class="wallregi-content webcartisan-another-plugins">
             <h2 class="wallregi-section-title"><?php esc_html_e('Our Other Products', 'wallet-ready-gift-cards-for-woocommerce'); ?></h2>
             <div class="wallregi-features">

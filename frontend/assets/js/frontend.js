@@ -1,21 +1,38 @@
-function wallregiHandleInputFocus(element) {
+/**
+ * Floating label of a form field.
+ *
+ * The label is the input's previous sibling, except for the recipient phone input with the
+ * country selector: intl-tel-input wraps it (.iti), so its previous sibling is the flag box.
+ * In that case the label sits above the field permanently and must not be touched.
+ */
+function wallregiGetFieldLabel(element) {
+  if (!element || (element.closest && element.closest('.iti'))) {
+    return null;
+  }
+  // "Send later" date picker: its label always stays above the field (see frontend.css).
+  if (element.classList && element.classList.contains('wallregi_datetime_picker')) {
+    return null;
+  }
+  const label = element.previousElementSibling;
+  if (!label || !label.classList || !label.classList.contains('wallregi_placeholder__text')) {
+    return null;
+  }
+  return label;
+}
 
-  const placeholderText = element.previousElementSibling;
+function wallregiHandleInputFocus(element) {
+  const placeholderText = wallregiGetFieldLabel(element);
   if (!placeholderText) return;
 
-  if (element) {
-    placeholderText.style.cssText = `
+  placeholderText.style.cssText = `
       bottom: 0px;
     `;
-  }
 }
 
 
 
 function wallregiHandleInputBlur(element) {
-  const inputValue = jQuery(element).val(); 
-  
-  const placeholderText = element.previousElementSibling;
+  const placeholderText = wallregiGetFieldLabel(element);
   if (!placeholderText) return;
 
   // Delivery method select keeps the label above the control.
@@ -23,7 +40,8 @@ function wallregiHandleInputBlur(element) {
     return;
   }
 
-  if (element && !inputValue) {
+  const inputValue = jQuery(element).val();
+  if (!inputValue) {
     placeholderText.style.cssText = `
      position: relative;
       bottom: -36px;
@@ -33,6 +51,25 @@ function wallregiHandleInputBlur(element) {
 
 
 // Helper: Parse localized or raw price string into a standard float based on WooCommerce settings
+// Read an amount typed into an <input>. type="number" values always use "." as the decimal point
+// (browser-normalised), so they must not go through the store-separator parser: on a store whose
+// thousands separator is "." that would turn 30.50 into 3050.
+function wallregiReadAmountInput(inputField) {
+  const el = inputField && inputField.jquery ? inputField.get(0) : inputField;
+  const raw = el ? el.value : '';
+  if (el && el.type === 'number') {
+    const n = parseFloat(raw);
+    return isNaN(n) ? 0 : n;
+  }
+  return wallregiParseLocalizedPrice(raw);
+}
+
+// Plain machine numbers from data-* attributes ("1", "9990", "25.5").
+function wallregiParsePlainNumber(rawVal) {
+  const n = parseFloat(String(rawVal === undefined || rawVal === null ? '' : rawVal).trim());
+  return isNaN(n) ? 0 : n;
+}
+
 function wallregiParseLocalizedPrice(rawVal) {
   if (typeof rawVal === 'number') {
     return isNaN(rawVal) ? 0 : rawVal;
@@ -247,7 +284,7 @@ function wallregiGiftCardManualPriceFocusOut(inputItem) {
   const parent = inputField.closest('.wallregi_giftcard_contents');
   const items = parent.find('ul.wallregi_custom_price_options .wallregi_item');
   const giftcardPriceInput = parent.find("input[name^='giftcard_price[']");
-  const value = wallregiParseLocalizedPrice(inputField.val());
+  const value = wallregiReadAmountInput(inputField);
 
   parent.find('.wallregi_custom_price_error').remove();
   inputField.removeClass('wallregi_selected');
@@ -260,7 +297,7 @@ function wallregiGiftCardManualPriceFocusOut(inputItem) {
     let matched = false;
     items.each(function () {
       const itemPriceAttr = jQuery(this).attr('data-price') || jQuery(this).find('.price_btn').attr('data-price');
-      const itemAmount = itemPriceAttr ? wallregiParseLocalizedPrice(itemPriceAttr) : wallregiParseLocalizedPrice(jQuery(this).text());
+      const itemAmount = itemPriceAttr ? wallregiParsePlainNumber(itemPriceAttr) : wallregiParseLocalizedPrice(jQuery(this).text());
       if (value === itemAmount) {
         jQuery(this).addClass('wallregi_selected');
         matched = true;
@@ -274,7 +311,7 @@ function wallregiGiftCardManualPriceFocusOut(inputItem) {
   } else {
     const defaultItem = items.first();
     const defaultPriceAttr = defaultItem.attr('data-price') || defaultItem.find('.price_btn').attr('data-price');
-    const defaultAmount = defaultPriceAttr ? wallregiParseLocalizedPrice(defaultPriceAttr) : wallregiParseLocalizedPrice(defaultItem.text());
+    const defaultAmount = defaultPriceAttr ? wallregiParsePlainNumber(defaultPriceAttr) : wallregiParseLocalizedPrice(defaultItem.text());
     if (!isNaN(defaultAmount) && defaultAmount > 0) {
       giftcardPriceInput.val(defaultAmount);
       defaultItem.addClass('wallregi_selected');
@@ -285,7 +322,7 @@ function wallregiGiftCardManualPriceFocusOut(inputItem) {
   items.off('click').on('click', function () {
     const item = jQuery(this);
     const itemPriceAttr = item.attr('data-price') || item.find('.price_btn').attr('data-price');
-    const selectedAmount = itemPriceAttr ? wallregiParseLocalizedPrice(itemPriceAttr) : wallregiParseLocalizedPrice(item.text());
+    const selectedAmount = itemPriceAttr ? wallregiParsePlainNumber(itemPriceAttr) : wallregiParseLocalizedPrice(item.text());
     items.removeClass('wallregi_selected');
     inputField.removeClass('wallregi_active').val('');
     item.addClass('wallregi_selected');
@@ -301,9 +338,9 @@ function wallregiGiftCardManualPriceKeyUp(inputItem) {
   if (rawVal === '') {
     return;
   }
-  const manualAmount = wallregiParseLocalizedPrice(rawVal);
-  const minAmount = wallregiParseLocalizedPrice(inputField.data('min'));
-  const maxAmount = wallregiParseLocalizedPrice(inputField.data('max'));
+  const manualAmount = wallregiReadAmountInput(inputField);
+  const minAmount = wallregiParsePlainNumber(inputField.data('min'));
+  const maxAmount = wallregiParsePlainNumber(inputField.data('max'));
 
   const parent = inputField.closest('.wallregi_giftcard_contents');
   const giftcardPriceInput = parent.find("input[name^='giftcard_price[']");
@@ -934,7 +971,7 @@ function wallregiGiftcardFormValidation(form) {
           isValid = false;
           if (firstInvalidIndex === null) firstInvalidIndex = i;
         } else if (typeof window.wallregi_validate_giftcard_phone_client === 'function') {
-          const phoneCheck = window.wallregi_validate_giftcard_phone_client(phoneVal);
+          const phoneCheck = window.wallregi_validate_giftcard_phone_client(phoneVal, phoneField);
           if (!phoneCheck.valid) {
             if (phoneField && typeof wallregiShowValidationError === 'function') {
               wallregiShowValidationError(phoneField, phoneCheck.message);
@@ -942,7 +979,8 @@ function wallregiGiftcardFormValidation(form) {
             errorMessages.push(`${headingText}: ${phoneCheck.message}`);
             isValid = false;
             if (firstInvalidIndex === null) firstInvalidIndex = i;
-          } else if (phoneField && phoneCheck.sanitized) {
+          } else if (phoneField && phoneCheck.sanitized && !phoneCheck.keepInput) {
+            // With the country selector the input keeps the national number; E.164 is read via WallregiPhone.
             phoneField.value = phoneCheck.sanitized;
           }
         }

@@ -106,7 +106,7 @@ if (!defined('ABSPATH')) {
                                     <textarea
                                         id="<?php echo esc_attr($wallregi_name); ?>"
                                         name="<?php echo esc_attr($wallregi_name); ?>"
-                                        rows="<?php echo max(3, min(30, $wallregi_textarea_rows)); ?>"
+                                        rows="<?php echo esc_attr( (string) max(3, min(30, $wallregi_textarea_rows)) ); ?>"
                                         class="large-text code"
                                         style="width:100%;max-width:48rem;font-family:monospace;"
                                     ><?php echo esc_textarea($wallregi_raw_stored); ?></textarea>
@@ -238,13 +238,13 @@ if (!defined('ABSPATH')) {
                                     break;
 
                                 case 'image_upload':
-                                    $wallregi_img_url = esc_url( $wallregi_raw_stored );
+                                    $wallregi_img_url = (string) $wallregi_raw_stored;
                                     ?>
                                     <div class="wallregi_select_image">
                                         <input type="hidden"
                                                id="<?php echo esc_attr( $wallregi_name ); ?>"
                                                name="<?php echo esc_attr( $wallregi_name ); ?>"
-                                               value="<?php echo $wallregi_img_url; ?>" />
+                                               value="<?php echo esc_url( $wallregi_img_url ); ?>" />
                                         <button type="button" class="button wallregi-media-upload-btn"
                                                 data-target="<?php echo esc_attr( $wallregi_name ); ?>">
                                             <?php esc_html_e( 'Choose Image', 'wallet-ready-gift-cards-for-woocommerce' ); ?>
@@ -258,7 +258,7 @@ if (!defined('ABSPATH')) {
                                             </span>
                                         </div>
                                         <?php // phpcs:ignore WordPress.Security.EscapeOutput ?>
-                                        <img src="<?php echo esc_attr( $wallregi_img_url ); ?>"
+                                        <img src="<?php echo esc_url( $wallregi_img_url ); ?>"
                                              id="<?php echo esc_attr( $wallregi_name ); ?>_preview"
                                              style="max-width:180px; max-height:70px; border:1px solid #ddd; padding:4px; <?php echo $wallregi_img_url ? '' : 'display:none;'; ?>" />
                                     </div>

@@ -162,7 +162,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       applyGiftCardRequest(
         couponCode,
-        Math.round(amt),
+        amt,
         applyBtn,
         null,
         !!modalOpts.fromQueryFlow,
@@ -262,9 +262,11 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (!json.success) {
-          const fallbackMsg = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
-            ? wp.i18n.__('Something went wrong.', 'wallet-ready-gift-cards-for-woocommerce')
-            : 'Something went wrong.';
+          const fallbackMsg = (typeof wallregi_ajax_object !== 'undefined' && wallregi_ajax_object && wallregi_ajax_object.validation_messages && wallregi_ajax_object.validation_messages.unexpectedError)
+            ? wallregi_ajax_object.validation_messages.unexpectedError
+            : ((typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+              ? wp.i18n.__('Something went wrong.', 'wallet-ready-gift-cards-for-woocommerce')
+              : 'Something went wrong.');
           const msg = (json.data && json.data.message) ? json.data.message : fallbackMsg;
           if (modalFeedback && typeof modalFeedback.onModalError === 'function') {
             modalFeedback.onModalError(msg);
@@ -310,7 +312,11 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!modalFeedback) {
           applyButtonEl.disabled = false;
         }
-        const fallback = 'Something went wrong. Please try again.';
+        const fallback = (typeof wallregi_ajax_object !== 'undefined' && wallregi_ajax_object && wallregi_ajax_object.validation_messages && wallregi_ajax_object.validation_messages.unexpectedError)
+          ? wallregi_ajax_object.validation_messages.unexpectedError
+          : ((typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+            ? wp.i18n.__('Something went wrong. Please try again.', 'wallet-ready-gift-cards-for-woocommerce')
+            : 'Something went wrong. Please try again.');
         if (modalFeedback && typeof modalFeedback.onModalError === 'function') {
           modalFeedback.onModalError(fallback);
         } else {
@@ -330,7 +336,14 @@ document.addEventListener('DOMContentLoaded', function () {
     applyButton.addEventListener('click', function () {
       const couponCode = inputField.value.trim();
       if (!couponCode) {
-        setErrorHtml('<span style="color: red;">Please enter a gift card code.</span>');
+        const emptyCodeMsg = (typeof wallregi_ajax_object !== 'undefined' && wallregi_ajax_object && wallregi_ajax_object.enter_gift_card_code)
+          ? wallregi_ajax_object.enter_gift_card_code
+          : ((typeof wallregi_ajax_object !== 'undefined' && wallregi_ajax_object && wallregi_ajax_object.validation_messages && wallregi_ajax_object.validation_messages.enterGiftCardCode)
+            ? wallregi_ajax_object.validation_messages.enterGiftCardCode
+            : ((typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+              ? wp.i18n.__('Please enter a gift card code.', 'wallet-ready-gift-cards-for-woocommerce')
+              : 'Please enter a gift card code.'));
+        setErrorHtml('<span style="color: red;">' + emptyCodeMsg + '</span>');
         return;
       }
 
@@ -343,7 +356,9 @@ document.addEventListener('DOMContentLoaded', function () {
       if (maxCards > 0 && appliedCount >= maxCards) {
         var limitMsg = (wallregi_ajax_object && wallregi_ajax_object.sessionLimitReachedMessage)
           ? wallregi_ajax_object.sessionLimitReachedMessage
-          : 'You cannot apply more gift cards for this order.';
+          : ((typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+            ? wp.i18n.__('You cannot apply more gift cards for this order.', 'wallet-ready-gift-cards-for-woocommerce')
+            : 'You cannot apply more gift cards for this order.');
         setErrorHtml('<span style="color: red;">' + limitMsg + '</span>');
         return;
       }
@@ -380,9 +395,11 @@ document.addEventListener('DOMContentLoaded', function () {
         appliedCountQ = parseInt(String(wallregi_ajax_object.appliedGiftcardsCount || '0'), 10) || 0;
       }
       if (maxCardsQ > 0 && appliedCountQ >= maxCardsQ) {
-        var limitMsgQ = wallregi_ajax_object.sessionLimitReachedMessage
+        var limitMsgQ = (wallregi_ajax_object && wallregi_ajax_object.sessionLimitReachedMessage)
           ? wallregi_ajax_object.sessionLimitReachedMessage
-          : 'You cannot apply more gift cards for this order.';
+          : ((typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
+            ? wp.i18n.__('You cannot apply more gift cards for this order.', 'wallet-ready-gift-cards-for-woocommerce')
+            : 'You cannot apply more gift cards for this order.');
         setErrorHtml('<span style="color: red;">' + limitMsgQ + '</span>');
         wallregiDismissPendingQueryApply();
       } else {

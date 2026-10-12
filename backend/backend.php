@@ -161,8 +161,8 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                 'max_cprice' => 9990,
             ];
             $plugin_settings = wp_parse_args($plugin_settings, $wallregi_defaults);
-            $global_min = intval($plugin_settings['min_cprice']);
-            $global_max = intval($plugin_settings['max_cprice']);
+            $global_min = wallregi_parse_giftcard_amount($plugin_settings['min_cprice']);
+            $global_max = wallregi_parse_giftcard_amount($plugin_settings['max_cprice']);
 
             // Determine expiry date
             $enable_custom_expiry_date = get_post_meta($post->ID, '_wallregi_enable_custom_expiry_date', true);
@@ -1002,6 +1002,7 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                 return;
             }
 
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Runs on woocommerce_process_product_meta, after WooCommerce has verified the product edit nonce.
             $posted_type = isset($_POST['product-type']) ? sanitize_title(wp_unslash($_POST['product-type'])) : '';
             if ('' !== $posted_type && 'wxgiftcard' !== $posted_type) {
                 return;
@@ -1033,8 +1034,8 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                 'max_cprice' => 9990,
             ];
             $plugin_settings = wp_parse_args($plugin_settings, $wallregi_defaults);
-            $global_min = intval($plugin_settings['min_cprice']);
-            $global_max = intval($plugin_settings['max_cprice']);
+            $global_min = wallregi_parse_giftcard_amount($plugin_settings['min_cprice']);
+            $global_max = wallregi_parse_giftcard_amount($plugin_settings['max_cprice']);
 
             // Save custom price options (multiple)
             if (isset($_POST['wallregi_custom_prices']) && is_array($_POST['wallregi_custom_prices'])) {
@@ -1049,7 +1050,7 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                     }
 
                     $sanitized_raw = sanitize_text_field((string) $raw);
-                    $wallregi_price = (int) $sanitized_raw;
+                    $wallregi_price = wallregi_parse_giftcard_amount($sanitized_raw);
 
                     // Clamp to [min, max]
                     if ($wallregi_price < $global_min) {
@@ -1215,7 +1216,7 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
 
             // Backend CSS For Admin Dashboard
             wp_enqueue_style('wallregi_wp_admin_style', WALLREGI_PLUGIN_URL . 'backend/assets/css/backend.css', [], WALLREGI_VERSION, 'all');
-            wp_enqueue_style('wallregi_dashboard_option_style', WALLREGI_PLUGIN_URL . 'backend/assets/css/dashboard.css', [], WALLREGI_VERSION, 'all');
+            wp_enqueue_style('wallregi_dashboard_option_style', WALLREGI_PLUGIN_URL . 'backend/assets/css/dashboard.css', [], wallregi_asset_version('backend/assets/css/dashboard.css'), 'all');
             // Features page styles
             wp_enqueue_style('wallregi_features_style', WALLREGI_PLUGIN_URL . 'backend/assets/css/features.css', [], WALLREGI_VERSION, 'all');
 
@@ -1232,9 +1233,16 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
 
             // Backend Scripts For Admin Dashboard
             wp_enqueue_script('wallregi_wp_admin_script', WALLREGI_PLUGIN_URL . 'backend/assets/js/backend.js', array('jquery'), WALLREGI_VERSION, true);
-            wp_enqueue_script('wallregi_dashboard_option_script', WALLREGI_PLUGIN_URL . 'backend/assets/js/dashboard.js', [], WALLREGI_VERSION, true);
+            wp_enqueue_script('wallregi_dashboard_option_script', WALLREGI_PLUGIN_URL . 'backend/assets/js/dashboard.js', [], wallregi_asset_version('backend/assets/js/dashboard.js'), true);
             wp_enqueue_script('wallregi_dashboard_email_settings', WALLREGI_PLUGIN_URL . 'backend/assets/js/dashboard-email-settings.js', [], WALLREGI_VERSION, true);
-            wp_enqueue_script('wallregi_manual_giftcard_settings', WALLREGI_PLUGIN_URL . 'backend/assets/js/manual-giftcard.js', [], WALLREGI_VERSION, true);
+            wp_enqueue_script('wallregi_manual_giftcard_settings', WALLREGI_PLUGIN_URL . 'backend/assets/js/manual-giftcard.js', [], wallregi_asset_version('backend/assets/js/manual-giftcard.js'), true);
+
+            // Country code selector for the recipient phone on the gift card create / edit form.
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen check.
+            $wallregi_admin_page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+            if ('wx-gift-cards' === $wallregi_admin_page && function_exists('wallregi_enqueue_phone_input_assets')) {
+                wallregi_enqueue_phone_input_assets();
+            }
             wp_enqueue_script(
                 'wallregi_scheduled_deliveries',
                 WALLREGI_PLUGIN_URL . 'backend/assets/js/scheduled-deliveries.js',
@@ -1639,8 +1647,9 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
             if ($wallregi_auto_generate && 'create_giftcard' === $identifier) {
                 $giftcard_number = '';
             }
-            $initial_amount = isset($_POST['initial_amount']) ? intval(wp_unslash($_POST['initial_amount'])) : 0;
-            $current_amount = isset($_POST['current_amount']) ? intval(wp_unslash($_POST['current_amount'])) : 0;
+            // Negative values are rejected by wallregi_insert_manual_giftcard(); keep the sign here.
+            $initial_amount = isset($_POST['initial_amount']) ? sanitize_text_field(wp_unslash($_POST['initial_amount'])) : '0';
+            $current_amount = isset($_POST['current_amount']) ? sanitize_text_field(wp_unslash($_POST['current_amount'])) : '0';
             $wallregi_expiry_period = sanitize_text_field(wp_unslash($_POST['expiry_period'] ?? ''));
             $preferred_date_time = sanitize_text_field(wp_unslash($_POST['preferred_date_time'] ?? ''));
             $receipent_name = sanitize_text_field(wp_unslash($_POST['receipent_name'] ?? ''));
@@ -1650,10 +1659,10 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
             $email_send_notification = isset($_POST['email_send_notification']) && $_POST['email_send_notification'] === 'checked';
             $giftcard_pdf_thumbnail = sanitize_text_field(wp_unslash($_POST['giftcard_pdf_thumbnail'] ?? ''));
             $delivery_channel = function_exists('wallregi_sanitize_delivery_channel')
-                ? wallregi_sanitize_delivery_channel(wp_unslash($_POST['delivery_channel'] ?? WALLREGI_DELIVERY_CHANNEL_EMAIL))
+                ? wallregi_sanitize_delivery_channel(isset($_POST['delivery_channel']) ? sanitize_key(wp_unslash($_POST['delivery_channel'])) : WALLREGI_DELIVERY_CHANNEL_EMAIL)
                 : WALLREGI_DELIVERY_CHANNEL_EMAIL;
             $receipent_phone = function_exists('wallregi_sanitize_giftcard_phone')
-                ? wallregi_sanitize_giftcard_phone(wp_unslash($_POST['receipent_phone'] ?? ''))
+                ? wallregi_sanitize_giftcard_phone(isset($_POST['receipent_phone']) ? sanitize_text_field(wp_unslash($_POST['receipent_phone'])) : '')
                 : '';
 
             $needs_sms_phone = in_array($delivery_channel, array(WALLREGI_DELIVERY_CHANNEL_SMS, WALLREGI_DELIVERY_CHANNEL_BOTH), true);
@@ -1772,6 +1781,14 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                     }
                     $wallregi_expiry_date = $expiry_resolved['expiry_date'];
                     $wallregi_expiry_period = $expiry_resolved['expiry_period'];
+
+                    $amount_decimals = wallregi_get_giftcard_amount_decimals();
+                    $initial_amount  = round((float) wc_format_decimal((string) $initial_amount), $amount_decimals);
+                    $current_amount  = round((float) wc_format_decimal((string) $current_amount), $amount_decimals);
+                    if ($initial_amount < 0 || $current_amount < 0) {
+                        wp_send_json_error(['message' => __('Initial amount and current balance must not be negative.', 'wallet-ready-gift-cards-for-woocommerce')]);
+                        return;
+                    }
 
                     // Prepare data for updating the gift card table
                     // Do not reset `total_redeem` here — preserve existing redeemed history
@@ -2107,11 +2124,11 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
 
                         </td>
                         <td class="balance column-balance" data-colname="balance">
-                            <span class="wallregi_giftcard_price"><?php echo esc_html($wallregi_gift_card['current_amount']); ?></span>
+                            <span class="wallregi_giftcard_price"><?php echo esc_html(wallregi_giftcard_amount_display($wallregi_gift_card['current_amount'])); ?></span>
                             <span class="wallregi_currency_symbol"><?php echo esc_html(wallregi_get_currency_symbol()); ?></span>
                         </td>
                         <td class="redeem column-redeem" data-colname="redeem">
-                            <span class="wallregi_redeem_amout"><?php echo esc_html($wallregi_gift_card['total_redeem']); ?></span>
+                            <span class="wallregi_redeem_amout"><?php echo esc_html(wallregi_giftcard_amount_display($wallregi_gift_card['total_redeem'])); ?></span>
                             <span class="wallregi_currency_symbol"><?php echo esc_html(wallregi_get_currency_symbol()); ?></span>
                         </td>
                         <td class="expiration column-expiration" data-colname="expire on">
@@ -2122,11 +2139,13 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
 
                         $wallregi_calculated_expiry_date = '';
 
-                        if (!empty($wallregi_giftcard_create_date) && $wallregi_giftcard_create_date != '0000-00-00' && 'custom' !== (string) $wallregi_expiry_period) {
+                        if (!empty($wallregi_giftcard_create_date) && $wallregi_giftcard_create_date != '0000-00-00' && 'custom' !== (string) $wallregi_expiry_period && '' !== trim((string) $wallregi_expiry_period)) {
                             try {
                                 $wallregi_create_date = new DateTime($wallregi_giftcard_create_date);
-                                $wallregi_create_date->modify("+$wallregi_expiry_period");
-                                $wallregi_calculated_expiry_date = $wallregi_create_date->format('Y-m-d');
+                                // An unparseable period (e.g. "never") returns false with a warning on PHP < 8.3; skip it quietly.
+                                if (false !== @$wallregi_create_date->modify('+' . trim((string) $wallregi_expiry_period))) {
+                                    $wallregi_calculated_expiry_date = $wallregi_create_date->format('Y-m-d');
+                                }
                             } catch (Exception $e) {
                                 $wallregi_calculated_expiry_date = 'Invalid date';
                             }
@@ -2421,7 +2440,7 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                 do_action('wallregi_send_giftcard_email', $giftcard_number, $extra);
             }
 
-            if (function_exists('wallregi_giftcard_should_send_sms_for_channel') && wallregi_giftcard_should_send_sms_for_channel($giftcard)) {
+            if (function_exists('wallregi_giftcard_channel_includes_sms') && wallregi_giftcard_channel_includes_sms($giftcard)) {
                 if (function_exists('wallregi_gtw_sms_delivery_is_active') && wallregi_gtw_sms_delivery_is_active() && class_exists('WALLREGI_GTW_SMS')) {
                     WALLREGI_GTW_SMS::send_for_giftcard_row($giftcard, WALLREGI_GTW_API_Client::get_settings());
                 } else {
@@ -2524,7 +2543,7 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                     wallregi_format_giftcard_admin_datetime($updated->sent_at ?? '')
                 ),
             );
-            if (function_exists('wallregi_giftcard_should_send_sms_for_channel') && wallregi_giftcard_should_send_sms_for_channel($updated) && !empty($updated->sms_sent_at)) {
+            if (function_exists('wallregi_giftcard_channel_includes_sms') && wallregi_giftcard_channel_includes_sms($updated) && !empty($updated->sms_sent_at) && '0000-00-00 00:00:00' !== (string) $updated->sms_sent_at) {
                 $sent_lines[] = sprintf(
                     /* translators: %s: formatted datetime */
                     __('SMS: %s', 'wallet-ready-gift-cards-for-woocommerce'),
@@ -2587,7 +2606,7 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                 );
             }
 
-            if (!function_exists('wallregi_giftcard_should_send_sms_for_channel') || !wallregi_giftcard_should_send_sms_for_channel($giftcard)) {
+            if (!function_exists('wallregi_giftcard_channel_includes_sms') || !wallregi_giftcard_channel_includes_sms($giftcard)) {
                 wp_send_json_error(
                     array(
                         'message' => __('This gift card is not configured for SMS delivery.', 'wallet-ready-gift-cards-for-woocommerce'),

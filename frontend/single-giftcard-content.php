@@ -65,88 +65,97 @@ if (file_exists($wallregi_pdf_defaults_path)) {
     }
 }
 
-$wallregi_product = wc_get_product( $post->ID );
-
-// Keep WooCommerce/global product in sync for theme hooks (e.g. Storefront sticky add-to-cart).
-if ( $wallregi_product instanceof WC_Product ) {
-    $product = $wallregi_product;
-    $GLOBALS['product'] = $wallregi_product;
+$wallregi_product = null;
+if ( $product instanceof WC_Product ) {
+    $wallregi_product = $product;
+} elseif ( ! empty( $post->ID ) ) {
+    $wallregi_product = wc_get_product( $post->ID );
 }
 
-$wallregi_custom_prices = get_post_meta($post->ID, '_wallregi_custom_prices', true);
-$wallregi_enable_variation_price = get_post_meta($post->ID, '_wallregi_enable_variation_price', true);
-$wallregi_enable_manual_price = get_post_meta($post->ID, '_wallregi_enable_manual_price', true);
-$wallregi_enable_email_schedule = get_post_meta($post->ID, '_wallregi_enable_email_schedule', true);
+if ( ! ( $wallregi_product instanceof WC_Product ) || $wallregi_product->get_type() !== 'wxgiftcard' ) {
+    return;
+}
+
+$wallregi_product_id = $wallregi_product->get_id();
+// $product is declared global above, so this keeps the global product in sync for theme hooks.
+$GLOBALS['product'] = $wallregi_product; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- WooCommerce's global product, set for theme hooks.
+
+$wallregi_custom_prices          = get_post_meta( $wallregi_product_id, '_wallregi_custom_prices', true );
+$wallregi_enable_variation_price = get_post_meta( $wallregi_product_id, '_wallregi_enable_variation_price', true );
+$wallregi_enable_manual_price    = get_post_meta( $wallregi_product_id, '_wallregi_enable_manual_price', true );
+$wallregi_enable_email_schedule  = get_post_meta( $wallregi_product_id, '_wallregi_enable_email_schedule', true );
 
 $wallregi_checkout_receiver_address = function_exists( 'wallregi_get_product_checkout_receiver_source' )
-	? wallregi_get_product_checkout_receiver_source( (int) $post->ID )
+	? wallregi_get_product_checkout_receiver_source( (int) $wallregi_product_id )
 	: '';
 
 // Initialize product variables
-$wallregi_product_id = $wallregi_product->get_id();
-$wallregi_product_image = null;
+$wallregi_product_image   = null;
 $wallregi_product_gallery = [];
-$wallregi_product_price = null;
+$wallregi_product_price   = null;
 
-// Check product type 
-if ($wallregi_product->get_type() === 'wxgiftcard') {
-    // Get the main product image ID
-    $wallregi_product_image = wp_get_attachment_image_url($wallregi_product->get_image_id(), 'large');
+// Get the main product image ID
+$wallregi_product_image = wp_get_attachment_image_url( $wallregi_product->get_image_id(), 'large' );
 
-    // Fetch gallery image IDs
-    $wallregi_galleryImageIds = $wallregi_product->get_gallery_image_ids();
-    if (!empty($wallregi_galleryImageIds)) {
-        // Add the main image to the gallery images array
-        if($wallregi_product->get_image_id()) array_unshift($wallregi_galleryImageIds, $wallregi_product->get_image_id());
-
-        // Fetch URLs for large gallery images
-        $wallregi_product_gallery = array_map(function($imageId) {
-            $image = wp_get_attachment_image_url($imageId, 'large'); 
-            return $image ?: ''; 
-        }, $wallregi_galleryImageIds);
-    } else {
-        // If no gallery images, just set the main product image
-        $wallregi_product_gallery[] = $wallregi_product_image;
+// Fetch gallery image IDs
+$wallregi_galleryImageIds = $wallregi_product->get_gallery_image_ids();
+if ( ! empty( $wallregi_galleryImageIds ) ) {
+    if ( $wallregi_product->get_image_id() ) {
+        array_unshift( $wallregi_galleryImageIds, $wallregi_product->get_image_id() );
     }
 
-    // Determine the product price
-    if ($wallregi_enable_variation_price === 'yes' && !empty($wallregi_custom_prices) && is_array($wallregi_custom_prices)) {
-        // Use custom prices 
-        $wallregi_product_price = $wallregi_custom_prices[0]; 
-    } else {
-        $wallregi_product_price = $wallregi_product->get_price();
-    }
-
+    $wallregi_product_gallery = array_map( function( $imageId ) {
+        $image = wp_get_attachment_image_url( $imageId, 'large' );
+        return $image ?: '';
+    }, $wallregi_galleryImageIds );
 } else {
-    wc_get_template('single-product.php'); // Fallback if not an wallregi_giftcard type
-
-    return;
+    $wallregi_product_gallery[] = $wallregi_product_image;
 }
 
-// Check if valid product and correct ID
-if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
-    wc_get_template( 'single-product.php' ); // Fallback to default template
-
-    return;
+// Determine the product price
+if ( $wallregi_enable_variation_price === 'yes' && ! empty( $wallregi_custom_prices ) && is_array( $wallregi_custom_prices ) ) {
+    $wallregi_product_price = $wallregi_custom_prices[0];
 } else {
+    $wallregi_product_price = $wallregi_product->get_price();
+}
 
-    if (wp_is_block_theme()) {
-        wp_head();
-        get_header();
-    }else{
-        get_header( 'shop' );
-    }
-    // Before your content:
-    // phpcs:ignore
-    do_action('wallregi_woocommerce_before_main_content');
-    ?>
+$wallregi_is_full_page = ! is_admin() && ! wp_doing_ajax() && ! did_action( 'get_header' ) && is_singular( 'product' ) && is_main_query();
 
-<div id="product-<?php the_ID(); ?>" <?php wc_product_class( '', $wallregi_product ); ?>>
+$wallregi_is_block_page = $wallregi_is_full_page && wp_is_block_theme();
+
+if ( $wallregi_is_block_page ) {
+    // Block themes have no header.php/footer.php: get_header() would fall back to the deprecated
+    // theme-compat files and print wp_head() twice. Render the theme's header/footer template parts
+    // first (so their block styles are enqueued before wp_head) and print the document ourselves.
+    $wallregi_block_header_html = do_blocks( '<!-- wp:template-part {"slug":"header","tagName":"header"} /-->' );
+    $wallregi_block_footer_html = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->' );
+    ?><!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+    <meta charset="<?php bloginfo( 'charset' ); ?>" />
+    <?php wp_head(); ?>
+</head>
+<body <?php body_class(); ?>>
+<?php wp_body_open(); ?>
+<div class="wp-site-blocks">
+<?php
+    echo $wallregi_block_header_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered core blocks.
+    echo '<main class="wp-block-group wallregi-giftcard-main">';
+} elseif ( $wallregi_is_full_page ) {
+    get_header( 'shop' );
+}
+
+// Before your content:
+// phpcs:ignore
+do_action('wallregi_woocommerce_before_main_content');
+?>
+
+<div id="product-<?php echo esc_attr( $wallregi_product_id ); ?>" <?php wc_product_class( '', $wallregi_product ); ?>>
         <section class="wallregi_giftcard_section" id="wallregi_giftcard_products">
             <div class="wallregi_section_container">
                 <form action="#" method="post" id="wallregi_giftcardForm" class="wallregi_single__giftcard_form">
                     <div id="wallregi_giftcard_accordion">
-                        <h3 class="wallregi_accordion_title" id="giftcard_heading_"><?php the_title(); ?></h3>
+                        <h3 class="wallregi_accordion_title" id="giftcard_heading_"><?php echo esc_html( $wallregi_product->get_name() ); ?></h3>
                         <div class="wallregi_giftcard_contents" >
                             <div class="wallregi_single__giftcard_wrapper" id="giftcard_productId-<?php echo esc_attr($wallregi_product_id); ?>">
                                 <div class="wallregi_giftcard__body">
@@ -165,16 +174,16 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
                                                          // Default logo asset: visible ONLY to Administrator and Editor
                                                          $wallregi_logo_url = esc_url( WALLREGI_PLUGIN_URL . 'frontend/assets/default-logo.png' );
                                                      }
-                                                     $wallregi_logo_align = esc_attr( $wallregi_settings['card_logo_position'] ?? 'center' );
+                                                     $wallregi_logo_align = $wallregi_settings['card_logo_position'] ?? 'center';
                                                  endif;
 
                                                  // --- Gift Card Date ---
                                                  $wallregi_show_date  = ( $wallregi_settings['show_card_date'] ?? 'no' ) === 'yes';
-                                                 $wallregi_date_align = esc_attr( $wallregi_settings['card_date_position'] ?? 'left' );
-                                                 $wallregi_date_label = esc_html( $wallregi_settings['card_date_label'] ?? 'Date:' );
+                                                 $wallregi_date_align = $wallregi_settings['card_date_position'] ?? 'left';
+                                                 $wallregi_date_label = $wallregi_settings['card_date_label'] ?? 'Date:';
                                                  ?>
                                                  <?php if ( $wallregi_show_logo && $wallregi_logo_url ) : ?>
-                                                 <div class="wallregi_card__logo" style="text-align:<?php echo $wallregi_logo_align; ?>;">
+                                                 <div class="wallregi_card__logo" style="text-align:<?php echo esc_attr( $wallregi_logo_align ); ?>;">
                                                      <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                                                      <img src="<?php echo $wallregi_logo_url; ?>" alt="<?php esc_attr_e( 'Logo', 'wallet-ready-gift-cards-for-woocommerce' ); ?>">
                                                  </div>
@@ -191,12 +200,12 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
                                                  </figure>
                                                  <div class="wallregi_card__body content_box">
                                                      <?php if ( $wallregi_show_date ) : ?>
-                                                     <div class="wallregi_card__date" style="text-align:<?php echo $wallregi_date_align; ?>;">
-                                                         <span class="wallregi_date_label"><?php echo $wallregi_date_label; ?></span>
+                                                     <div class="wallregi_card__date" style="text-align:<?php echo esc_attr( $wallregi_date_align ); ?>;">
+                                                         <span class="wallregi_date_label"><?php echo esc_html( $wallregi_date_label ); ?></span>
                                                          <span class="wallregi_date_value"><?php echo esc_html( date_i18n( 'd-m-Y' ) ); ?></span>
                                                      </div>
                                                      <?php endif; ?>
-                                                     <span class="wallregi_title"><?php the_title(); ?></span>
+                                                     <span class="wallregi_title"><?php echo esc_html( $wallregi_product->get_name() ); ?></span>
                                                      <div class="wallregi_card__price">
                                                          <span class="wallregi_price">
                                                              <?php echo wp_kses_post(wc_price($wallregi_product_price)); ?>
@@ -381,7 +390,7 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
                                                             <input type="text" name="sender_email_shedule[]" class="wallregi_datetime_picker wallregi_datetime__field" onfocus="wallregiHandleInputFocus(this)"/>
                                                             <?php if ( ! empty( $wallregi_settings['datepicker_notice'] ) ) : ?>
                                                                 <p class="wallregi_schedule_notice">
-                                                                    <?php echo esc_html( __( $wallregi_settings['datepicker_notice'], 'wallet-ready-gift-cards-for-woocommerce' ) ); ?>
+                                                                    <?php echo esc_html( wallregi_setting_text( $wallregi_settings['datepicker_notice'] ) ); ?>
                                                                 </p>
                                                             <?php endif; ?>
                                                         </div>
@@ -443,7 +452,7 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
                 </div>
 
                 <button type="submit" name="wallregi_giftcard_submit" id="wallregiGiftcardSubmit" class="button btn-primary wallregi_gift_card_submit_btn">
-                    <span><?php echo esc_html(!empty($wallregi_settings['submit_btn_text']) ? __($wallregi_settings['submit_btn_text'], 'wallet-ready-gift-cards-for-woocommerce') : __('Add to cart', 'wallet-ready-gift-cards-for-woocommerce')); ?></span>
+                    <span><?php echo esc_html(!empty($wallregi_settings['submit_btn_text']) ? wallregi_setting_text($wallregi_settings['submit_btn_text']) : __('Add to cart', 'wallet-ready-gift-cards-for-woocommerce')); ?></span>
                 </button>
 
             </div>
@@ -454,16 +463,12 @@ if ( ! $wallregi_product || $wallregi_product->get_type() !== 'wxgiftcard' ) {
     // After your content:
     // phpcs:ignore
     do_action('wallregi_woocommerce_after_main_content');
-    if (wp_is_block_theme()) {
-        get_footer();
-        wp_footer();
-    }else{
-        get_footer( 'shop' );
-    }
-
+if ( ! empty( $wallregi_is_block_page ) ) {
+    echo '</main>';
+    echo $wallregi_block_footer_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered core blocks.
+    echo "</div>\n";
+    wp_footer();
+    echo "</body>\n</html>\n";
+} elseif ( ! empty( $wallregi_is_full_page ) ) {
+    get_footer( 'shop' );
 }
-
-
-
-
-

@@ -58,8 +58,8 @@ function wallregi_resolve_manual_giftcard_expiry_input( $input ) {
 
 	if ( in_array( $raw, $allowed, true ) ) {
 		// phpcs:ignore WordPress.DateTime.RestrictedFunctions.date_date -- Match legacy storefront + admin manual calculation.
-		$current_date       = strtotime( date( 'd-m-Y' ) );
-		$wallregi_expiry_date = date( 'Y-m-d', strtotime( $raw, $current_date ) );
+		$current_date       = strtotime( gmdate( 'd-m-Y' ) );
+		$wallregi_expiry_date = gmdate( 'Y-m-d', strtotime( $raw, $current_date ) );
 
 		return array(
 			'expiry_date'   => $wallregi_expiry_date,
@@ -107,8 +107,8 @@ function wallregi_resolve_manual_giftcard_expiry_input( $input ) {
  *     @type string $giftcard_number     Required when `auto_generate` is false. Uppercased; spaces become hyphens.
  *     @type string $prefix              Optional prefix for generator (same as `wallregi_generate_manual_giftcard_coupon_code`).
  *     @type string $suffix              Optional suffix for generator.
- *     @type int    $initial_amount      Initial balance (integer, >= 0).
- *     @type int    $current_amount      Current balance (integer, >= 0).
+ *     @type float  $initial_amount      Initial balance (>= 0, store decimals).
+ *     @type float  $current_amount      Current balance (>= 0, store decimals).
  *     @type string $expiry_period       Relative: 1 month, 3 months, 6 months, 1 year; or a fixed date (e.g. Y-m-d from admin date picker). Stored as `custom` when fixed.
  *     @type string $preferred_date_time Preferred send datetime; empty or invalid uses {@see wallregi_normalize_giftcard_preferred_datetime()}.
  *     @type string $receipent_name      Recipient display name (DB column spelling).
@@ -206,8 +206,10 @@ function wallregi_insert_manual_giftcard( array $args ) {
 		}
 	}
 
-	$initial_amount = (int) $args['initial_amount'];
-	$current_amount = (int) $args['current_amount'];
+	// Amounts follow the store's decimals (WooCommerce > Settings > General > Number of decimals).
+	$amount_decimals = wallregi_get_giftcard_amount_decimals();
+	$initial_amount  = round( (float) ( function_exists( 'wc_format_decimal' ) ? wc_format_decimal( (string) $args['initial_amount'] ) : $args['initial_amount'] ), $amount_decimals );
+	$current_amount  = round( (float) ( function_exists( 'wc_format_decimal' ) ? wc_format_decimal( (string) $args['current_amount'] ) : $args['current_amount'] ), $amount_decimals );
 	if ( $initial_amount < 0 || $current_amount < 0 ) {
 		return new WP_Error(
 			'wallregi_giftcard_amount',

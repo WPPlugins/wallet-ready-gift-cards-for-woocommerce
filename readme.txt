@@ -3,13 +3,13 @@ Contributors: wooxperto,hasan350,mahmudul47,thestingpilot
 Donate link: https://giftrocketwp.com/
 Tags: gift cards, gift voucher, gift coupon, store credit, woocommerce
 Requires at least: 6.5
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Sell WooCommerce gift cards online with PDF coupons, QR codes, Apple/ Google Wallet support, etc. Let customers buy, personalize, and send digital gift vouchers via email with ease.
+Sell WooCommerce gift cards with PDF vouchers, QR codes and Apple/Google Wallet passes. Customers buy, personalize and email digital gift cards.
 
 == Description ==
 
@@ -133,6 +133,8 @@ Pro features include:
 * **AI writing assistant** — Generate staff copy and customer greetings using your own API key with supported AI providers.
 
 [Explore GiftRocket Pro](https://www.webcartisan.com/products/gift-card-for-woocommerce/)
+
+Give your customers the gift of choice this spooky season. Turn Halloween gifting into a delightful shopping experience with personalized WooCommerce gift cards that are easy to create, purchase, and share.
 
 = WooCommerce compatibility =
 
@@ -289,6 +291,21 @@ Until a language pack is available for your locale, use WPML, Loco Translate, Po
 15. GiftRocket Pro features and advanced tools
 
 == Changelog ==
+
+= 1.1.3 (October 7, 2026) =
+
+* Fix: Gift card amounts now follow WooCommerce's "Number of decimals" setting everywhere (purchase, cart edit, checkout, admin, bulk import). A $25.75 gift card stays $25.75 instead of becoming $26 or $25. Existing data is upgraded automatically.
+* Fix: Checkout deductions with cents are stored exactly (balances were rounded to whole numbers).
+* Fix: Gift card products can no longer be added to the cart without the gift card form (direct ?add-to-cart links, Store API).
+* New: "Restore to gift card" on paid orders, to give back part of the gift card payment for partial refunds.
+* New: After a failed payment the gift card amount stays reserved for a configurable number of hours (default 24) so the customer can retry. If the order is still unpaid then, it is cancelled and the amount goes back to the card.
+* Fix: Bundled translations (Arabic, Spanish) now load.
+* Fix: PHP warning on the dashboard when a gift card has no expiry period.
+* Fix: The gift card balance change is undone if its transaction history row can't be saved.
+* Fix: Custom gift card amounts with decimals are read correctly on stores that use "." as thousands separator (30,50 was added to the cart as 3.050,00).
+* Fix: Preset gift card amounts with decimals are read correctly in the product form.
+* Fix: Admin gift card create/edit and the cart edit popups (classic and block cart) accept amounts with decimals.
+* Fix: Gift card products without the gift card form data are removed from the cart with a notice.
 
 = 1.1.2 (September 25, 2026) =
 

@@ -44,14 +44,35 @@ if ( ! class_exists( 'WALLREGI_Bulk_Import' ) ) {
 		}
 
 		/**
+		 * Move a file inside the plugin's upload folder (WP_Filesystem when it can write directly, else copy + delete).
+		 *
+		 * @param string $src  Source path.
+		 * @param string $dest Destination path.
+		 * @return bool
+		 */
+		private function wallregi_move_file( $src, $dest ) {
+			global $wp_filesystem;
+			if ( ! function_exists( 'WP_Filesystem' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+			}
+			if ( WP_Filesystem() && $wp_filesystem && 'direct' === $wp_filesystem->method ) {
+				return (bool) $wp_filesystem->move( $src, $dest, true );
+			}
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_read_write_copy -- Fallback when WP_Filesystem cannot write directly.
+			if ( ! @copy( $src, $dest ) ) {
+				return false;
+			}
+			wp_delete_file( $src );
+			return true;
+		}
+
+		/**
 		 * Whether the current admin request is the bulk import screen.
 		 */
 		private function wallregi_is_bulk_import_admin_screen() {
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen detection.
-			if ( ! is_admin() || ! isset( $_GET['page'] ) ) {
-				return false;
-			}
-			return 'wx-gift-cards-bulk' === sanitize_text_field( wp_unslash( (string) $_GET['page'] ) );
+			$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
+			return is_admin() && 'wx-gift-cards-bulk' === $page;
 		}
 
 		/**
@@ -231,6 +252,7 @@ if ( ! class_exists( 'WALLREGI_Bulk_Import' ) ) {
 						'validationErrorReason'  => __( 'Validation Error / Reason', 'wallet-ready-gift-cards-for-woocommerce' ),
 						'linePrefix'             => __( 'Line ', 'wallet-ready-gift-cards-for-woocommerce' ),
 						'duplicateCodes'         => __( 'Duplicate Card Codes Detected in CSV:', 'wallet-ready-gift-cards-for-woocommerce' ),
+						/* translators: 1: rows processed, 2: total rows, 3: percentage done */
 						'importProgress'         => __( 'Import Progress: %1$s / %2$s rows (%3$s%%)', 'wallet-ready-gift-cards-for-woocommerce' ),
 						'totalRows'              => __( 'Total Rows', 'wallet-ready-gift-cards-for-woocommerce' ),
 						'created'                => __( 'Created', 'wallet-ready-gift-cards-for-woocommerce' ),
@@ -300,14 +322,14 @@ if ( ! class_exists( 'WALLREGI_Bulk_Import' ) ) {
 				return compact( 'rows', 'errors', 'duplicate_codes_in_file' );
 			}
 
-			$bom = fread( $h, 3 );
+			$bom = fread( $h, 3 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread -- Streaming CSV read; WP_Filesystem has no streaming API.
 			if ( $bom !== "\xEF\xBB\xBF" ) {
 				rewind( $h );
 			}
 
 			$header_line = fgetcsv( $h );
 			if ( ! is_array( $header_line ) || empty( $header_line ) ) {
-				fclose( $h );
+				fclose( $h ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Closes the stream opened above.
 				$errors[] = [ 'line' => 1, 'message' => __( 'Missing or empty header row.', 'wallet-ready-gift-cards-for-woocommerce' ) ];
 
 				return compact( 'rows', 'errors', 'duplicate_codes_in_file' );
@@ -333,7 +355,7 @@ if ( ! class_exists( 'WALLREGI_Bulk_Import' ) ) {
 				}
 			}
 			if ( ! empty( $errors ) ) {
-				fclose( $h );
+				fclose( $h ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Closes the stream opened above.
 
 				return compact( 'rows', 'errors', 'duplicate_codes_in_file' );
 			}
@@ -394,7 +416,7 @@ if ( ! class_exists( 'WALLREGI_Bulk_Import' ) ) {
 				$rows[] = $row;
 			}
 
-			fclose( $h );
+			fclose( $h ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Closes the stream opened above.
 
 			return compact( 'rows', 'errors', 'duplicate_codes_in_file' );
 		}
@@ -419,14 +441,35 @@ if ( ! class_exists( 'WALLREGI_Bulk_Import' ) ) {
 		}
 
 		/**
+		 * Parse a CSV amount cell ("49.99", "49,99" with a comma decimal store, " 50 ") to the store's decimals.
+		 * Keeps the sign so negatives can be rejected.
+		 *
+		 * @param mixed $raw Cell value.
+		 * @return float|null Null when empty or not a number.
+		 */
+		private static function wallregi_csv_amount( $raw ) {
+			$value = trim( (string) $raw );
+			if ( '' === $value ) {
+				return null;
+			}
+			if ( function_exists( 'wc_format_decimal' ) ) {
+				$value = wc_format_decimal( $value );
+			}
+			if ( ! is_numeric( $value ) ) {
+				return null;
+			}
+			return round( (float) $value, wallregi_get_giftcard_amount_decimals() );
+		}
+
+		/**
 		 * @param array<string, mixed> $row
 		 * @return true|\WP_Error
 		 */
 		private function wallregi_validate_parsed_row( array $row ) {
-			$initial = isset( $row['initial_amount'] ) ? (int) $row['initial_amount'] : 0;
-			$current = isset( $row['current_amount'] ) ? (int) $row['current_amount'] : 0;
-			if ( $initial <= 0 || $current < 0 ) {
-				return new WP_Error( 'amount', __( 'initial_amount must be a positive integer; current_amount must be zero or positive.', 'wallet-ready-gift-cards-for-woocommerce' ) );
+			$initial = self::wallregi_csv_amount( $row['initial_amount'] ?? '' );
+			$current = self::wallregi_csv_amount( $row['current_amount'] ?? '' );
+			if ( null === $initial || null === $current || $initial <= 0 || $current < 0 ) {
+				return new WP_Error( 'amount', __( 'initial_amount must be a positive number; current_amount must be zero or positive.', 'wallet-ready-gift-cards-for-woocommerce' ) );
 			}
 
 			$expiry = isset( $row['expiry_period'] ) ? trim( (string) $row['expiry_period'] ) : '';
@@ -486,6 +529,7 @@ if ( ! class_exists( 'WALLREGI_Bulk_Import' ) ) {
 				wp_send_json_error( [ 'message' => $msg ], 429 );
 			}
 
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only error and size (cast to int) and tmp_name (checked with is_uploaded_file) are used below.
 			$file = isset( $_FILES['csv'] ) && is_array( $_FILES['csv'] ) ? $_FILES['csv'] : null;
 			if ( null === $file ) {
 				wp_send_json_error( [ 'message' => __( 'No file uploaded.', 'wallet-ready-gift-cards-for-woocommerce' ) ] );
@@ -550,8 +594,8 @@ if ( ! class_exists( 'WALLREGI_Bulk_Import' ) ) {
 					'line'                => (int) ( $row['line'] ?? 0 ),
 					'auto_generate'       => ! empty( $row['auto_generate'] ),
 					'giftcard_number'     => (string) ( $row['giftcard_number'] ?? '' ),
-					'initial_amount'      => (int) ( $row['initial_amount'] ?? 0 ),
-					'current_amount'      => (int) ( $row['current_amount'] ?? 0 ),
+					'initial_amount'      => (float) self::wallregi_csv_amount( $row['initial_amount'] ?? '' ),
+					'current_amount'      => (float) self::wallregi_csv_amount( $row['current_amount'] ?? '' ),
 					'expiry_period'       => trim( (string) ( $row['expiry_period'] ?? '' ) ),
 					'receipent_name'      => trim( (string) ( $row['receipent_name'] ?? '' ) ),
 					'receipent_email'     => trim( (string) ( $row['receipent_email'] ?? '' ) ),
@@ -561,9 +605,9 @@ if ( ! class_exists( 'WALLREGI_Bulk_Import' ) ) {
 					'preferred_date_time' => isset( $row['preferred_date_time'] ) ? trim( (string) $row['preferred_date_time'] ) : '',
 					'giftcard_image'      => isset( $row['giftcard_image'] ) ? trim( (string) $row['giftcard_image'] ) : '',
 				];
-				fwrite( $out, wp_json_encode( $payload, JSON_UNESCAPED_UNICODE ) . "\n" );
+				fwrite( $out, wp_json_encode( $payload, JSON_UNESCAPED_UNICODE ) . "\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- Streaming write, one row per line.
 			}
-			fclose( $out );
+			fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Closes the stream opened above.
 
 			set_transient(
 				'wallregi_pro_bulk_staged_' . $token,
@@ -622,12 +666,8 @@ if ( ! class_exists( 'WALLREGI_Bulk_Import' ) ) {
 			$dir    = $this->wallregi_get_bulk_dir();
 			$dest   = $dir . '/job-' . preg_replace( '/[^a-zA-Z0-9_-]/', '', $job_id ) . '.jsonl';
 
-			if ( ! @rename( $src, $dest ) ) {
-				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_read_write_copy
-				if ( ! @copy( $src, $dest ) ) {
-					wp_send_json_error( [ 'message' => __( 'Could not finalize import file.', 'wallet-ready-gift-cards-for-woocommerce' ) ] );
-				}
-				wp_delete_file( $src );
+			if ( ! $this->wallregi_move_file( $src, $dest ) ) {
+				wp_send_json_error( [ 'message' => __( 'Could not finalize import file.', 'wallet-ready-gift-cards-for-woocommerce' ) ] );
 			}
 
 			delete_transient( 'wallregi_pro_bulk_staged_' . $token );
@@ -834,8 +874,8 @@ if ( ! class_exists( 'WALLREGI_Bulk_Import' ) ) {
 				$insert_args = [
 					'auto_generate'         => ! empty( $row['auto_generate'] ),
 					'giftcard_number'       => (string) ( $row['giftcard_number'] ?? '' ),
-					'initial_amount'        => (int) ( $row['initial_amount'] ?? 0 ),
-					'current_amount'        => (int) ( $row['current_amount'] ?? 0 ),
+					'initial_amount'        => (float) self::wallregi_csv_amount( $row['initial_amount'] ?? '' ),
+					'current_amount'        => (float) self::wallregi_csv_amount( $row['current_amount'] ?? '' ),
 					'expiry_period'         => (string) ( $row['expiry_period'] ?? '' ),
 					'receipent_name'        => (string) ( $row['receipent_name'] ?? '' ),
 					'receipent_email'       => (string) ( $row['receipent_email'] ?? '' ),
@@ -896,7 +936,7 @@ if ( ! class_exists( 'WALLREGI_Bulk_Import' ) ) {
 				}
 			}
 
-			fclose( $h );
+			fclose( $h ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Closes the stream opened above.
 
 			$job['next_line_index'] = $next_line_index + $lines_read;
 			$early_stop             = '';

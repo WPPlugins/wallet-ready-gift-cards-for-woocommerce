@@ -106,4 +106,44 @@
 			$wrap
 		);
 	});
+
+	$(document).on('click', '.wallregi-admin-order-restore-giftcard', function () {
+		var $wrap = $(this).closest('.wallregi-admin-order-giftcard-wrap');
+		var code = $(this).data('code') || '';
+		var amount = $.trim($(this).siblings('.wallregi-admin-order-restore-amount').val() || '');
+		var orderId = getOrderId($wrap);
+		if (!orderId || !code) {
+			return;
+		}
+		if (amount === '' || !(parseFloat(amount.replace(',', '.')) > 0)) {
+			showMsg($wrap, cfg.strings.amountInvalid, 'error');
+			return;
+		}
+		var confirmMsg = String(cfg.strings.restoreConfirm || 'Give %1$s back to gift card %2$s?')
+			.replace('%1$s', amount)
+			.replace('%2$s', code);
+		if (!window.confirm(confirmMsg)) {
+			return;
+		}
+		var $btn = $(this);
+		if ($btn.prop('disabled')) {
+			return;
+		}
+		$btn.prop('disabled', true);
+		showMsg($wrap, cfg.strings.working, 'info');
+		post(
+			'wallregi_admin_order_restore_to_giftcard',
+			{
+				order_id: orderId,
+				giftcard_code: code,
+				amount: amount,
+			},
+			$wrap
+		).always(function (res) {
+			// Stay disabled while the page reloads after a success.
+			if (!res || !res.success) {
+				$btn.prop('disabled', false);
+			}
+		});
+	});
 })(jQuery);

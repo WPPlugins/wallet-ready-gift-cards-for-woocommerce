@@ -305,9 +305,16 @@ function wallregiManualGiftCardCreated(form) {
     }
 
     // Validate phone when required by delivery method
-    if (needsPhone && recipientPhone) {
+    if (needsPhone && recipientPhone && window.WallregiPhone && window.WallregiPhone.isEnabled()) {
+        const phoneCheck = window.WallregiPhone.validate(recipientPhone);
+        if (!phoneCheck.valid) {
+            wallregiShowValidationError(recipientPhone, phoneCheck.message || strings.phoneRequired);
+            isValid = false;
+        }
+    } else if (needsPhone && recipientPhone) {
+        // Format rules (country code required or local) are enforced on save by the server.
         const phoneValue = recipientPhone.value.trim().replace(/[^\d+]/g, '');
-        if (phoneValue === '' || phoneValue.charAt(0) !== '+' || phoneValue.length < 9) {
+        if (phoneValue === '') {
             wallregiShowValidationError(recipientPhone, strings.phoneRequired);
             isValid = false;
         }
@@ -347,7 +354,9 @@ function wallregiManualGiftCardCreated(form) {
         expiry_period: selectExpiryDate.value.trim(),
         receipent_name: recipientName.value.trim(),
         receipent_email: recipientEmail ? recipientEmail.value.trim() : '',
-        receipent_phone: recipientPhone ? recipientPhone.value.trim() : '',
+        receipent_phone: recipientPhone
+            ? ((window.WallregiPhone && window.WallregiPhone.isEnabled()) ? window.WallregiPhone.getNumber(recipientPhone) : recipientPhone.value.trim())
+            : '',
         delivery_channel: selectedChannel,
         sender_name: senderName.value.trim(),
         message: wallregiMessage.value.trim(),
@@ -690,8 +699,9 @@ function wallregiSyncManualDeliveryFields(selectEl) {
     const channel = selectEl ? String(selectEl.value || 'email') : 'email';
     const needsEmail = channel === 'email' || channel === 'both';
     const needsPhone = channel === 'sms' || channel === 'both';
-    const emailRow = document.getElementById('wallregi_recipient_email');
-    const phoneRow = document.getElementById('wallregi_recipient_phone');
+    // The table row and its input share the same id, so target the <tr> explicitly.
+    const emailRow = document.querySelector('tr#wallregi_recipient_email');
+    const phoneRow = document.querySelector('tr#wallregi_recipient_phone');
     const emailMarker = document.querySelector('.wallregi-email-required-marker');
     const phoneMarker = document.querySelector('.wallregi-phone-required-marker');
 
@@ -710,7 +720,14 @@ function wallregiSyncManualDeliveryFields(selectEl) {
 }
 
 jQuery(document).ready(function () {
-    const deliverySelect = document.getElementById('wallregi_delivery_channel');
+    // Country code selector on the recipient phone (when enabled in SMS settings).
+    if (window.WallregiPhone && window.WallregiPhone.isEnabled()) {
+        window.WallregiPhone.init(document.querySelector('input#wallregi_recipient_phone'));
+    }
+
+    // getElementById() returned the <tr> (same id as the select), so the channel always read as "email"
+    // and the phone field never appeared. Target the <select> itself.
+    const deliverySelect = document.querySelector('select#wallregi_delivery_channel');
     if (deliverySelect) {
         wallregiSyncManualDeliveryFields(deliverySelect);
         deliverySelect.addEventListener('change', function () {

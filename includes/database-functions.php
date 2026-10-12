@@ -30,6 +30,112 @@ function wallregi_get_currency_code()
 }
 
 /**
+ * Number of decimals gift card amounts use: the store setting
+ * (WooCommerce > Settings > General > Number of decimals), so a store with 0 decimals keeps whole amounts.
+ *
+ * @return int
+ */
+function wallregi_get_giftcard_amount_decimals()
+{
+    $decimals = function_exists('wc_get_price_decimals') ? (int) wc_get_price_decimals() : 2;
+    /**
+     * Filter the number of decimals used for gift card amounts.
+     *
+     * @param int $decimals Store price decimals.
+     */
+    return max(0, min(4, (int) apply_filters('wallregi_giftcard_amount_decimals', $decimals)));
+}
+
+/**
+ * Round a gift card amount to the store's decimals (never negative).
+ *
+ * @param mixed $amount Amount.
+ * @return float
+ */
+function wallregi_round_giftcard_amount($amount)
+{
+    return max(0.0, round((float) $amount, wallregi_get_giftcard_amount_decimals()));
+}
+
+/**
+ * Parse a user-entered amount (form field, CSV cell, AJAX value) and round it to the store's decimals.
+ * Accepts the store decimal separator (e.g. "25,75") as well as ".".
+ *
+ * @param mixed $raw Raw value.
+ * @return float 0.0 when empty or not numeric.
+ */
+function wallregi_parse_giftcard_amount($raw)
+{
+    if (is_int($raw) || is_float($raw)) {
+        return wallregi_round_giftcard_amount($raw);
+    }
+    $value = trim(wp_strip_all_tags((string) $raw));
+    if ('' === $value) {
+        return 0.0;
+    }
+    if (function_exists('wc_format_decimal')) {
+        $value = wc_format_decimal($value);
+    }
+    if (!is_numeric($value)) {
+        return 0.0;
+    }
+    return wallregi_round_giftcard_amount($value);
+}
+
+/**
+ * Amount as a plain number string for form fields, CSV and APIs ("25.75", or "25" when the store uses 0 decimals).
+ *
+ * @param mixed $amount Amount (DECIMAL column values come back as "25.7500").
+ * @return string
+ */
+function wallregi_giftcard_amount_plain($amount)
+{
+    return number_format((float) $amount, wallregi_get_giftcard_amount_decimals(), '.', '');
+}
+
+/**
+ * Amount formatted for people (store decimal and thousand separators, no currency symbol).
+ * Honours WooCommerce's `woocommerce_price_trim_zeros` filter like wc_price().
+ *
+ * @param mixed $amount Amount.
+ * @return string
+ */
+function wallregi_giftcard_amount_display($amount)
+{
+    $decimals  = wallregi_get_giftcard_amount_decimals();
+    $dec_sep   = function_exists('wc_get_price_decimal_separator') ? wc_get_price_decimal_separator() : '.';
+    $thou_sep  = function_exists('wc_get_price_thousand_separator') ? wc_get_price_thousand_separator() : ',';
+    $formatted = number_format((float) $amount, $decimals, $dec_sep, $thou_sep);
+    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter, so amounts match wc_price().
+    if ($decimals > 0 && apply_filters('woocommerce_price_trim_zeros', false)) {
+        $formatted = preg_replace('/' . preg_quote($dec_sep, '/') . '0++$/', '', $formatted);
+    }
+    return $formatted;
+}
+
+/**
+ * HTML number input "step" matching the store decimals ("0.01" for 2, "1" for 0).
+ *
+ * @return string
+ */
+function wallregi_get_giftcard_amount_step()
+{
+    $decimals = wallregi_get_giftcard_amount_decimals();
+    return $decimals > 0 ? '0.' . str_repeat('0', $decimals - 1) . '1' : '1';
+}
+
+/**
+ * Format an amount for SQL (%s placeholder into a DECIMAL column) without float noise.
+ *
+ * @param mixed $amount Amount.
+ * @return string
+ */
+function wallregi_giftcard_amount_sql($amount)
+{
+    return number_format((float) $amount, wallregi_get_giftcard_amount_decimals(), '.', '');
+}
+
+/**
  * Human-readable label for wx_gift_cards.email_status.
  *
  * @param int|string $status 0 = pending, 1 = sent, 2 = failed.
@@ -88,6 +194,8 @@ function wallregi_giftcard_sms_status_badge_html($status)
         $class = 'status-sms-sent';
     } elseif (2 === $status) {
         $class = 'status-sms-failed';
+    } elseif (3 === $status) {
+        $class = 'status-sms-processing';
     }
 
     return sprintf(
@@ -333,10 +441,8 @@ function wallregi_giftcard_table_has_column($column_name)
         return false;
     }
 
-    $escaped_table = esc_sql($table);
-    $escaped_column = esc_sql($column_name);
-
-    $columns = $wpdb->get_col("SHOW COLUMNS FROM `{$escaped_table}` LIKE '{$escaped_column}'");
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Schema check on the plugin's own table.
+    $columns = $wpdb->get_col($wpdb->prepare('SHOW COLUMNS FROM %i LIKE %s', $table, $wpdb->esc_like((string) $column_name)));
 
     return !empty($columns);
 }
@@ -575,8 +681,10 @@ function wallregi_get_giftcard_by_number($giftcard_number)
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Single-row lookup by indexed code.
     return $wpdb->get_row(
         $wpdb->prepare(
-            'SELECT * FROM %i WHERE BINARY giftcard_number = %s',
+            // Plain equality lets MySQL use the UNIQUE index; BINARY then enforces an exact-case match.
+            'SELECT * FROM %i WHERE giftcard_number = %s AND BINARY giftcard_number = %s',
             wallregi_giftcard_db_table_name(),
+            $normalized,
             $normalized
         )
     );
@@ -606,7 +714,7 @@ function wallregi_validate_giftcard_for_session_apply($giftcard_number)
         );
     }
 
-    if (isset($giftcard->current_amount) && (int) $giftcard->current_amount <= 0) {
+    if (isset($giftcard->current_amount) && (float) $giftcard->current_amount <= 0) {
         return new WP_Error(
             'wallregi_giftcard_no_balance',
             __('This gift card has no remaining balance.', 'wallet-ready-gift-cards-for-woocommerce')
@@ -861,7 +969,7 @@ function wallregi_session_get_applied_giftcard_buyer_amounts()
 
 /**
  * @param string $coupon_code Gift card number.
- * @param int    $amount      Requested amount (store units); 0 removes the override.
+ * @param float  $amount      Requested amount (store decimals); 0 removes the override.
  */
 function wallregi_session_set_applied_giftcard_buyer_amount($coupon_code, $amount)
 {
@@ -869,7 +977,7 @@ function wallregi_session_set_applied_giftcard_buyer_amount($coupon_code, $amoun
         return;
     }
     $code = wallregi_get_canonical_giftcard_number($coupon_code);
-    $amount = max(0, (int) $amount);
+    $amount = wallregi_round_giftcard_amount($amount);
     $buyer = wallregi_session_get_applied_giftcard_buyer_amounts();
     if ($amount <= 0) {
         unset($buyer[$code]);
@@ -989,12 +1097,12 @@ function wallregi_create_database_tables()
         order_id BIGINT(20) DEFAULT 0,
         item_id BIGINT(20) DEFAULT 0,
         product_id BIGINT(20) DEFAULT 0,
-        initial_amount BIGINT(20) NOT NULL, 
-        current_amount BIGINT(20) NOT NULL, 
+        initial_amount DECIMAL(19,4) NOT NULL DEFAULT 0, 
+        current_amount DECIMAL(19,4) NOT NULL DEFAULT 0, 
         giftcard_number VARCHAR(255) NOT NULL UNIQUE,  
         expiry_date DATE NOT NULL,
         expiry_period VARCHAR(100) NOT NULL,
-        total_redeem BIGINT(20) DEFAULT 0, 
+        total_redeem DECIMAL(19,4) DEFAULT 0, 
         receipent_name VARCHAR(100) NOT NULL,
         receipent_email VARCHAR(100) NOT NULL,
         sender_name VARCHAR(100) NOT NULL,
@@ -1024,7 +1132,7 @@ function wallregi_create_database_tables()
     $transaction_sql = "CREATE TABLE IF NOT EXISTS $wallregi_transaction_table (
         id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
         giftcard_id BIGINT(20) UNSIGNED NOT NULL,  -- Fixed foreign key column definition
-        amount INT(11) NOT NULL, 
+        amount DECIMAL(19,4) NOT NULL, 
         order_id VARCHAR(50) NOT NULL,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -1062,6 +1170,146 @@ function wallregi_create_database_tables()
         KEY ip_created (ip, created_at)
     ) $charset_collate;";
     dbDelta($audit_sql);
+}
+
+/**
+ * Schema version of the gift card tables. Bump when columns or indexes change.
+ */
+if (!defined('WALLREGI_DB_VERSION')) {
+    define('WALLREGI_DB_VERSION', '1.3.0');
+}
+
+/**
+ * Bring existing tables up to date.
+ *
+ * dbDelta() cannot alter tables created with "CREATE TABLE IF NOT EXISTS", so upgrades add any
+ * missing columns/indexes explicitly. Runs once per schema version.
+ *
+ * @return void
+ */
+function wallregi_maybe_upgrade_database_schema()
+{
+    if (get_option('wallregi_db_version') === WALLREGI_DB_VERSION || !function_exists('wallregi_security_audit_db_table_name')) {
+        return;
+    }
+    // Prevent concurrent requests from running the upgrade at the same time.
+    if (get_transient('wallregi_db_upgrading')) {
+        return;
+    }
+    set_transient('wallregi_db_upgrading', 1, 5 * MINUTE_IN_SECONDS);
+
+    global $wpdb;
+
+    // Creates any table that does not exist yet.
+    wallregi_create_database_tables();
+
+    $giftcard_table = $wpdb->prefix . 'wx_gift_cards';
+    $columns = [
+        'order_id'            => 'BIGINT(20) DEFAULT 0',
+        'item_id'             => 'BIGINT(20) DEFAULT 0',
+        'product_id'          => 'BIGINT(20) DEFAULT 0',
+        'total_redeem'        => 'DECIMAL(19,4) DEFAULT 0',
+        'message'             => 'TEXT NULL',
+        'preferred_date_time' => 'DATETIME NULL',
+        'giftcard_image'      => 'VARCHAR(255) NULL',
+        'created_by'          => 'BIGINT(20) UNSIGNED NULL',
+        'updated_by'          => 'BIGINT(20) UNSIGNED NULL',
+        'send_mail_time'      => 'DATETIME DEFAULT CURRENT_TIMESTAMP',
+        'email_status'        => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'delivery_channel'    => "VARCHAR(16) NOT NULL DEFAULT 'email'",
+        'receipent_phone'     => 'VARCHAR(32) NULL',
+        'sms_status'          => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'sms_sent_at'         => 'DATETIME NULL',
+        'status'              => "ENUM('active', 'used', 'expired', 'cancelled') NOT NULL DEFAULT 'active'",
+        'epass_data'          => 'LONGTEXT NULL',
+    ];
+
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+    $existing = $wpdb->get_col($wpdb->prepare('SHOW COLUMNS FROM %i', $giftcard_table), 0);
+    if (!empty($existing)) {
+        $existing = array_map('strtolower', (array) $existing);
+        foreach ($columns as $column => $definition) {
+            if (in_array($column, $existing, true)) {
+                continue;
+            }
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Definition is a fixed literal above.
+            $wpdb->query($wpdb->prepare("ALTER TABLE %i ADD COLUMN %i $definition", $giftcard_table, $column));
+        }
+
+        // Indexes used by checkout, cron and order screens.
+        $indexes = [
+            'wallregi_order_item'   => '(`order_id`, `item_id`)',
+            'wallregi_status_exp'   => '(`status`, `expiry_date`)',
+            'wallregi_email_queue'  => '(`email_status`, `preferred_date_time`)',
+        ];
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $existing_indexes = $wpdb->get_col($wpdb->prepare('SHOW INDEX FROM %i', $giftcard_table), 2);
+        $existing_indexes = array_map('strtolower', (array) $existing_indexes);
+        foreach ($indexes as $name => $cols) {
+            if (in_array($name, $existing_indexes, true)) {
+                continue;
+            }
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed literals above.
+            $wpdb->query($wpdb->prepare("ALTER TABLE %i ADD INDEX %i $cols", $giftcard_table, $name));
+        }
+    }
+
+    if (!wallregi_upgrade_money_columns_to_decimal()) {
+        // Keep the old version so the upgrade runs again; the 5-minute lock above spaces out retries.
+        return;
+    }
+
+    update_option('wallregi_db_version', WALLREGI_DB_VERSION, true);
+    delete_transient('wallregi_db_upgrading');
+}
+add_action('plugins_loaded', 'wallregi_maybe_upgrade_database_schema', 5);
+
+/**
+ * Schema 1.3.0: money columns become DECIMAL(19,4) so amounts keep the store's decimals
+ * (WooCommerce > Settings > General > Number of decimals). Existing whole-number values are kept as-is.
+ * Only columns that are not DECIMAL yet are changed, so this is safe to run more than once.
+ *
+ * @return bool True when every money column is DECIMAL afterwards.
+ */
+function wallregi_upgrade_money_columns_to_decimal()
+{
+    global $wpdb;
+
+    $all_decimal = true;
+
+    $targets = [
+        $wpdb->prefix . 'wx_gift_cards' => [
+            'initial_amount' => 'DECIMAL(19,4) NOT NULL DEFAULT 0',
+            'current_amount' => 'DECIMAL(19,4) NOT NULL DEFAULT 0',
+            'total_redeem'   => 'DECIMAL(19,4) DEFAULT 0',
+        ],
+        $wpdb->prefix . 'wx_giftcard_transaction' => [
+            'amount' => 'DECIMAL(19,4) NOT NULL',
+        ],
+    ];
+
+    foreach ($targets as $table => $columns) {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $rows = $wpdb->get_results($wpdb->prepare('SHOW COLUMNS FROM %i', $table));
+        if (empty($rows)) {
+            continue;
+        }
+        $types = [];
+        foreach ($rows as $row) {
+            $types[strtolower((string) $row->Field)] = strtolower((string) $row->Type);
+        }
+        foreach ($columns as $column => $definition) {
+            if (!isset($types[$column]) || 0 === strpos($types[$column], 'decimal')) {
+                continue;
+            }
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Definition is a fixed literal above.
+            if (false === $wpdb->query($wpdb->prepare("ALTER TABLE %i MODIFY COLUMN %i $definition", $table, $column))) {
+                $all_decimal = false;
+            }
+        }
+    }
+
+    return $all_decimal;
 }
 
 function wallregi_delete_database_tables()
