@@ -29,6 +29,17 @@
             return;
         }
 
+        // With a wallet provider active, the email waits until the card's wallet pass exists (email status 4);
+        // it is sent as soon as the pass is created. An admin "Resend" is never held.
+        if (
+            function_exists('wallregi_wallet_pass_email_should_wait')
+            && wallregi_giftcard_should_send_email_for_channel($giftcard_data)
+            && wallregi_wallet_pass_email_should_wait($giftcard_data, is_array($extra_data) ? $extra_data : [])
+        ) {
+            wallregi_wallet_pass_hold_email($giftcard_data);
+            return;
+        }
+
 
     
         // Load saved settings with default values

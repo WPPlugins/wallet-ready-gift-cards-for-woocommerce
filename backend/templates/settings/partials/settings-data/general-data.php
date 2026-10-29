@@ -52,6 +52,26 @@ return [
             'default'     => 'yes',
             'help_link'   => 'https://youtu.be/-xKd_ZZnHg8',
         ],
+        [
+            'name'        => 'wallregi_giftcard_apply_field_cart',
+            'key'         => 'giftcard_apply_field_cart',
+            'sec_name'    => __( 'Essential options', 'wallet-ready-gift-cards-for-woocommerce' ),
+            'sec_key'     => 'basic_settings',
+            'label'       => __('Gift card field on cart page', 'wallet-ready-gift-cards-for-woocommerce'),
+            'description' => __('Show the "Have a gift card code?" field on the cart page so customers can apply a gift card.', 'wallet-ready-gift-cards-for-woocommerce'),
+            'type'        => 'checkbox',
+            'default'     => 'yes',
+        ],
+        [
+            'name'        => 'wallregi_giftcard_apply_field_checkout',
+            'key'         => 'giftcard_apply_field_checkout',
+            'sec_name'    => __( 'Essential options', 'wallet-ready-gift-cards-for-woocommerce' ),
+            'sec_key'     => 'basic_settings',
+            'label'       => __('Gift card field on checkout page', 'wallet-ready-gift-cards-for-woocommerce'),
+            'description' => __('Show the "Have a gift card code?" field on the checkout page so customers can apply a gift card.', 'wallet-ready-gift-cards-for-woocommerce'),
+            'type'        => 'checkbox',
+            'default'     => 'yes',
+        ],
 
         // --- Gift Card Preview: Logo Option ---
         [
@@ -2337,16 +2357,19 @@ return [
             'sec_name'    => __( 'BarCode Settings', 'wallet-ready-gift-cards-for-woocommerce' ),
             'sec_key'     => 'basic_settings',
             'label'       => __( 'Barcode, QR, or PDF417 on PDF', 'wallet-ready-gift-cards-for-woocommerce' ),
-            'description' => __( 'Optional code on the PDF. Barcode and PDF417 encode the card number; QR opens checkout to apply the card.', 'wallet-ready-gift-cards-for-woocommerce' ),
+            'description' => __( 'Optional code on the PDF. Barcode and PDF417 encode the card number; QR opens checkout to apply the card. The wallet pass options (shown when ePasscard or GiftToWallet is the wallet provider) put the Apple / Google Wallet pass link in the QR code; a card that has no pass yet gets the apply link instead.', 'wallet-ready-gift-cards-for-woocommerce' ),
             'type'        => 'select',
             'default'     => 'none',
-            'options'     => [
-            'none'        => __( 'None', 'wallet-ready-gift-cards-for-woocommerce' ),
-            'barcode'     => __( 'Barcode (gift card number)', 'wallet-ready-gift-cards-for-woocommerce' ),
-            'pdf417'      => __( 'PDF417 (gift card number)', 'wallet-ready-gift-cards-for-woocommerce' ),
-            'qr'          => __( 'QR code (apply at checkout URL)', 'wallet-ready-gift-cards-for-woocommerce' ),
-            'barcode_qr'  => __( 'Barcode and QR code', 'wallet-ready-gift-cards-for-woocommerce' ),
-            ],
+            'options'     => array_merge(
+                [
+                'none'        => __( 'None', 'wallet-ready-gift-cards-for-woocommerce' ),
+                'barcode'     => __( 'Barcode (gift card number)', 'wallet-ready-gift-cards-for-woocommerce' ),
+                'pdf417'      => __( 'PDF417 (gift card number)', 'wallet-ready-gift-cards-for-woocommerce' ),
+                'qr'          => __( 'QR code (apply at checkout URL)', 'wallet-ready-gift-cards-for-woocommerce' ),
+                'barcode_qr'  => __( 'Barcode and QR code', 'wallet-ready-gift-cards-for-woocommerce' ),
+                ],
+                function_exists( 'wallregi_pdf_pass_link_code_type_choices' ) ? wallregi_pdf_pass_link_code_type_choices() : []
+            ),
         ],
         [
             'name'        => 'wallregi_pdf_barcode_symbology',

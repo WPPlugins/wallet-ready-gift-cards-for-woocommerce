@@ -2,7 +2,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * GiftRocket — Halloween Deal Admin Notice
+ * GiftRocketWP — Halloween Deal Admin Notice
  */
 class Giftrocket_Campaign_Notice {
 
@@ -51,6 +51,11 @@ class Giftrocket_Campaign_Notice {
 	 */
 	private function should_show_notice() {
 		if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'manage_woocommerce' ) ) {
+			return false;
+		}
+
+		// No promotions until WooCommerce is active; the GiftRocketWP screen shows only the "WooCommerce first" notice.
+		if ( function_exists( 'wallregi_is_woocommerce_active' ) && ! wallregi_is_woocommerce_active() ) {
 			return false;
 		}
 
@@ -108,7 +113,7 @@ class Giftrocket_Campaign_Notice {
 
 			<div class="giftrocket-hw-body">
 				<p class="giftrocket-hw-text">
-					<?php esc_html_e( 'Upgrade your WooCommerce store with GiftRocket Pro! Unlock Apple Wallet & Google Pay digital passes, scheduled delivery, custom PDF templates, and instant QR redemption.', 'wallet-ready-gift-cards-for-woocommerce' ); ?>
+					<?php esc_html_e( 'Upgrade your WooCommerce store with GiftRocketWP Pro! Unlock Apple Wallet & Google Pay digital passes, scheduled delivery, custom PDF templates, and instant QR redemption.', 'wallet-ready-gift-cards-for-woocommerce' ); ?>
 				</p>
 
 				<div class="giftrocket-hw-actions">

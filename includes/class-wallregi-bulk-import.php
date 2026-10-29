@@ -372,7 +372,7 @@ if ( ! class_exists( 'WALLREGI_Bulk_Import' ) ) {
 						'line'    => $line_no,
 						'message' => sprintf(
 							/* translators: %d: max rows */
-							__( 'Row limit exceeded (%d rows). Split into multiple files or upgrade to GiftRocket Pro for a higher limit.', 'wallet-ready-gift-cards-for-woocommerce' ),
+							__( 'Row limit exceeded (%d rows). Split into multiple files or upgrade to GiftRocketWP Pro for a higher limit.', 'wallet-ready-gift-cards-for-woocommerce' ),
 							$max_rows
 						),
 					];

@@ -293,6 +293,9 @@
         }
 
         function GiftcardRedemption() {
+            // The apply field can be hidden per page in the settings (decided server-side for the current page);
+            // applied gift cards stay visible and removable.
+            var applyEnabled = typeof settings.isApplyFieldEnabled === 'undefined' ? true : !!settings.isApplyFieldEnabled;
             var extensionData = useCartNamespaceData ? useCartNamespaceData() : {};
             var appliedGiftcards = extensionData.appliedGiftcards || [];
 
@@ -404,10 +407,14 @@
                 });
             }
 
+            if (!applyEnabled && appliedGiftcards.length === 0 && !message) {
+                return null;
+            }
+
             return el(
                 'div',
                 { className: 'wallregi-block-giftcard-redemption wc-block-components-totals-wrapper' },
-                el(
+                applyEnabled && el(
                     'button',
                     {
                         type: 'button',
@@ -416,7 +423,7 @@
                     },
                     labels.toggle || __('Have a gift card code? Use it here', 'wallet-ready-gift-cards-for-woocommerce')
                 ),
-                isOpen && el(
+                applyEnabled && isOpen && el(
                     'form',
                     { className: 'wallregi-block-giftcard-form', onSubmit: applyGiftcard },
                     el('input', {
@@ -432,7 +439,7 @@
                         isBusy ? (labels.applying || __('Applying...', 'wallet-ready-gift-cards-for-woocommerce')) : (labels.apply || __('Apply', 'wallet-ready-gift-cards-for-woocommerce'))
                     )
                 ),
-                atSessionLimit && el(
+                applyEnabled && atSessionLimit && el(
                     'p',
                     { className: 'wallregi-block-giftcard-message error wallregi-block-giftcard-session-limit' },
                     labels.sessionLimitReached || ''

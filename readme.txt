@@ -1,11 +1,11 @@
-=== GiftRocket – Ultimate Gift Cards for WooCommerce ===
+=== Wallet Ready Gift Cards for WooCommerce by GiftRocketWP ===
 Contributors: wooxperto,hasan350,mahmudul47,thestingpilot
 Donate link: https://giftrocketwp.com/
 Tags: gift cards, gift voucher, gift coupon, store credit, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.1.3
+Stable tag: 1.1.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -13,34 +13,34 @@ Sell WooCommerce gift cards with PDF vouchers, QR codes and Apple/Google Wallet 
 
 == Description ==
 
-**GiftRocket is a complete WooCommerce gift card solution for online stores to sell, send, and manage digital gift cards.**
+**GiftRocketWP is a complete WooCommerce gift card solution for online stores to sell, send, and manage digital gift cards.**
 
 Create gift cards with preset or custom amounts, personalized messages, scheduled delivery, professional PDF cards, QR codes, barcodes, PDF417, and digital wallet support.
 
 Customers can receive gift cards by email, redeem them through WooCommerce Cart and Checkout, and check their gift card balance and transaction history.
 
-GiftRocket also supports WooCommerce Blocks, HPOS, CSV migration, multilingual stores, and modern gift card management tools.
+GiftRocketWP also supports WooCommerce Blocks, HPOS, CSV migration, multilingual stores, and modern gift card management tools.
 
-[Live Demo](https://demo.giftrocketwp.com) | [Documentation](https://giftrocketwp.com/docs/) | [Get GiftRocket Pro](https://www.webcartisan.com/products/gift-card-for-woocommerce/)
+[Live Demo](https://demo.giftrocketwp.com) | [Documentation](https://giftrocketwp.com/docs/) | [Get GiftRocketWP Pro](https://www.webcartisan.com/products/gift-card-for-woocommerce/)
 
-= Why WooCommerce store owners choose GiftRocket =
+= Why WooCommerce store owners choose GiftRocketWP =
 
 * **Sell digital gift cards** — Create dedicated gift card products with preset or custom amounts, recipient details, and personalized messages.
-* **Create professional PDF gift cards** — Generate downloadable or email PDF cards with custom designs, QR codes, barcodes, or PDF417.
-* **Offer Apple Wallet & Google Wallet** — Give customers convenient digital wallet passes through optional ePasscard integration.
+* **Create professional PDF gift cards** — Generate downloadable or email PDF cards with custom designs, barcodes, and QR codes linking to redemption or direct Apple/Google Wallet passes.
+* **Offer Apple Wallet & Google Wallet** — Provide mobile wallet passes via ePasscard with automatic delivery sync and background retry recovery.
 * **Schedule gift card delivery** — Let customers choose when a gift card should be delivered to the recipient.
-* **Redeem like store credit** — Customers can apply gift card codes on Cart and Checkout while unused balances remain available for later purchases.
+* **Redeem like store credit** — Customers can apply gift card codes on Cart and Checkout (with independent display controls for each page) while unused balances remain available for later purchases.
 * **Track balances and transactions** — Customers can check gift card balance, status, expiry, wallet passes, and transaction history.
 * **Manage gift cards from one dashboard** — Search, filter, issue, edit, and manage gift cards from the WordPress admin.
 * **Built for modern WooCommerce** — Supports WooCommerce Cart and Checkout Blocks, HPOS, classic shortcodes, and REST API features.
 * **Import existing gift cards** — Migrate gift card codes and balances from CSV files.
 * **Multilingual and RTL ready** — Compatible with WPML, Loco Translate, Polylang, and RTL languages.
 
-Configure GiftRocket from **GiftRocket → Gift Cards** with dedicated settings for general options, gift card forms, PDF/email design, delivery, and wallet integration.
+Configure GiftRocketWP from **GiftRocketWP → Gift Cards** with dedicated settings for general options, gift card forms, PDF/email design, delivery, and wallet integration.
 
 = Create and sell WordPress gift cards =
 
-GiftRocket includes everything you need to start selling digital gift cards in WooCommerce.
+GiftRocketWP includes everything you need to start selling digital gift cards in WooCommerce.
 
 * Dedicated **Gift Card** product type
 * Preset amounts and **custom amounts** with minimum and maximum limits
@@ -53,9 +53,10 @@ GiftRocket includes everything you need to start selling digital gift cards in W
 * Automatic scheduled delivery processing
 * **PDF gift cards** included in the free plugin
 * PDF customization with layouts, colors, typography, and styling controls
-* Optional **QR code, barcode, and PDF417**
-* Optional **Apple Wallet and Google Wallet** passes through ePasscard
+* Optional **QR code, barcode, and PDF417** with direct **Wallet Pass QR links**
+* Optional **Apple Wallet and Google Wallet** passes with **automatic retry and delivery sync**
 * Redeem gift card codes on **Cart and Checkout**
+* **Show or hide the gift card code field** separately on Cart and Checkout (Classic and Blocks)
 * Support for both classic WooCommerce and **Cart/Checkout Blocks**
 * Edit gift card details from the Cart when enabled
 * Apply gift cards to admin-created or edited orders
@@ -74,52 +75,51 @@ GiftRocket includes everything you need to start selling digital gift cards in W
 
 = PDF gift cards =
 
-Create professional gift card PDFs that customers can download or receive by email.
+Create professional, printable gift card PDFs that customers can download or receive by email.
 
-* Custom PDF layouts
-* Custom colors and typography
-* Gift card recipient and sender details
+* Custom PDF layouts, colors, and typography
+* Gift card recipient, sender details, and formatted multi-line gift messages
 * Gift card code and balance information
-* QR code
-* Barcode
-* PDF417
+* **Wallet Pass QR code** — direct link for recipients to save cards to Apple Wallet or Google Wallet
+* **Redemption QR code** — instant scan to redeem and apply the gift card in cart
+* Barcode and PDF417 codes
 * Custom styling options
-* PDF delivery by email
-* Downloadable PDF from My Account
+* Instant PDF delivery by email and downloadable PDF from customer My Account
 
-= Apple Wallet & Google Wallet =
+= Apple Wallet & Google Wallet integration =
 
-Give customers a convenient way to keep their gift cards on their mobile devices.
+Give customers a modern, mobile-first experience by letting them save gift cards directly into **Apple Wallet** and **Google Wallet**.
 
-GiftRocket supports optional **Apple Wallet and Google Wallet** passes through the ePasscard service.
+GiftRocketWP supports optional digital wallet passes through ePasscard (free for up to 50 live passes, then paid) or the GiftToWallet add-on, with built-in reliability features:
 
-Customers can access available wallet passes from gift card emails and their My Account area.
+* **Delivery synchronization** — Gift card emails and SMS wait until the Apple or Google Wallet pass is generated before sending, ensuring recipients receive complete pass links.
+* **Automatic background pass recovery** — If external pass creation fails at initial issuance, GiftRocketWP automatically retries up to 3 times (5 minutes apart).
+* **Direct Wallet Pass QR Code on PDF** — Recipients can scan the QR code printed on their PDF gift card to immediately add the pass to Apple Wallet or Google Wallet.
+* **Instant access** — Recipients can view and save passes from their gift card email or customer My Account area.
 
 [Learn more about ePasscard](https://epasscard.com/)
 
 = Gift card balance and redemption =
 
-GiftRocket manages gift cards as a reusable balance instead of a one-time coupon.
+GiftRocketWP manages gift cards as a reusable balance instead of a one-time coupon.
 
-Customers can:
+* **Flexible redemption placement** — Choose whether to show or hide the "Have a gift card code?" field on the Cart page, Checkout page, or both.
+* **Full compatibility with WooCommerce Blocks** — Seamless redemption support on classic templates and modern Cart/Checkout Blocks.
+* **One-click QR code redemption** — Scanning the gift card QR code automatically applies the card to the cart even when manual entry is hidden.
+* **Reusable balance and store credit** — Unused gift card funds remain securely available for future purchases.
+* **Balance and transaction history** — Customers can check their balance, expiry date, and transaction history in My Account.
+* **Central admin dashboard** — Store owners can issue gift cards, view balances, check audit logs, and manage cards with ease.
 
-* Redeem gift cards on Cart and Checkout
-* Use remaining balances on future purchases
-* Check their current balance
-* View transaction history
-* View expiry information
-* Access available wallet passes
+= GiftRocketWP Pro =
 
-Store owners can manage gift card balances, transactions, and issued cards from the GiftRocket dashboard.
+**GiftRocketWP Pro** adds advanced tools for stores that need more control over gift cards, redemption, reporting, and automation.
 
-= GiftRocket Pro =
-
-**GiftRocket Pro** adds advanced tools for stores that need more control over gift cards, redemption, reporting, and automation.
-
-Install the free GiftRocket plugin first, then install and activate **GiftRocket Pro**.
+Install the free GiftRocketWP plugin first, then install and activate **GiftRocketWP Pro**.
 
 Pro features include:
 
+* **Bonus value promotions ("Pay X, get Y")** — Boost sales with promotional bonus value on gift card purchases and balance top-ups (e.g., "Pay $50, get $55" or "Top up $100, get $10 extra"). Gift card tiers can be a percentage or a fixed amount; top-up tiers are fixed amounts.
+* **SMS gift card delivery via Twilio** — Let buyers deliver gift cards via SMS, email, or both directly to the recipient's mobile phone.
 * **Gift card balance top-up** — Let customers recharge existing gift cards using dedicated top-up products or the `[wallregi_topup]` shortcode.
 * **Checkout gift card editing** — Edit gift card details at checkout using supported checkout methods.
 * **Advanced balance and transaction lookup** — Display gift card balance and transaction history with `[wallregi_transactions]`.
@@ -132,13 +132,13 @@ Pro features include:
 * **WooCommerce REST API** — Look up gift cards and transactions through supported REST API endpoints.
 * **AI writing assistant** — Generate staff copy and customer greetings using your own API key with supported AI providers.
 
-[Explore GiftRocket Pro](https://www.webcartisan.com/products/gift-card-for-woocommerce/)
+[Explore GiftRocketWP Pro](https://www.webcartisan.com/products/gift-card-for-woocommerce/)
 
 Give your customers the gift of choice this spooky season. Turn Halloween gifting into a delightful shopping experience with personalized WooCommerce gift cards that are easy to create, purchase, and share.
 
 = WooCommerce compatibility =
 
-GiftRocket is built specifically for WooCommerce.
+GiftRocketWP is built specifically for WooCommerce.
 
 * Requires **WooCommerce**
 * Tested with **WordPress 7.1**
@@ -157,27 +157,28 @@ GiftRocket is built specifically for WooCommerce.
 
 Already have gift cards in another system?
 
-Use **GiftRocket → Import / Migrate (CSV)** to migrate existing gift card codes and balances.
+Use **GiftRocketWP → Import / Migrate (CSV)** to migrate existing gift card codes and balances.
 
 **Free:** up to 500 rows per file.
 
 **Pro:** up to 5,000 rows per file.
 
-This makes GiftRocket suitable for stores moving from another gift card system.
+This makes GiftRocketWP suitable for stores moving from another gift card system.
 
 = External services =
 
-GiftRocket can optionally connect to external services for specific features.
+GiftRocketWP can optionally connect to external services for specific features.
 
-* **dompdf** — bundled with GiftRocket and used to generate PDF gift cards on your server. [Learn more](https://github.com/dompdf/dompdf)
+* **dompdf** — bundled with GiftRocketWP and used to generate PDF gift cards on your server. [Learn more](https://github.com/dompdf/dompdf)
 * **ePasscard** — optional service used to generate Apple Wallet and Google Wallet passes. Requires your own API key. [Learn more](https://epasscard.com/)
+* **Twilio** — optional Pro feature used to send gift card links via SMS. Requires your own Twilio account and credentials. [Learn more](https://www.twilio.com/)
 * **AI providers** — optional Pro feature. Supported providers include OpenAI, OpenRouter, Google Gemini, and Anthropic. Your own API key is required.
 
 == Installation ==
 
 1. Install and activate **WooCommerce**.
-2. Install and activate **GiftRocket** from Plugins → Add New.
-3. Go to **GiftRocket → Gift Cards**.
+2. Install and activate **GiftRocketWP** from Plugins → Add New.
+3. Go to **GiftRocketWP → Gift Cards**.
 4. Review the General, Form, PDF/Email, Delivery, and Wallet settings.
 5. Go to **Products → Add New**.
 6. Select **Gift Card** from the Product data dropdown.
@@ -186,17 +187,17 @@ GiftRocket can optionally connect to external services for specific features.
 
 Optional:
 
-Install **GiftRocket Pro** for advanced gift card management, reporting, expiry reminders, partial redemption, larger CSV imports, REST API tools, and AI features.
+Install **GiftRocketWP Pro** for advanced gift card management, reporting, expiry reminders, partial redemption, larger CSV imports, REST API tools, and AI features.
 
 == Frequently Asked Questions ==
 
-= Does GiftRocket require WooCommerce? =
+= Does GiftRocketWP require WooCommerce? =
 
-Yes. GiftRocket is built for WooCommerce and requires WooCommerce to be installed and active.
+Yes. GiftRocketWP is built for WooCommerce and requires WooCommerce to be installed and active.
 
 = Can I sell digital gift cards, gift certificates, or gift vouchers? =
 
-Yes. GiftRocket lets you create Gift Card products with preset or custom amounts. Customers can send gift cards by email and optionally provide PDF or wallet versions.
+Yes. GiftRocketWP lets you create Gift Card products with preset or custom amounts. Customers can send gift cards by email and optionally provide PDF or wallet versions.
 
 = Can I create PDF gift cards? =
 
@@ -204,9 +205,9 @@ Yes. PDF gift cards are included in the free plugin. You can customize the PDF d
 
 = Can customers schedule gift card delivery? =
 
-Yes. Customers can choose a future delivery date and time when scheduling is enabled. GiftRocket processes scheduled deliveries automatically in the background.
+Yes. Customers can choose a future delivery date and time when scheduling is enabled. GiftRocketWP processes scheduled deliveries automatically in the background.
 
-= Does GiftRocket support Apple Wallet and Google Wallet? =
+= Does GiftRocketWP support Apple Wallet and Google Wallet? =
 
 Yes. Apple Wallet and Google Wallet passes are available through the optional ePasscard integration. Your own ePasscard API key is required.
 
@@ -216,25 +217,25 @@ Customers enter their gift card code on the WooCommerce Cart or Checkout. Remain
 
 = Can customers use part of a gift card balance? =
 
-Yes. GiftRocket supports reusable gift card balances. Partial redemption controls are available in GiftRocket Pro.
+Yes. GiftRocketWP supports reusable gift card balances. Partial redemption controls are available in GiftRocketWP Pro.
 
-= Does GiftRocket work with WooCommerce Blocks? =
+= Does GiftRocketWP work with WooCommerce Blocks? =
 
 Yes. Gift card redemption is supported on WooCommerce Cart and Checkout Blocks. Additional checkout editing features are available in Pro.
 
-= Is GiftRocket compatible with HPOS? =
+= Is GiftRocketWP compatible with HPOS? =
 
-Yes. GiftRocket supports WooCommerce High Performance Order Storage (HPOS).
+Yes. GiftRocketWP supports WooCommerce High Performance Order Storage (HPOS).
 
 = Can I import existing gift cards? =
 
-Yes. Use **GiftRocket → Import / Migrate (CSV)**.
+Yes. Use **GiftRocketWP → Import / Migrate (CSV)**.
 
-The free version supports up to 500 rows per file. GiftRocket Pro supports up to 5,000 rows per file.
+The free version supports up to 500 rows per file. GiftRocketWP Pro supports up to 5,000 rows per file.
 
 = Can I create and manage gift cards from the WordPress admin? =
 
-Yes. The GiftRocket dashboard lets store owners search, filter, issue, edit, and manage gift cards and their balances.
+Yes. The GiftRocketWP dashboard lets store owners search, filter, issue, edit, and manage gift cards and their balances.
 
 = Can customers check their gift card balance? =
 
@@ -242,23 +243,39 @@ Yes. Use the `[wallregi_transactions]` shortcode to display gift card balance an
 
 = Can buyers edit gift card information after adding it to the Cart? =
 
-Yes. Cart editing is available in the free plugin when enabled. Additional Checkout editing features are available in GiftRocket Pro.
+Yes. Cart editing is available in the free plugin when enabled. Additional Checkout editing features are available in GiftRocketWP Pro.
 
-= Is GiftRocket compatible with WPML, Loco Translate, and Polylang? =
+= Is GiftRocketWP compatible with WPML, Loco Translate, and Polylang? =
 
-Yes. GiftRocket is translation-ready and compatible with WPML, Loco Translate, and Polylang. The plugin uses standard WordPress gettext methods and includes RTL support.
+Yes. GiftRocketWP is translation-ready and compatible with WPML, Loco Translate, and Polylang. The plugin uses standard WordPress gettext methods and includes RTL support.
 
-= Does GiftRocket include AI features? =
+= Does GiftRocketWP include AI features? =
 
-AI writing assistance is available in GiftRocket Pro. Store owners provide their own API key for supported AI providers.
+AI writing assistance is available in GiftRocketWP Pro. Store owners provide their own API key for supported AI providers.
 
-= How is a GiftRocket gift card different from a WooCommerce coupon? =
+= How is a GiftRocketWP gift card different from a WooCommerce coupon? =
 
-GiftRocket gift cards use a reusable balance system. Customers can spend part of the balance, keep the remaining balance, and view their transaction history. WooCommerce coupons use a different discount system.
+GiftRocketWP gift cards use a reusable balance system. Customers can spend part of the balance, keep the remaining balance, and view their transaction history. WooCommerce coupons use a different discount system.
+
+= Can I hide the gift card code field on the Cart or Checkout page? =
+
+Yes. Navigate to **GiftRocketWP → Settings → General Settings → Essential options**. You can independently enable or disable the "Gift card field on cart page" and "Gift card field on checkout page". This works for both classic WooCommerce and WooCommerce Cart/Checkout Blocks. If the field is hidden, customers can still redeem cards via QR code links or PDF links.
+
+= How does the Apple Wallet and Google Wallet pass delivery work? =
+
+When Apple Wallet or Google Wallet pass generation is enabled via ePasscard or GiftToWallet, GiftRocketWP automatically synchronizes delivery. The plugin waits until the digital pass is generated before sending the gift card notification email or SMS, so the recipient never receives an incomplete email. If pass creation fails, GiftRocketWP retries automatically up to 3 times, 5 minutes apart. You can also display a QR code on the PDF gift card that takes recipients straight to their wallet pass.
+
+= Can gift cards be delivered via SMS? =
+
+Yes. SMS delivery is supported in **GiftRocketWP Pro** using Twilio. Customers can choose to send the gift card by email, SMS, or both during purchase.
+
+= Can I offer bonus value or promotional tiers on gift cards and reloads? =
+
+Yes. **GiftRocketWP Pro** includes a Bonus Value ("Pay X, get Y") feature for both gift card products and top-up reloads (for example, "Pay $50, get $55" or "Top up $100, get $10 extra"). Gift card tiers can be a percentage or a fixed amount, with optional start and end dates; top-up tiers are fixed amounts.
 
 == Translations ==
 
-GiftRocket is translation-ready and compatible with **WPML**, **Loco Translate**, and **Polylang**.
+GiftRocketWP is translation-ready and compatible with **WPML**, **Loco Translate**, and **Polylang**.
 
 = For site owners =
 
@@ -274,7 +291,7 @@ Until a language pack is available for your locale, use WPML, Loco Translate, Po
 
 == Screenshots ==
 
-1. Sell digital gift cards with the GiftRocket product type
+1. Sell digital gift cards with the GiftRocketWP product type
 2. Create and customize gift card designs
 3. Configure gift card general settings
 4. Configure email and scheduled delivery
@@ -282,15 +299,27 @@ Until a language pack is available for your locale, use WPML, Loco Translate, Po
 6. Gift card PDF with QR code, barcode, and PDF417
 7. Apple Wallet and Google Wallet integration
 8. Gift card balance and transaction history
-9. GiftRocket admin gift card dashboard
+9. GiftRocketWP admin gift card dashboard
 10. Gift card redemption on WooCommerce Cart
 11. Gift card redemption on WooCommerce Checkout
 12. Gift card redemption with WooCommerce Blocks
 13. Customer My Account gift cards
 14. Gift card transaction history
-15. GiftRocket Pro features and advanced tools
+15. GiftRocketWP Pro features and advanced tools
 
 == Changelog ==
+
+= 1.1.4 (October 23, 2026) =
+
+* New: Option to show or hide the gift card code field separately on Cart and Checkout pages (Classic and Blocks).
+* New: Delivery synchronization — gift card email and SMS wait until Apple/Google Wallet pass is generated before sending.
+* New: Automatic background retry (up to 3 times) for Apple Wallet and Google Wallet pass generation.
+* New: PDF gift card QR code options to link directly to Apple Wallet and Google Wallet passes.
+* New: Developer hook `wallregi_issue_giftcard_bonus_amount` for issuance bonus value.
+* Fix: Prevented fatal error when WooCommerce is inactive, adding an informative setup screen.
+* Fix: Fixed "Send now" instant delivery delays caused by site date-format parsing.
+* Fix: Preserved line breaks and formatting for personalized gift card messages across previews, PDFs, and emails.
+* Fix: Clearer ePasscard error messages in the wallet settings.
 
 = 1.1.3 (October 7, 2026) =
 
@@ -385,10 +414,10 @@ Until a language pack is available for your locale, use WPML, Loco Translate, Po
 
 = 1.0.0 (May 16, 2026) =
 
-* New: Initial release of GiftRocket.
+* New: Initial release of GiftRocketWP.
 * New: Gift Card product type with PDF/email delivery, scheduling, and Cart/Checkout redemption.
 * New: Fraud safeguards, ePasscard Wallet integration, and WooCommerce Blocks support.
-* New: GiftRocket admin hub with dashboard, settings, security log, and feature overview.
+* New: GiftRocketWP admin hub with dashboard, settings, security log, and feature overview.
 * New: Optional billing/shipping recipient support during checkout.
 * New: RTL support and translation locale stubs.
-* New: GiftRocket Pro add-on with advanced gift card management, reporting, REST API, expiry reminders, partial redemption, and AI tools.
+* New: GiftRocketWP Pro add-on with advanced gift card management, reporting, REST API, expiry reminders, partial redemption, and AI tools.

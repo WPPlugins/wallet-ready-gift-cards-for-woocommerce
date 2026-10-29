@@ -47,7 +47,7 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
             // Force virtual during the product editor save, after WooCommerce reads the checkbox.
             add_action('woocommerce_admin_process_product_object', [$this, 'wallregi_force_giftcard_virtual_on_save'], 99, 1);
 
-            // Top-level "GiftRocket" admin menu (Gift Cards dashboard).
+            // Top-level "GiftRocketWP" admin menu (Gift Cards dashboard).
             add_action('admin_menu', array($this, 'wallregi_add_giftcard_submenu_options'));
 
             // Enqueue backend admin scripts and styles
@@ -1169,14 +1169,14 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
         }
 
         /**
-         * Register top-level "GiftRocket" admin menu and the main Gift Cards screen.
+         * Register top-level "GiftRocketWP" admin menu and the main Gift Cards screen.
          */
         public function wallregi_add_giftcard_submenu_options()
         {
             $parent_slug = wallregi_gift_cards_parent_menu_slug();
             $menu_title = apply_filters(
                 'wallregi_gift_rocket_menu_title',
-                __('GiftRocket', 'wallet-ready-gift-cards-for-woocommerce')
+                __('GiftRocketWP', 'wallet-ready-gift-cards-for-woocommerce')
             );
 
             add_menu_page(

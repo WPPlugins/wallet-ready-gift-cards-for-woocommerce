@@ -143,7 +143,7 @@ function wallregi_phone_validate_e164( $clean, array $rules ) {
 }
 
 /**
- * Register intl-tel-input and the GiftRocket phone input wrapper (enqueued on demand).
+ * Register intl-tel-input and the GiftRocketWP phone input wrapper (enqueued on demand).
  *
  * @return void
  */

@@ -78,6 +78,7 @@ function wallregi_wallet_epass_public_request( $path_with_query ) {
 			'timeout' => 30,
 			'headers' => [
 				'X-Api-Key' => $api_key,
+				'Origin'    => untrailingslashit( home_url() ),
 			],
 		]
 	);
@@ -88,10 +89,21 @@ function wallregi_wallet_epass_public_request( $path_with_query ) {
 
 	$code = (int) wp_remote_retrieve_response_code( $response );
 	if ( 200 !== $code ) {
+		$err_raw  = (string) wp_remote_retrieve_body( $response );
+		$err_body = json_decode( $err_raw, true );
+		$detail   = '';
+		if ( is_array( $err_body ) && isset( $err_body['message'] ) && is_string( $err_body['message'] ) ) {
+			$detail = sanitize_text_field( $err_body['message'] );
+		}
 		return new WP_Error(
 			'wallregi_epass_http',
-			__( 'The ePasscard API returned an error. Please try again later.', 'wallet-ready-gift-cards-for-woocommerce' ),
-			[ 'status' => $code ]
+			sprintf(
+				/* translators: 1: HTTP status code, 2: message from ePasscard (may be empty). */
+				__( 'The ePasscard API returned an error (HTTP %1$d). %2$s', 'wallet-ready-gift-cards-for-woocommerce' ),
+				$code,
+				$detail
+			),
+			[ 'status' => $code, 'body' => $err_raw ]
 		);
 	}
 
@@ -133,6 +145,7 @@ function wallregi_wallet_epass_public_request_json_post( $path, array $body ) {
 			'timeout' => 30,
 			'headers' => [
 				'X-Api-Key'     => $api_key,
+				'Origin'        => untrailingslashit( home_url() ),
 				'Content-Type'  => 'application/json',
 				'Accept'        => 'application/json',
 			],
@@ -192,6 +205,7 @@ function wallregi_wallet_epass_public_request_json_put( $path, array $body ) {
 			'timeout' => 30,
 			'headers' => [
 				'X-Api-Key'    => $api_key,
+				'Origin'       => untrailingslashit( home_url() ),
 				'Content-Type' => 'application/json',
 				'Accept'       => 'application/json',
 			],

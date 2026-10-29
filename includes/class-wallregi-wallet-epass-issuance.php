@@ -20,6 +20,8 @@ function wallregi_wallet_epass_issuance_init() {
 	add_action( 'wallregi_epass_generate_button', 'wallregi_epass_render_dashboard_wallet_button', 10, 2 );
 	add_action( 'wallregi_giftcard_updated_by_admin', 'wallregi_epass_on_giftcard_updated_by_admin', 25, 2 );
 	add_action( 'wallregi_giftcard_balance_changed', 'wallregi_epass_on_giftcard_balance_changed', 25, 2 );
+	add_filter( 'wallregi_wallet_pass_recovery_attempt', 'wallregi_epass_pass_recovery_attempt', 10, 4 );
+	add_filter( 'wallregi_wallet_pass_expected', 'wallregi_epass_pass_expected', 10, 3 );
 }
 
 /**
@@ -449,6 +451,31 @@ function wallregi_epass_try_issue_pass_for_giftcard( $giftcard_id, $context = nu
 		return false;
 	}
 
+	// One pass per card: only one request at a time may create it (checkout, scheduled retry, admin button).
+	if ( function_exists( 'wallregi_wallet_pass_lock' ) && ! wallregi_wallet_pass_lock( $giftcard_id ) ) {
+		return new WP_Error(
+			'wallregi_wallet_pass_busy',
+			__( 'A wallet pass is already being created for this gift card. Please wait a moment and refresh.', 'wallet-ready-gift-cards-for-woocommerce' )
+		);
+	}
+
+	try {
+		return wallregi_epass_issue_pass_for_giftcard_locked( $giftcard_id, $context );
+	} finally {
+		if ( function_exists( 'wallregi_wallet_pass_unlock' ) ) {
+			wallregi_wallet_pass_unlock( $giftcard_id );
+		}
+	}
+}
+
+/**
+ * Create the pass while the card's pass lock is held. Use wallregi_epass_try_issue_pass_for_giftcard() instead.
+ *
+ * @param int                              $giftcard_id wx_gift_cards.id.
+ * @param array<string, mixed>|string|null $context      See wallregi_epass_try_issue_pass_for_giftcard().
+ * @return true|\WP_Error|false
+ */
+function wallregi_epass_issue_pass_for_giftcard_locked( $giftcard_id, $context = null ) {
 	if ( ! function_exists( 'wallregi_wallet_epass_create_single_pass' ) ) {
 		$api = WALLREGI_PLUGIN_DIR . 'includes/class-wallregi-wallet-epass-public-api.php';
 		if ( file_exists( $api ) ) {
@@ -569,6 +596,62 @@ function wallregi_epass_try_issue_pass_for_giftcard( $giftcard_id, $context = nu
 	do_action( 'wallregi_epass_pass_issued', $giftcard_id, $result, $row );
 
 	return true;
+}
+
+/**
+ * Whether ePasscard will create a pass for this card automatically (template set and fields mapped).
+ *
+ * @param bool                 $expected Value so far.
+ * @param array<string, mixed> $row      Gift card row.
+ * @param string               $provider Wallet provider slug.
+ * @return bool
+ */
+function wallregi_epass_pass_expected( $expected, $row, $provider ) {
+	if ( 'epasscard' !== $provider || ! is_array( $row ) ) {
+		return $expected;
+	}
+	if ( ! function_exists( 'wallregi_wallet_get_effective_epass_pass_config' ) ) {
+		$gf = WALLREGI_PLUGIN_DIR . 'includes/class-wallregi-wallet-epass-global-settings.php';
+		if ( file_exists( $gf ) ) {
+			require_once $gf;
+		}
+	}
+	if ( ! function_exists( 'wallregi_wallet_get_effective_epass_pass_config' ) || ! function_exists( 'wallregi_wallet_epass_sanitize_template_uid' ) ) {
+		return false;
+	}
+
+	// Same conditions as automatic issuance in wallregi_epass_issue_pass_for_giftcard_locked().
+	$config = wallregi_wallet_get_effective_epass_pass_config( isset( $row['product_id'] ) ? absint( $row['product_id'] ) : 0 );
+	if ( empty( $config['template_uid'] ) || false === wallregi_wallet_epass_sanitize_template_uid( (string) $config['template_uid'] ) ) {
+		return false;
+	}
+
+	return ! empty( wallregi_epass_build_additional_fields_payload( $config, $row ) );
+}
+
+/**
+ * Scheduled retry for a card whose ePasscard pass is missing (see wallregi-wallet-pass-recovery.php).
+ *
+ * @param true|false|WP_Error|null $result      Result from an earlier handler.
+ * @param int                      $giftcard_id Gift card row ID.
+ * @param string                   $provider    Wallet provider slug.
+ * @param int                      $attempt     Attempt number.
+ * @return true|false|WP_Error|null
+ */
+function wallregi_epass_pass_recovery_attempt( $result, $giftcard_id, $provider, $attempt ) {
+	if ( 'epasscard' !== $provider || null !== $result ) {
+		return $result;
+	}
+
+	// The card's own record decides: no pass saved means no pass was made, so it is safe to create one
+	// (under the card's pass lock, after re-reading the row).
+	return wallregi_epass_try_issue_pass_for_giftcard(
+		$giftcard_id,
+		[
+			'source'  => 'pass_recovery',
+			'attempt' => absint( $attempt ),
+		]
+	);
 }
 
 wallregi_wallet_epass_issuance_init();

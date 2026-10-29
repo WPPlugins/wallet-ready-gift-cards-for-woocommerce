@@ -17,6 +17,11 @@
 		);
 	}
 
+	function failMessage(xhr) {
+		var j = xhr && xhr.responseJSON;
+		return j && j.data && j.data.message ? j.data.message : wallregiGlobalWalletEpass.strings.loadFailed;
+	}
+
 	function esc(s) {
 		return $('<div></div>').text(String(s == null ? '' : s)).html();
 	}
@@ -85,8 +90,8 @@
 				renderMappingRows(fields, mappingPreserve || {});
 				$st.text('');
 			})
-			.fail(function () {
-				$st.text(wallregiGlobalWalletEpass.strings.loadFailed);
+			.fail(function (xhr) {
+				$st.text(failMessage(xhr));
 			});
 	}
 
@@ -207,8 +212,8 @@
 					$st.text('');
 				}
 			})
-			.fail(function () {
-				$st.text(wallregiGlobalWalletEpass.strings.loadFailed);
+			.fail(function (xhr) {
+				$st.text(failMessage(xhr));
 			});
 
 		$sel.on('change', function () {

@@ -180,6 +180,11 @@ figure.wallregi_card__header.image_box > .wallregi_image_thumb {
     min-height: 50px;
 }
 
+/* Keep the line breaks the shopper types in the gift message (the preview text is set with jQuery .text()). */
+.wallregi_preview__mgs {
+    white-space: pre-line;
+}
+
 /* Card Logo — inside wallregi_giftcard__card, before card header */
 .wallregi_card__logo {
     padding: 15px 10px;

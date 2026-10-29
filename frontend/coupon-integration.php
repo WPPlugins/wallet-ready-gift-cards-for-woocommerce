@@ -34,6 +34,34 @@ if ( ! function_exists( 'wallregi_is_wc_cart_checkout_block_template' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wallregi_giftcard_apply_field_is_enabled' ) ) {
+	/**
+	 * Whether the "Have a gift card code?" apply field is shown on the cart or checkout page
+	 * (General settings → Essential options). A missing value counts as enabled, so existing stores keep the field.
+	 * Only the field is hidden: applied gift cards, QR links and the apply endpoints keep working.
+	 *
+	 * @param string $context 'cart' or 'checkout'.
+	 * @return bool
+	 */
+	function wallregi_giftcard_apply_field_is_enabled( $context ) {
+		$context  = 'checkout' === $context ? 'checkout' : 'cart';
+		$settings = get_option( 'wallregi_settings', [] );
+		if ( ! is_array( $settings ) ) {
+			$settings = [];
+		}
+		$value   = isset( $settings[ 'giftcard_apply_field_' . $context ] ) ? (string) $settings[ 'giftcard_apply_field_' . $context ] : '';
+		$enabled = '' === $value || 'yes' === $value;
+
+		/**
+		 * Filter whether the gift card apply field is shown.
+		 *
+		 * @param bool   $enabled Whether the field is shown.
+		 * @param string $context 'cart' or 'checkout'.
+		 */
+		return (bool) apply_filters( 'wallregi_giftcard_apply_field_enabled', $enabled, $context );
+	}
+}
+
 if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
 
     class WALLREGI_GiftCard_Coupon_Integration {
@@ -104,10 +132,32 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
             if ( function_exists( 'wallregi_is_wc_cart_checkout_block_template' ) && wallregi_is_wc_cart_checkout_block_template() ) {
                 return;
             }
+
+            $current_action = current_action();
+            if ( 'woocommerce_before_cart' === $current_action ) {
+                $field_context = 'cart';
+            } elseif ( 'woocommerce_before_checkout_form' === $current_action ) {
+                $field_context = 'checkout';
+            } else {
+                $field_context = ( function_exists( 'is_checkout' ) && is_checkout() ) ? 'checkout' : 'cart';
+            }
+            $show_apply_field = wallregi_giftcard_apply_field_is_enabled( $field_context );
+
+            // A QR/link code waiting for the buyer to choose an amount is applied by the cart script through this
+            // form, so keep the form (hidden) on the page even when the field is turned off.
+            $pending_query_code = ( function_exists( 'WC' ) && WC()->session ) ? WC()->session->get( 'wallregi_pending_giftcard_apply_from_query', '' ) : '';
+            $has_pending_query  = is_string( $pending_query_code ) && '' !== trim( $pending_query_code );
+
+            if ( $show_apply_field ) :
             ?>
             <div class="woocommerce-info" id="wallregi_giftcard_notice">
                 <a href="javascript:void(0)" id="wallregi_toggle_form"><?php esc_html_e( 'Have a gift card code? Use it here', 'wallet-ready-gift-cards-for-woocommerce' ); ?></a>
             </div>
+            <?php endif; ?>
+            <?php if ( $show_apply_field || $has_pending_query ) : ?>
+            <?php if ( ! $show_apply_field ) : ?>
+            <div class="wallregi-giftcard-pending-apply" style="display:none;">
+            <?php endif; ?>
 
             <form method="POST" id="wallregi_giftcard_coupon_form" class="wallregi_coupon_form" style="display:none; margin-top:10px;">
                 <?php wp_nonce_field( 'wallregi_apply_coupon_nonce', 'security' ); ?>
@@ -119,6 +169,10 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                 </div>
                 <div id="wallregi_error_message" style="margin-top: 10px;"></div>
             </form>
+            <?php if ( ! $show_apply_field ) : ?>
+            </div>
+            <?php endif; ?>
+            <?php endif; ?>
             <?php if ( apply_filters( 'wallregi_is_buyer_giftcard_redeem_amount_ui_enabled', false ) ) : ?>
             <div id="wallregi_redeem_amount_modal" class="wallregi-redeem-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="wallregi_redeem_modal_title">
                 <div class="wallregi-redeem-modal__backdrop"></div>

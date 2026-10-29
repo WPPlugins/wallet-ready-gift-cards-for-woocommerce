@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function wallregi_register_welcome_page() {
     add_submenu_page(
         null,
-        __( 'GiftRocket', 'wallet-ready-gift-cards-for-woocommerce' ),
+        __( 'GiftRocketWP', 'wallet-ready-gift-cards-for-woocommerce' ),
         __( 'Welcome', 'wallet-ready-gift-cards-for-woocommerce' ),
         function_exists( 'wallregi_admin_capability' ) ? wallregi_admin_capability() : 'manage_options',
         'wallregi-welcome',
@@ -24,7 +24,7 @@ function wallregi_set_welcome_page_title() {
     if ( 'wallregi-welcome' === $page ) {
         global $title;
         if ( empty( $title ) ) {
-            $title = __( 'GiftRocket Welcome', 'wallet-ready-gift-cards-for-woocommerce' );
+            $title = __( 'GiftRocketWP Welcome', 'wallet-ready-gift-cards-for-woocommerce' );
         }
     }
 }
@@ -93,7 +93,7 @@ function wallregi_welcome_content() {
     <div class=" wallregi-welcome">
 
         <div class="wallregi-header">
-            <h1 style="color: #ffffff">🎉 <?php esc_html_e('Welcome to GiftRocket for WooCommerce!', 'wallet-ready-gift-cards-for-woocommerce'); ?></h1>
+            <h1 style="color: #ffffff">🎉 <?php esc_html_e('Welcome to GiftRocketWP for WooCommerce!', 'wallet-ready-gift-cards-for-woocommerce'); ?></h1>
             <p><?php esc_html_e('Your plugin has been successfully activated!', 'wallet-ready-gift-cards-for-woocommerce'); ?></p>
         </div>
 

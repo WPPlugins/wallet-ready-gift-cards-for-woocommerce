@@ -91,7 +91,7 @@ if (!function_exists('wallregi_sanitize_css_declaration_block')) {
  * @param string $wallregi_pdf_footer_border_css
  * @param string $wallregi_pdf_footer_padding_css
  * @param string $wallregi_pdf_footer_margin_css
- * @param string $wallregi_pdf_scannable_code_type none|barcode|qr|pdf417 — .pdf_preview_mgs height: none 400px, barcode 350px, pdf417 310px, qr 270px.
+ * @param string $wallregi_pdf_scannable_code_type none|barcode|qr|pdf417|barcode_qr (qr_pass / barcode_qr_pass use the qr / barcode_qr layout) — .pdf_preview_mgs height: none 400px, barcode 350px, pdf417 310px, qr 270px.
  *
  * @return string
  */
@@ -138,6 +138,10 @@ function wallregi_get_giftcard_pdf_inline_css(
     $wallregi_pdf_footer_margin_css = wallregi_sanitize_css_declaration_block($wallregi_pdf_footer_margin_css);
 
     $wallregi_pdf_scannable_code_type = sanitize_text_field((string) $wallregi_pdf_scannable_code_type);
+    // Wallet pass options (qr_pass, barcode_qr_pass) use the same layout as qr / barcode_qr.
+    if (function_exists('wallregi_pdf_scannable_layout_type')) {
+        $wallregi_pdf_scannable_code_type = wallregi_pdf_scannable_layout_type($wallregi_pdf_scannable_code_type);
+    }
     if ('qr' === $wallregi_pdf_scannable_code_type) {
         $pdf_preview_mgs_height_px = 270;
     } elseif ('barcode' === $wallregi_pdf_scannable_code_type) {
@@ -674,7 +678,8 @@ function wallregi_generate_giftcard_pdf($giftcode, $attach_pdf = null)
     $safe_heading = esc_html($giftcard_heading);
     $safe_gift_code = esc_html($gift_code);
     $safe_expiry_date = esc_html($wallregi_expiry_date);
-    $safe_message = esc_html($giftcard_message);
+    // Keep the line breaks the shopper typed (escaped first, then <br>).
+    $safe_message = nl2br(esc_html($giftcard_message));
     $safe_short_description = esc_html($short_description);
 
     $image = '<img src="' . $safe_image_url . '" alt="' . esc_attr__('Gift card image', 'wallet-ready-gift-cards-for-woocommerce') . '" style="max-height: 400px;"/>';
@@ -716,6 +721,13 @@ function wallregi_generate_giftcard_pdf($giftcode, $attach_pdf = null)
         if ('' !== $bc_uri) {
             $wallregi_pdf_scannable_html = '<div class="wallregi-pdf-scannable wallregi-pdf-scannable--barcode"><img src="' . esc_attr($bc_uri) . '" alt="' . esc_attr__('Gift card barcode', 'wallet-ready-gift-cards-for-woocommerce') . '" /></div>';
         }
+    } elseif ('qr_pass' === $pdf_scannable_code_type) {
+        // Wallet pass link (ePasscard / GiftToWallet); falls back to the apply link while the card has no pass.
+        $apply_url = wallregi_giftcard_pdf_pass_qr_target_url($gift_code, $giftcard_data);
+        $qr_uri = wallregi_giftcard_pdf_qrcode_data_uri($apply_url);
+        if ('' !== $qr_uri) {
+            $wallregi_pdf_scannable_html = '<div class="wallregi-pdf-scannable wallregi-pdf-scannable--qr"><img src="' . esc_attr($qr_uri) . '" width="120" height="120" alt="' . esc_attr__('Wallet pass QR code', 'wallet-ready-gift-cards-for-woocommerce') . '" /></div>';
+        }
     } elseif ('qr' === $pdf_scannable_code_type) {
         $apply_url = '';
         if (!empty($giftcard_data->epass_data) && is_string($giftcard_data->epass_data)) {
@@ -745,19 +757,24 @@ function wallregi_generate_giftcard_pdf($giftcode, $attach_pdf = null)
         if ('' !== $pdf417_uri) {
             $wallregi_pdf_scannable_html = '<div class="wallregi-pdf-scannable wallregi-pdf-scannable--pdf417"><img src="' . esc_attr($pdf417_uri) . '" alt="' . esc_attr__('Gift card PDF417', 'wallet-ready-gift-cards-for-woocommerce') . '" /></div>';
         }
-    } elseif ('barcode_qr' === $pdf_scannable_code_type) {
+    } elseif ('barcode_qr' === $pdf_scannable_code_type || 'barcode_qr_pass' === $pdf_scannable_code_type) {
         $bc_uri = wallregi_giftcard_pdf_barcode_data_uri($gift_code, $pdf_barcode_symbology);
-        $apply_url = '';
-        if (!empty($giftcard_data->epass_data) && is_string($giftcard_data->epass_data)) {
-            $wallregi_epass_decoded = json_decode($giftcard_data->epass_data, true);
-            if (is_array($wallregi_epass_decoded) && !empty($wallregi_epass_decoded['passLink'])) {
-                $apply_url = trim((string) $wallregi_epass_decoded['passLink']);
+        if ('barcode_qr_pass' === $pdf_scannable_code_type) {
+            // Wallet pass link (ePasscard / GiftToWallet); falls back to the apply link while the card has no pass.
+            $apply_url = wallregi_giftcard_pdf_pass_qr_target_url($gift_code, $giftcard_data);
+        } else {
+            $apply_url = '';
+            if (!empty($giftcard_data->epass_data) && is_string($giftcard_data->epass_data)) {
+                $wallregi_epass_decoded = json_decode($giftcard_data->epass_data, true);
+                if (is_array($wallregi_epass_decoded) && !empty($wallregi_epass_decoded['passLink'])) {
+                    $apply_url = trim((string) $wallregi_epass_decoded['passLink']);
+                }
             }
+            if ('' === $apply_url) {
+                $apply_url = wallregi_giftcard_get_apply_checkout_url($gift_code);
+            }
+            $apply_url = apply_filters('wallregi_giftcard_pdf_qr_target_url', $apply_url, $gift_code, $giftcard_data);
         }
-        if ('' === $apply_url) {
-            $apply_url = wallregi_giftcard_get_apply_checkout_url($gift_code);
-        }
-        $apply_url = apply_filters('wallregi_giftcard_pdf_qr_target_url', $apply_url, $gift_code, $giftcard_data);
         $qr_uri = wallregi_giftcard_pdf_qrcode_data_uri($apply_url);
         if ('' !== $bc_uri || '' !== $qr_uri) {
             $wallregi_pdf_scannable_html = '<div class="wallregi-preview-scannable wallregi-preview-scannable--both" style="text-align: center; margin-top: 12px; margin-bottom: 8px;">';

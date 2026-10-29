@@ -85,8 +85,9 @@
 				renderMappingRows(fields, mappingPreserve || {});
 				$st.text('');
 			})
-			.fail(function () {
-				$st.text(wallregiEpassProduct.strings.loadFailed);
+			.fail(function (xhr) {
+				var j = xhr && xhr.responseJSON;
+				$st.text(j && j.data && j.data.message ? j.data.message : wallregiEpassProduct.strings.loadFailed);
 			});
 	}
 
@@ -174,8 +175,9 @@
 					$st.text('');
 				}
 			})
-			.fail(function () {
-				$st.text(wallregiEpassProduct.strings.loadFailed);
+			.fail(function (xhr) {
+				var j = xhr && xhr.responseJSON;
+				$st.text(j && j.data && j.data.message ? j.data.message : wallregiEpassProduct.strings.loadFailed);
 			});
 
 		$sel.on('change', function () {

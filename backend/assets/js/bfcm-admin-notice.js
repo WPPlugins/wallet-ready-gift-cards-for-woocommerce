@@ -1,5 +1,5 @@
 /**
- * Gift Rocket — Halloween Deal Admin Notice
+ * GiftRocketWP — Halloween Deal Admin Notice
  */
 jQuery(document).ready(function ($) {
     'use strict';

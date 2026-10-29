@@ -1,5 +1,5 @@
 /**
- * GiftRocket recipient phone input: country code selector (intl-tel-input) wrapper.
+ * GiftRocketWP recipient phone input: country code selector (intl-tel-input) wrapper.
  *
  * Exposes window.WallregiPhone used by the storefront form (incl. cloned cards when the
  * gift card quantity changes), the cart/checkout edit modal and the admin gift card form.

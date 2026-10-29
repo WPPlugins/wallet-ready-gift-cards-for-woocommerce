@@ -73,6 +73,7 @@ class WALLREGI_Initialize_Giftcard_Class {
             'includes/class-wallregi-wallet-epass-global-settings.php',
             'includes/class-wallregi-wallet-epass-product-admin.php',
             'includes/class-wallregi-wallet-epass-issuance.php',
+            'includes/wallregi-wallet-pass-recovery.php',
             'backend/backend.php',
             'frontend/frontend.php',
             'frontend/coupon-integration.php',

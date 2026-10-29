@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Internationalization (i18n) for GiftRocket (free plugin).
+ * Internationalization (i18n) for GiftRocketWP (free plugin).
  *
  * @package Wallet_Ready_Gift_Cards_For_WooCommerce
  */

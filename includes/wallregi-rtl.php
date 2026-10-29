@@ -1,6 +1,6 @@
 <?php
 /**
- * Right-to-left (RTL) stylesheet support for GiftRocket.
+ * Right-to-left (RTL) stylesheet support for GiftRocketWP.
  *
  * @package Wallet_Ready_Gift_Cards_For_WooCommerce
  */
@@ -112,7 +112,7 @@ function wallregi_pro_register_rtl_handles() {
 }
 
 /**
- * Whether GiftRocket should use RTL layout (UI, PDF, email).
+ * Whether GiftRocketWP should use RTL layout (UI, PDF, email).
  *
  * @return bool
  */

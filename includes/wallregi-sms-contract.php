@@ -2,7 +2,7 @@
 /**
  * SMS extension contract — hooks and helpers (free plugin).
  *
- * The GiftRocket SMS add-on (`wallet-ready-gift-cards-sms`) implements delivery
+ * The GiftRocketWP SMS add-on (`wallet-ready-gift-cards-sms`) implements delivery
  * without changing default email-only behaviour when the extension is inactive.
  *
  * @package Wallet_Ready_Gift_Cards
@@ -25,7 +25,7 @@ const WALLREGI_DELIVERY_CHANNEL_BOTH = 'both';
 const WALLREGI_DELIVERY_CHANNEL_NONE = 'none';
 
 /**
- * Whether the GiftRocket SMS extension is loaded.
+ * Whether the GiftRocketWP SMS extension is loaded.
  *
  * @return bool
  */
@@ -396,7 +396,7 @@ function wallregi_sanitize_giftcard_phone( $raw ) {
 /**
  * SMS status label (mirrors email_status).
  *
- * @param int|string $status 0 pending, 1 sent, 2 failed.
+ * @param int|string $status 0 pending, 1 sent, 2 failed, 3 sending, 4 waiting for wallet pass.
  * @return string
  */
 function wallregi_giftcard_sms_status_label( $status ) {
@@ -407,6 +407,8 @@ function wallregi_giftcard_sms_status_label( $status ) {
 			return __( 'Failed', 'wallet-ready-gift-cards-for-woocommerce' );
 		case 3:
 			return __( 'Sending', 'wallet-ready-gift-cards-for-woocommerce' );
+		case 4:
+			return __( 'Waiting for wallet pass', 'wallet-ready-gift-cards-for-woocommerce' );
 		default:
 			return __( 'Pending', 'wallet-ready-gift-cards-for-woocommerce' );
 	}
@@ -834,6 +836,11 @@ add_filter( 'wallregi_frontend_ajax_object', 'wallregi_localize_cart_edit_delive
  * @return void
  */
 function wallregi_enqueue_cart_edit_delivery_styles() {
+	// WooCommerce may be inactive while this file is loaded; its conditional tags would be undefined.
+	if ( ! function_exists( 'is_cart' ) || ! function_exists( 'is_checkout' ) ) {
+		return;
+	}
+
 	if ( ! is_cart() && ! is_checkout() ) {
 		return;
 	}

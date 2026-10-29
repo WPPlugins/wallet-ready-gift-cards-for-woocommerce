@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** @var string[] Core (free) plugin capabilities — marketing / overview only. */
 $wallregi_features = [
 	__( 'Dedicated Gift Card product type for WooCommerce (catalog, product page, cart, orders, and PDFs)', 'wallet-ready-gift-cards-for-woocommerce' ),
-	__( 'GiftRocket admin: gift card dashboard, search and filters, manual issuance, and balance history tied to orders', 'wallet-ready-gift-cards-for-woocommerce' ),
+	__( 'GiftRocketWP admin: gift card dashboard, search and filters, manual issuance, and balance history tied to orders', 'wallet-ready-gift-cards-for-woocommerce' ),
 	__( 'PDF footer text (product short description)', 'wallet-ready-gift-cards-for-woocommerce' ),
 	__( 'Barcode, PDF417 & QR on downloadable PDFs (gift card number or apply-at-checkout link)', 'wallet-ready-gift-cards-for-woocommerce' ),
 	__( 'Optional Google & Apple Wallet passes via ePasscard (your API key; issuance, order & email links, dashboard tools, purchaser My Account when a pass exists)', 'wallet-ready-gift-cards-for-woocommerce' ),
@@ -60,7 +60,7 @@ $wallregi_pro_features_shipped = [
 	__( 'CSV import: up to 5,000 gift card rows per file (when Pro license is active; free tier 500 rows)', 'wallet-ready-gift-cards-for-woocommerce' ),
 	__( 'Outstanding balance / liability CSV export', 'wallet-ready-gift-cards-for-woocommerce' ),
 	__( 'WooCommerce REST API: gift card lookup & transactions (wc/v3/wallregi-giftcards/…)', 'wallet-ready-gift-cards-for-woocommerce' ),
-	__( 'AI writing assistant (your API key): choose OpenAI, OpenRouter, Google Gemini, or Anthropic under GiftRocket → AI', 'wallet-ready-gift-cards-for-woocommerce' ),
+	__( 'AI writing assistant (your API key): choose OpenAI, OpenRouter, Google Gemini, or Anthropic under GiftRocketWP → AI', 'wallet-ready-gift-cards-for-woocommerce' ),
 	__( 'AI for shoppers: optional greeting suggest, improve, and translate (occasion, tone, language; off by default; daily credit limits)', 'wallet-ready-gift-cards-for-woocommerce' ),
 	__( 'AI for staff: delivery email copy, expiry reminder templates, preset line generator, product heading/footer, manual gift card messages, and field translate', 'wallet-ready-gift-cards-for-woocommerce' ),
 	__( 'AI cost controls: separate storefront/admin credit pools, rate limits, encrypted keys, shopper-safe errors, and email alert near daily limit', 'wallet-ready-gift-cards-for-woocommerce' ),
@@ -72,7 +72,7 @@ $wallregi_pro_features_shipped = [
  * @var string[]
  */
 $wallregi_features_roadmap = [
-	__( 'Redemption Rewards (Pro, planned): promotional discount or free shipping when shoppers pay with a GiftRocket gift card — merchant-defined rules at checkout', 'wallet-ready-gift-cards-for-woocommerce' ),
+	__( 'Redemption Rewards (Pro, planned): promotional discount or free shipping when shoppers pay with a GiftRocketWP gift card — merchant-defined rules at checkout', 'wallet-ready-gift-cards-for-woocommerce' ),
 	__( 'Product Gifting (Pro, planned): let buyers purchase allowed WooCommerce products as a gift — recipient, personal message, scheduling, and ship-to-recipient / claim flows', 'wallet-ready-gift-cards-for-woocommerce' ),
 	__( 'Extended PDF & email designer polish (beyond current styling controls)', 'wallet-ready-gift-cards-for-woocommerce' ),
 	__( 'Curated card & PDF theme packs (pick a look without full CSS tweaking)', 'wallet-ready-gift-cards-for-woocommerce' ),
@@ -106,7 +106,7 @@ $wallregi_pro_plugin_active = is_plugin_active( 'wallet-ready-gift-cards-for-woo
 	<div class="wallregi_card_header">
 		<span class="wallregi_page_title"><?php esc_html_e( 'Free plugin: what is included', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
 		<p class="description" style="margin: 0.5rem 0 0; font-weight: normal;">
-			<?php esc_html_e( 'These capabilities ship with Wallet Ready Gift Cards for WooCommerce. Configure them from the WordPress admin under GiftRocket → Gift Cards (tabs for General, gift card form, PDF & email design, email delivery, extensions, and more).', 'wallet-ready-gift-cards-for-woocommerce' ); ?>
+			<?php esc_html_e( 'These capabilities ship with Wallet Ready Gift Cards for WooCommerce. Configure them from the WordPress admin under GiftRocketWP → Gift Cards (tabs for General, gift card form, PDF & email design, email delivery, extensions, and more).', 'wallet-ready-gift-cards-for-woocommerce' ); ?>
 		</p>
 	</div>
 	<div class="wallregi-features-grid">

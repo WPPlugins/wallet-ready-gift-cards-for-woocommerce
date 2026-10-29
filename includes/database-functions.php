@@ -138,7 +138,7 @@ function wallregi_giftcard_amount_sql($amount)
 /**
  * Human-readable label for wx_gift_cards.email_status.
  *
- * @param int|string $status 0 = pending, 1 = sent, 2 = failed.
+ * @param int|string $status 0 = pending, 1 = sent, 2 = failed, 3 = processing, 4 = waiting for wallet pass.
  * @return string
  */
 function wallregi_giftcard_email_status_label($status)
@@ -150,6 +150,8 @@ function wallregi_giftcard_email_status_label($status)
             return __('Failed', 'wallet-ready-gift-cards-for-woocommerce');
         case 3:
             return __('Processing', 'wallet-ready-gift-cards-for-woocommerce');
+        case 4:
+            return __('Waiting for wallet pass', 'wallet-ready-gift-cards-for-woocommerce');
         default:
             return __('Pending', 'wallet-ready-gift-cards-for-woocommerce');
     }
@@ -169,7 +171,7 @@ function wallregi_giftcard_email_status_badge_html($status)
         $class = 'status-email-sent';
     } elseif (2 === $status) {
         $class = 'status-email-failed';
-    } elseif (3 === $status) {
+    } elseif (3 === $status || 4 === $status) {
         $class = 'status-email-processing';
     }
 
@@ -194,7 +196,7 @@ function wallregi_giftcard_sms_status_badge_html($status)
         $class = 'status-sms-sent';
     } elseif (2 === $status) {
         $class = 'status-sms-failed';
-    } elseif (3 === $status) {
+    } elseif (3 === $status || 4 === $status) {
         $class = 'status-sms-processing';
     }
 
@@ -247,9 +249,9 @@ function wallregi_giftcard_scheduled_delivery_status_where_sql($filter)
         case 'pending':
         default:
             return "(
-                ( {$channel_expr} = 'email' AND `email_status` = 0 )
-                OR ( {$channel_expr} = 'sms' AND `sms_status` = 0 )
-                OR ( {$channel_expr} = 'both' AND ( `email_status` = 0 OR `sms_status` = 0 ) )
+                ( {$channel_expr} = 'email' AND `email_status` IN ( 0, 4 ) )
+                OR ( {$channel_expr} = 'sms' AND `sms_status` IN ( 0, 4 ) )
+                OR ( {$channel_expr} = 'both' AND ( `email_status` IN ( 0, 4 ) OR `sms_status` IN ( 0, 4 ) ) )
             )";
     }
 }
@@ -277,31 +279,101 @@ function wallregi_format_giftcard_admin_datetime($mysql_datetime)
     return $formatted;
 }
 
+/**
+ * Parse a date string with an exact format in the given timezone.
+ *
+ * @param string       $format Format for DateTime::createFromFormat().
+ * @param string       $value  Date string.
+ * @param DateTimeZone $tz     Timezone used when the string has no offset.
+ * @return DateTime|null Null when the string does not match the format exactly.
+ */
+function wallregi_parse_datetime_exact($format, $value, $tz)
+{
+    $dt = DateTime::createFromFormat('!' . $format, $value, $tz);
+    if (false === $dt) {
+        return null;
+    }
+    $errors = DateTime::getLastErrors();
+    if (is_array($errors) && (!empty($errors['warning_count']) || !empty($errors['error_count']))) {
+        return null;
+    }
+    return $dt;
+}
+
+/**
+ * Normalize a gift card "Send at" value to a MySQL datetime in the site timezone.
+ *
+ * Accepted, in order:
+ * 1. Empty: "send now" (current site time).
+ * 2. ISO 8601 with an explicit offset or Z (what the date picker sends).
+ * 3. MySQL / ISO 8601 without an offset, and the picker's own "Y-m-d h:i AM" text, read in the site timezone.
+ * 4. The site's date + time display format, stored by versions before 1.1.5 (keeps old carts and orders working).
+ * Anything else falls back to "send now" instead of guessing.
+ *
+ * @param mixed $raw Raw value.
+ * @return string MySQL datetime (Y-m-d H:i:s) in the site timezone.
+ */
 function wallregi_normalize_giftcard_preferred_datetime($raw)
 {
     $raw = is_string($raw) ? trim($raw) : '';
     if ('' === $raw) {
         return current_time('mysql');
     }
-    $sanitized = sanitize_text_field($raw);
-    try {
-        $tz = function_exists('wp_timezone') ? wp_timezone() : new DateTimeZone('UTC');
-        $has_tz_indicator = preg_match('/(Z|[+-]\d{2}:?\d{2})$/i', $sanitized) || preg_match('/T.*\d/i', $sanitized);
-        if ($has_tz_indicator) {
-            $dt = new DateTime($sanitized);
+
+    $value = sanitize_text_field($raw);
+    $tz    = function_exists('wp_timezone') ? wp_timezone() : new DateTimeZone('UTC');
+
+    // 2. ISO 8601 with an explicit offset or Z, e.g. 2026-10-20T15:30:00+06:00.
+    if (preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/i', $value)) {
+        try {
+            $dt = new DateTime($value);
             $dt->setTimezone($tz);
             return $dt->format('Y-m-d H:i:s');
-        } else {
-            $dt = new DateTime($sanitized, $tz);
-            return $dt->format('Y-m-d H:i:s');
-        }
-    } catch (Exception $e) {
-        $ts = strtotime($sanitized);
-        if (false === $ts || $ts < 86400) {
+        } catch (Exception $e) {
             return current_time('mysql');
         }
-        return wp_date('Y-m-d H:i:s', $ts);
     }
+
+    // 3. Unambiguous formats without an offset, read in the site timezone.
+    $formats = array('Y-m-d H:i:s', 'Y-m-d H:i', 'Y-m-d\TH:i:s', 'Y-m-d\TH:i', 'Y-m-d h:i A', 'Y-m-d g:i A', 'Y-m-d');
+    foreach ($formats as $format) {
+        $dt = wallregi_parse_datetime_exact($format, $value, $tz);
+        if ($dt) {
+            return $dt->format('Y-m-d H:i:s');
+        }
+    }
+
+    // 4. Legacy: the site's own display format (date_format + time_format).
+    $date_format = (string) get_option('date_format', 'F j, Y');
+    $time_format = (string) get_option('time_format', 'g:i a');
+    foreach (array($date_format . ' ' . $time_format, $date_format) as $format) {
+        $dt = wallregi_parse_datetime_exact($format, $value, $tz);
+        if ($dt) {
+            return $dt->format('Y-m-d H:i:s');
+        }
+    }
+
+    return current_time('mysql');
+}
+
+/**
+ * Text shown in the cart and checkout for a gift card's "Send at" value.
+ *
+ * @param mixed $raw Stored value (empty means "send now").
+ * @return string
+ */
+function wallregi_format_giftcard_schedule_for_display($raw)
+{
+    $raw = is_string($raw) ? trim($raw) : '';
+    if ('' === $raw) {
+        return __('Immediately after payment', 'wallet-ready-gift-cards-for-woocommerce');
+    }
+
+    $mysql  = wallregi_normalize_giftcard_preferred_datetime($raw);
+    $format = get_option('date_format') . ' ' . get_option('time_format');
+    $text   = mysql2date($format, $mysql);
+
+    return (false === $text || '' === $text) ? $raw : $text;
 }
 
 /**

@@ -4,6 +4,19 @@ if (!defined('ABSPATH')) {
     exit;  // Prevent direct access
 }
 
+if (!function_exists('wallregi_giftcard_bonus_supported')) {
+    /**
+     * Whether card issuance supports a bonus value on top of the amount paid
+     * (the `wallregi_issue_giftcard_bonus_amount` filter). Lets add-ons check before offering bonuses.
+     *
+     * @return bool
+     */
+    function wallregi_giftcard_bonus_supported()
+    {
+        return true;
+    }
+}
+
 if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
     class WALLREGI_Gift_Card_Frontend
     {
@@ -458,15 +471,6 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
 
                 $wallregi_settings = wp_parse_args($wallregi_settings, $wallregi_defaults);
 
-                // Get date format from WordPress settings
-                $date_format = get_option('date_format');  // Default: 'F j, Y' (August 15, 2023)
-
-                // Get time format from WordPress settings
-                $time_format = get_option('time_format');  // Default: 'g:i a' (2:30 pm)
-
-                // Get combined format (if needed)
-                $datetime_format = $date_format . ' ' . $time_format;
-                $current_datetime = current_time($datetime_format);
                 // Gift card fields
                 $checkout_rcv = isset($giftcard['checkout_receiver_source']) ? $giftcard['checkout_receiver_source'] : '';
                 if (in_array($checkout_rcv, array('billing', 'shipping'), true)) {
@@ -502,9 +506,14 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                             );
                         }
                     }
-                    $item_data[] = array('name' => __('Greeting/Message', 'wallet-ready-gift-cards-for-woocommerce'), 'value' => $giftcard['receiver_message'] ?? '');
+                    $item_data[] = array(
+                        'name'    => __('Greeting/Message', 'wallet-ready-gift-cards-for-woocommerce'),
+                        'value'   => $giftcard['receiver_message'] ?? '',
+                        // Keep the shopper's line breaks in the cart and checkout.
+                        'display' => nl2br(esc_html((string) ($giftcard['receiver_message'] ?? ''))),
+                    );
                     $item_data[] = array('name' => __('Sender Name', 'wallet-ready-gift-cards-for-woocommerce'), 'value' => $giftcard['sender_name'] ?? '');
-                    $item_data[] = array('name' => esc_html($wallregi_settings['datepicker_label']), 'value' => $giftcard['email_schedule'] ?? $current_datetime);
+                    $item_data[] = array('name' => esc_html($wallregi_settings['datepicker_label']), 'value' => wallregi_format_giftcard_schedule_for_display($giftcard['email_schedule'] ?? ''));
                 }
 
                 // Show classic PHP edit row only on shortcode cart/checkout (hide on block cart, block checkout, and Store API: Blocks JS injects .wallregi-block-cart-item-edit-button).
@@ -1020,19 +1029,11 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
             }
 
             $processed_giftcards = [];
-            // Get date format from WordPress settings
-            $date_format = get_option('date_format');  // Default: 'F j, Y' (August 15, 2023)
-
-            // Get time format from WordPress settings
-            $time_format = get_option('time_format');  // Default: 'g:i a' (2:30 pm)
-
-            // Get combined format (if needed)
-            $datetime_format = $date_format . ' ' . $time_format;
-
-            $current_datetime = current_time($datetime_format);
             // Example: process each gift card entry
             foreach ($giftcards as $giftcard) {
-                $schedule_datetime = !empty($giftcard['emailSchedule']) ? sanitize_text_field($giftcard['emailSchedule']) : $current_datetime;
+                // Empty "Send at" means "send as soon as the order is paid". Never store the site's display
+                // format here: it is ambiguous (d/m/Y vs m/d/Y) and was misread as a timezone (the "t" in "October").
+                $schedule_datetime = (!empty($giftcard['emailSchedule']) && is_string($giftcard['emailSchedule'])) ? sanitize_text_field($giftcard['emailSchedule']) : '';
                 $receiver_name = sanitize_text_field($giftcard['receiverName'] ?? '');
                 $receiver_email = sanitize_email($giftcard['receiverEmail'] ?? '');
                 $receiver_message = sanitize_textarea_field($giftcard['receiverMessage'] ?? '');
@@ -1411,6 +1412,10 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                     $label = isset($custom_labels[$meta->key]) ? $custom_labels[$meta->key] : $meta->display_key;
                     $label = apply_filters('woocommerce_order_item_display_meta_key', $label, $meta, $item); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter.
                     $wallregi_value = wp_kses_post(trim($meta->display_value));
+                    if ('giftcard_message' === $meta->key) {
+                        // Keep the shopper's line breaks in order details, the thank-you page and emails.
+                        $wallregi_value = nl2br(esc_html(trim((string) $meta->value)));
+                    }
 
                     if (filter_var($wallregi_value, FILTER_VALIDATE_URL)) {
                         $wallregi_value = '<a href="' . esc_url($wallregi_value) . '">' . esc_url($wallregi_value) . '</a>';
@@ -1498,6 +1503,21 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                         );
                         continue;
                     }
+
+                    // Optional bonus value on top of what was paid (e.g. "pay 10.000, get 10.500"), added by an
+                    // extension such as Pro. It is 0 by default, so the card value stays exactly what was paid.
+                    $paid_amount  = $initial_amount;
+                    $bonus_amount = wallregi_round_giftcard_amount(apply_filters(
+                        'wallregi_issue_giftcard_bonus_amount',
+                        0,
+                        $paid_amount,
+                        $face_value,
+                        $item,
+                        $order
+                    ));
+                    if ($bonus_amount > 0) {
+                        $initial_amount = wallregi_round_giftcard_amount($paid_amount + $bonus_amount);
+                    }
                     $current_amount = $initial_amount;
 
                     // Email schedule (preferred_date_time): never persist epoch or invalid values.
@@ -1579,7 +1599,7 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                     // phpcs:ignore
                     $transaction_table_array = [
                         'giftcard_id' => $giftcard_id,
-                        'amount' => $current_amount,
+                        'amount' => $paid_amount,
                         'order_id' => $order_id,
                         'created_by' => get_current_user_id(),
                         'reconciled' => 0,
@@ -1595,9 +1615,41 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                         continue;
                     }
 
+                    if ($bonus_amount > 0) {
+                        // The bonus gets its own ledger row, so reports can tell money received from bonus value.
+                        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom transaction table.
+                        $wpdb->insert(
+                            $wallregi_transaction_table,
+                            [
+                                'giftcard_id' => $giftcard_id,
+                                'amount' => $bonus_amount,
+                                'order_id' => $order_id,
+                                'created_by' => get_current_user_id(),
+                                'reconciled' => 0,
+                                'message' => 'Gift card bonus amount',
+                            ]
+                        );
+                        // Frozen on the line so refunds and reports know which part was paid and which was bonus.
+                        $item->update_meta_data('_wallregi_giftcard_paid_amount', wallregi_giftcard_amount_plain($paid_amount));
+                        $item->update_meta_data('_wallregi_giftcard_bonus_amount', wallregi_giftcard_amount_plain($bonus_amount));
+                    }
+
                     // Save coupon meta for the item
                     $item->add_meta_data('giftcard_coupon_number', $giftcard_coupon, true);
                     $item->save();
+
+                    if ($bonus_amount > 0) {
+                        /**
+                         * A gift card was issued with a bonus on top of the amount paid.
+                         *
+                         * @param int                   $giftcard_id  Gift card row ID.
+                         * @param float                 $paid_amount  Amount paid for the card.
+                         * @param float                 $bonus_amount Bonus added (card value = paid + bonus).
+                         * @param WC_Order_Item_Product $item         Order line.
+                         * @param WC_Order              $order        Order.
+                         */
+                        do_action('wallregi_giftcard_bonus_issued', $giftcard_id, $paid_amount, $bonus_amount, $item, $order);
+                    }
                     // Hook for create pass in epasscard plugin
                     do_action('wallregi_giftcard_created', $giftcard_id, 'create_giftcard');
                     $giftCardProcessed = true;

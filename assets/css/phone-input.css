@@ -1,5 +1,5 @@
 /*
- * GiftRocket recipient phone input: country code selector (intl-tel-input).
+ * GiftRocketWP recipient phone input: country code selector (intl-tel-input).
  * Rules are scoped to .wallregi-iti and partly !important so theme / page-builder styles for
  * div, button and input elements cannot pull the flag out of the field.
  */

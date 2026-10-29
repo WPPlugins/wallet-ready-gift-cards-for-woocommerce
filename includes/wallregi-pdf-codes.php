@@ -205,6 +205,101 @@ function wallregi_giftcard_get_apply_checkout_url( $giftcard_number ) {
 }
 
 /**
+ * PDF code types whose QR code encodes the wallet pass link (Apple / Google Wallet) instead of the apply link.
+ *
+ * @return string[]
+ */
+function wallregi_pdf_pass_link_code_types() {
+	return array( 'qr_pass', 'barcode_qr_pass' );
+}
+
+/**
+ * Map a PDF code type to the layout it uses: `qr_pass` renders like `qr`, `barcode_qr_pass` like `barcode_qr`.
+ *
+ * @param string $type Saved `pdf_scannable_code_type`.
+ * @return string
+ */
+function wallregi_pdf_scannable_layout_type( $type ) {
+	$type = sanitize_key( (string) $type );
+	if ( 'qr_pass' === $type ) {
+		return 'qr';
+	}
+	if ( 'barcode_qr_pass' === $type ) {
+		return 'barcode_qr';
+	}
+	return $type;
+}
+
+/**
+ * Whether a wallet pass provider (ePasscard or GiftToWallet) is selected for this site.
+ *
+ * @return bool
+ */
+function wallregi_pdf_wallet_pass_provider_enabled() {
+	if ( ! function_exists( 'wallregi_get_wallet_provider' ) ) {
+		return false;
+	}
+	$provider = wallregi_get_wallet_provider();
+	if ( 'gifttowallet' === $provider ) {
+		return function_exists( 'wallregi_gtw_extension_is_active' ) && wallregi_gtw_extension_is_active();
+	}
+	return 'epasscard' === $provider;
+}
+
+/**
+ * Extra choices for the "Barcode, QR, or PDF417 on PDF" setting when a wallet pass provider is enabled.
+ * They are also kept while already saved, so switching the provider off never silently resets the setting.
+ *
+ * @return array<string, string>
+ */
+function wallregi_pdf_pass_link_code_type_choices() {
+	$settings = get_option( 'wallregi_settings', array() );
+	$saved    = is_array( $settings ) && isset( $settings['pdf_scannable_code_type'] ) ? sanitize_key( (string) $settings['pdf_scannable_code_type'] ) : '';
+
+	if ( ! wallregi_pdf_wallet_pass_provider_enabled() && ! in_array( $saved, wallregi_pdf_pass_link_code_types(), true ) ) {
+		return array();
+	}
+
+	return array(
+		'qr_pass'         => __( 'QR code (wallet pass link)', 'wallet-ready-gift-cards-for-woocommerce' ),
+		'barcode_qr_pass' => __( 'Barcode and QR code (wallet pass link)', 'wallet-ready-gift-cards-for-woocommerce' ),
+	);
+}
+
+/**
+ * URL encoded in the PDF QR code for the wallet pass options (`qr_pass`, `barcode_qr_pass`).
+ *
+ * Uses the card's Apple / Google Wallet pass link (ePasscard or GiftToWallet). When the card has no pass yet
+ * it falls back to the apply-at-checkout link, so the PDF always carries a working code; a PDF downloaded
+ * after the pass exists shows the pass link.
+ *
+ * @param string       $gift_code     Gift card number.
+ * @param object|array $giftcard_data Gift card DB row.
+ * @return string
+ */
+function wallregi_giftcard_pdf_pass_qr_target_url( $gift_code, $giftcard_data ) {
+	$pass_link = function_exists( 'wallregi_giftcard_get_pass_link_for_row' )
+		? trim( (string) wallregi_giftcard_get_pass_link_for_row( $giftcard_data ) )
+		: '';
+	if ( '' !== $pass_link && '' === esc_url_raw( $pass_link, array( 'http', 'https' ) ) ) {
+		$pass_link = '';
+	}
+
+	$is_fallback = '' === $pass_link;
+	$url         = $is_fallback ? wallregi_giftcard_get_apply_checkout_url( $gift_code ) : $pass_link;
+
+	/**
+	 * Filter the URL encoded in the PDF QR code for the wallet pass options.
+	 *
+	 * @param string       $url           Pass link, or the apply-at-checkout link when the card has no pass yet.
+	 * @param string       $gift_code     Gift card number.
+	 * @param object|array $giftcard_data Gift card DB row.
+	 * @param bool         $is_fallback   True when the card has no pass link and the apply link is used.
+	 */
+	return (string) apply_filters( 'wallregi_giftcard_pdf_pass_qr_target_url', $url, $gift_code, $giftcard_data, $is_fallback );
+}
+
+/**
  * HTML for a sample barcode or QR on the single gift card product preview (not a real code).
  *
  * @param array $settings Merged `wallregi_settings` (expects `pdf_scannable_code_type`, `pdf_barcode_symbology`, `pdf_show_placeholder_scannable_product`).
@@ -217,6 +312,9 @@ function wallregi_get_product_placeholder_scannable_html( $settings ) {
 
 	$type = isset( $settings['pdf_scannable_code_type'] ) ? sanitize_text_field( (string) $settings['pdf_scannable_code_type'] ) : 'none';
 	$show = isset( $settings['pdf_show_placeholder_scannable_product'] ) ? sanitize_text_field( (string) $settings['pdf_show_placeholder_scannable_product'] ) : 'no';
+
+	// Wallet pass options look the same as their apply-link counterparts in the illustrative sample.
+	$type = wallregi_pdf_scannable_layout_type( $type );
 
 	if ( 'yes' !== $show || ! in_array( $type, array( 'barcode', 'qr', 'pdf417', 'barcode_qr' ), true ) ) {
 		return '';

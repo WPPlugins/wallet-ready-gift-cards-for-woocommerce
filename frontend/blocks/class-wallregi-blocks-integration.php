@@ -85,6 +85,9 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
                         'currencySymbol' => wallregi_get_currency_symbol(),
                         'isCartEditEnabled' => $this->wallregi_is_cart_edit_enabled(),
                         'isCheckoutEditEnabled' => $this->wallregi_is_checkout_edit_enabled(),
+                        // WooCommerce renders the discounts slot on the cart page through the checkout scope too, so the
+                        // script cannot tell the pages apart; decide here for the page being shown.
+                        'isApplyFieldEnabled' => function_exists( 'wallregi_giftcard_apply_field_is_enabled' ) ? wallregi_giftcard_apply_field_is_enabled( is_checkout() ? 'checkout' : 'cart' ) : true,
                         'labels'         => [
                             'toggle'        => __( 'Have a gift card code? Use it here', 'wallet-ready-gift-cards-for-woocommerce' ),
                             'placeholder'   => __( 'Enter your gift card code', 'wallet-ready-gift-cards-for-woocommerce' ),
