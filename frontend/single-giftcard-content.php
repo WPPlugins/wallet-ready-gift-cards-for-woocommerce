@@ -369,6 +369,7 @@ do_action('wallregi_woocommerce_before_main_content');
                                                     <?php do_action('wallregi_after_greeting_textarea', (int) $wallregi_product_id); ?>
                                                     <?php do_action( 'wallregi_before_sender_name_field', (int) $wallregi_product_id ); ?>
                                                     <div class="wallregi_item_wrap">
+                                                    <?php if (!function_exists('wallregi_sender_name_is_buyer_entered') || wallregi_sender_name_is_buyer_entered()) : ?>
                                                     <div class="wallregi_form__item wallregi_sender_item">
                                                         <div class="wallregi_input_box">
                                                             <span class="wallregi_placeholder__text"><?php echo esc_html($wallregi_settings['sender_label']); ?><span>*</span></span>
@@ -383,6 +384,9 @@ do_action('wallregi_woocommerce_before_main_content');
                                                     
                                                         </div>
                                                     </div>
+                                                    <?php else : ?>
+                                                    <input type="hidden" name="sender_name[]" value="" />
+                                                    <?php endif; ?>
                                                     <?php if ($wallregi_enable_email_schedule === 'yes') : ?>
                                                     <div class="wallregi_form__item wallregi_email_shedule">
                                                         <div class="wallregi_input_box">

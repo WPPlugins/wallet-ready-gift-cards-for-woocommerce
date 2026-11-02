@@ -11,7 +11,7 @@
  * Requires at least:  6.5
  * Requires PHP:       8.1
  * Tested up to:       7.1
- * Version:            1.1.4
+ * Version:            1.1.5
  */
 
 // Exit if accessed directly
@@ -24,7 +24,7 @@ if (!defined('WALLREGI_PLUGIN_FILE')) {
 }
 
 if (!defined('WALLREGI_VERSION')) {
-    define('WALLREGI_VERSION', '1.1.4');
+    define('WALLREGI_VERSION', '1.1.5');
 }
 
 if (!defined('WALLREGI_PLUGIN_DIR')) {
@@ -57,6 +57,7 @@ wallregi_register_rtl();
 require_once plugin_dir_path(__FILE__) . 'includes/database-functions.php';
 require_once plugin_dir_path(__FILE__) . 'includes/wallregi-sms-contract.php';
 require_once plugin_dir_path(__FILE__) . 'includes/wallregi-giftcard-phone.php';
+require_once plugin_dir_path(__FILE__) . 'includes/wallregi-sender-name.php';
 require_once plugin_dir_path(__FILE__) . 'includes/wallregi-phone-input.php';
 require_once plugin_dir_path(__FILE__) . 'includes/wallregi-admin-menu.php';
 require_once plugin_dir_path(__FILE__) . 'includes/wallregi-wallet-provider.php';
@@ -336,10 +337,12 @@ if (wallregi_is_woocommerce_active()) {
                             </div>
                         </div>
                         <div class="wallregi_modal_form_group">
+                            <?php if (!function_exists('wallregi_sender_name_is_buyer_entered') || wallregi_sender_name_is_buyer_entered()) : ?>
                             <div class="wallregi_form_item">
                                 <label for="edit_sender_name"><?php echo esc_html($wallregi_settings['sender_label']); ?></label>
                                 <input type="text" id="edit_sender_name" name="sender_name" class="wallregi_edit_input">
                             </div>
+                            <?php endif; ?>
                             <div class="wallregi_form_item">
                                 <label for="edit_email_schedule"><?php echo esc_html($wallregi_settings['datepicker_label']); ?></label>
                                 <input type="text" id="edit_email_schedule" name="email_schedule" class="wallregi_edit_input wallregi_datetime_picker wallregi_datetime__field">

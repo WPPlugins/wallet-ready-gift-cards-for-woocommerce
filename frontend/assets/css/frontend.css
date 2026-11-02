@@ -345,7 +345,6 @@ RIGHT COLUMN GIFT CARD STYLES START
 .wallregi_form_wrap .wallregi_placeholder__text > span{
     color: red;
     position: relative;
-    left: -7px;
     top: -5px;
 }
 .wallregi_form_wrap .wallregi_item_wrap {

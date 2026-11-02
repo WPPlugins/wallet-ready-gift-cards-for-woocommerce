@@ -262,6 +262,7 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                 'is_cart_edit_enabled' => $this->wallregi_is_cart_edit_enabled(),
                 'is_checkout_edit_enabled' => $this->wallregi_is_checkout_edit_enabled(),
                 'is_user_logged_in' => is_user_logged_in(),
+                'sender_name_required' => function_exists('wallregi_sender_name_is_buyer_entered') ? wallregi_sender_name_is_buyer_entered() : true,
                 'processing_text' => __('Processing...', 'wallet-ready-gift-cards-for-woocommerce'),
                 'updating_text' => __('Updating...', 'wallet-ready-gift-cards-for-woocommerce'),
                 'update_text' => __('Update', 'wallet-ready-gift-cards-for-woocommerce'),
@@ -512,7 +513,9 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                         // Keep the shopper's line breaks in the cart and checkout.
                         'display' => nl2br(esc_html((string) ($giftcard['receiver_message'] ?? ''))),
                     );
-                    $item_data[] = array('name' => __('Sender Name', 'wallet-ready-gift-cards-for-woocommerce'), 'value' => $giftcard['sender_name'] ?? '');
+                    if (!function_exists('wallregi_get_sender_name_source') || 'none' !== wallregi_get_sender_name_source()) {
+                        $item_data[] = array('name' => __('Sender Name', 'wallet-ready-gift-cards-for-woocommerce'), 'value' => function_exists('wallregi_get_sender_name_cart_display') ? wallregi_get_sender_name_cart_display($giftcard['sender_name'] ?? '') : ($giftcard['sender_name'] ?? ''));
+                    }
                     $item_data[] = array('name' => esc_html($wallregi_settings['datepicker_label']), 'value' => wallregi_format_giftcard_schedule_for_display($giftcard['email_schedule'] ?? ''));
                 }
 
@@ -816,10 +819,12 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                                     </div>
                                 </div>
                                 <div class="wallregi_modal_form_group">
+                                    <?php if (!function_exists('wallregi_sender_name_is_buyer_entered') || wallregi_sender_name_is_buyer_entered()) : ?>
                                     <div class="wallregi_form_item">
                                         <label for="edit_sender_name"><?php echo esc_html($wallregi_settings['sender_label']); ?></label>
                                         <input type="text" id="edit_sender_name" name="sender_name" class="wallregi_edit_input">
                                     </div>
+                                    <?php endif; ?>
                                     <div class="wallregi_form_item">
                                         <label for="edit_email_schedule"><?php echo esc_html($wallregi_settings['datepicker_label']); ?></label>
                                         <input type="text" id="edit_email_schedule" name="email_schedule" class="wallregi_edit_input wallregi_datetime_picker wallregi_datetime__field">
@@ -1038,6 +1043,11 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                 $receiver_email = sanitize_email($giftcard['receiverEmail'] ?? '');
                 $receiver_message = sanitize_textarea_field($giftcard['receiverMessage'] ?? '');
                 $sender_name = sanitize_text_field($giftcard['senderName'] ?? '');
+                // Sender name source setting: the buyer types it (default), or it comes from the billing name or a custom name.
+                $sender_name_required = function_exists('wallregi_sender_name_is_buyer_entered') ? wallregi_sender_name_is_buyer_entered() : true;
+                if (function_exists('wallregi_get_cart_sender_name')) {
+                    $sender_name = wallregi_get_cart_sender_name($sender_name);
+                }
                 $email_schedule = sanitize_text_field($schedule_datetime);
                 $product_id = intval($giftcard['productId'] ?? 0);
                 $giftcard_price = floatval($giftcard['giftcardPrice'] ?? 0);
@@ -1083,6 +1093,7 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                     'delivery_channel' => $delivery_channel,
                     'receiver_phone' => $receiver_phone,
                     'use_checkout_receiver' => $use_checkout_receiver,
+                    'sender_name_source' => function_exists('wallregi_get_sender_name_source') ? wallregi_get_sender_name_source() : 'buyer',
                 );
 
                 $entry_validation = apply_filters('wallregi_validate_giftcard_form_entry', null, $form_entry);
@@ -1099,7 +1110,7 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                     } elseif (
                         empty($receiver_name) ||
                         empty($receiver_email) ||
-                        empty($sender_name) ||
+                        ($sender_name_required && empty($sender_name)) ||
                         $product_id <= 0 ||
                         $giftcard_price <= 0
                     ) {
@@ -1305,6 +1316,9 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                         ? wallregi_sanitize_giftcard_phone($giftcard_data['receiver_phone'] ?? '')
                         : '';
 
+                    if (function_exists('wallregi_resolve_order_giftcard_sender_name')) {
+                        $giftcard_data['sender_name'] = wallregi_resolve_order_giftcard_sender_name($giftcard_data['sender_name'] ?? '', $order);
+                    }
                     $item->add_meta_data('_wallregi_giftcard_data', $giftcard_data, true);
                     $item->add_meta_data('giftcard_product_id', $giftcard_data['product_id'] ?? '');
                     $item->add_meta_data('giftcard_product_price', $giftcard_data['giftcard_price'] ?? '');
@@ -1528,6 +1542,9 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                     $receipent_name = $item->get_meta('giftcard_receiver_name', true);
                     $receipent_email = $item->get_meta('giftcard_receiver_email', true);
                     $sender_name = $item->get_meta('giftcard_sender_name', true);
+                    if ('' === trim((string) $sender_name) && function_exists('wallregi_resolve_order_giftcard_sender_name')) {
+                        $sender_name = wallregi_resolve_order_giftcard_sender_name('', $order);
+                    }
                     $message = $item->get_meta('giftcard_message', true);
                     $giftcard_image = $item->get_meta('giftcard_product_image', true);
 

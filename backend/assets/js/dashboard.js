@@ -725,7 +725,11 @@ function wallregiToggleDependentRows(checkboxId) {
     var dependents = document.querySelectorAll('[data-depends-on="' + checkboxId + '"]');
     function toggle() {
         dependents.forEach(function (row) {
-            row.style.display = checkbox.checked ? '' : 'none';
+            var wantValue = row.getAttribute('data-depends-value');
+            var visible = ('SELECT' === checkbox.tagName && null !== wantValue)
+                ? checkbox.value === wantValue
+                : checkbox.checked;
+            row.style.display = visible ? '' : 'none';
         });
     }
     toggle(); // apply on page load

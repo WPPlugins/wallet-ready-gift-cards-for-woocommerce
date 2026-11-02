@@ -986,7 +986,8 @@ function wallregiGiftcardFormValidation(form) {
         }
       }
 
-      if (singleGiftcardData.senderName.trim() === '') {
+      const senderNameRequired = !('sender_name_required' in wallregi_ajax_object) || !!wallregi_ajax_object.sender_name_required;
+      if (senderNameRequired && singleGiftcardData.senderName.trim() === '') {
         wallregiShowValidationError(senderNameFields[i], wallregi_ajax_object.validation_messages.senderName);
         errorMessages.push(`${headingText}: ${wallregi_ajax_object.validation_messages.senderName}`);
         isValid = false;

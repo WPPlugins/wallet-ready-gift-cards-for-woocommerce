@@ -5,7 +5,7 @@ Tags: gift cards, gift voucher, gift coupon, store credit, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.1.4
+Stable tag: 1.1.5
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -308,6 +308,13 @@ Until a language pack is available for your locale, use WPML, Loco Translate, Po
 15. GiftRocketWP Pro features and advanced tools
 
 == Changelog ==
+
+= 1.1.5 (November 2, 2026) =
+
+* New: "Gift card sender name field options" setting (Gift Card Form > Gift card form text & validation). Choose where the sender name comes from: typed by the buyer (default, same as before), the billing first and last name of the order, one name set by the store for every gift card, or no sender name at all.
+* New: When the buyer does not type the sender name, the sender field is hidden on the product form and in the cart edit popup, and the name is filled in from the order at checkout (Classic and Blocks).
+* New: Developer filters `wallregi_sender_name_source` and `wallregi_resolved_giftcard_sender_name` for the sender name.
+* Update: Refreshed the translation files.
 
 = 1.1.4 (October 23, 2026) =
 

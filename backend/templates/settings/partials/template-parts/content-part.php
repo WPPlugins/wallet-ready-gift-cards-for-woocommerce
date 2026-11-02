@@ -42,7 +42,7 @@ if (!defined('ABSPATH')) {
                     $wallregi_value             = esc_attr($wallregi_raw_stored);
 
                     ?>
-                    <div class="panel_rows<?php echo ! empty( $wallregi_field['pro_placeholder'] ) ? ' panel_rows--pro-placeholder' : ''; ?>"<?php echo ! empty( $wallregi_field['depends_on'] ) ? ' data-depends-on="' . esc_attr( $wallregi_field['depends_on'] ) . '"' : ''; ?>>
+                    <div class="panel_rows<?php echo ! empty( $wallregi_field['pro_placeholder'] ) ? ' panel_rows--pro-placeholder' : ''; ?>"<?php echo ! empty( $wallregi_field['depends_on'] ) ? ' data-depends-on="' . esc_attr( $wallregi_field['depends_on'] ) . '"' : ''; ?><?php echo ! empty( $wallregi_field['depends_value'] ) ? ' data-depends-value="' . esc_attr( $wallregi_field['depends_value'] ) . '"' : ''; ?>>
                         <div class="left_part">
                             <h4 class="heading">
                                 <?php echo esc_html( $wallregi_field['label'] ); ?>
