@@ -1322,3 +1322,37 @@ STATUS SECTION FOR ADMIN PANEL START
     border-radius: 0;
     font-size: 12px;
 }
+
+/* Email body editor: make the active Visual / Code tab easy to see. */
+#wp-wallregi_email_body-wrap .wp-switch-editor {
+    background: #f0f0f1;
+    color: #50575e;
+}
+#wp-wallregi_email_body-wrap.tmce-active .switch-tmce,
+#wp-wallregi_email_body-wrap.html-active .switch-html {
+    background: #6534c0;
+    border-color: #6534c0;
+    color: #fff;
+}
+
+/* Email body: HTML errors shown under the editor when saving. */
+.wallregi-email-body-error {
+    margin: 10px 0 0;
+    padding: 10px 14px;
+    border-left: 4px solid #d63638;
+    background: #fcf0f1;
+    color: #8a2424;
+    border-radius: 4px;
+}
+.wallregi-email-body-error__title {
+    margin: 0 0 4px;
+    font-weight: 600;
+}
+.wallregi-email-body-error ul {
+    margin: 0 0 0 18px;
+    list-style: disc;
+}
+.wallregi-email-body-error li {
+    margin: 2px 0;
+}
+

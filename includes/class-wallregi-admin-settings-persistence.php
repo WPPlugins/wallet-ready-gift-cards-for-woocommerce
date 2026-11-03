@@ -280,6 +280,23 @@ function wallregi_admin_settings_bootstrap_email() {
 }
 
 /**
+ * Sanitize the email body from the settings form.
+ *
+ * Plain text is saved exactly as before (sanitize_textarea_field). A body with HTML tags (HTML editor)
+ * keeps safe HTML such as formatting, links and images; scripts and unsafe attributes are removed.
+ *
+ * @param string $body Unslashed body.
+ * @return string
+ */
+function wallregi_admin_settings_sanitize_email_body( $body ) {
+	$body = (string) $body;
+	if ( function_exists( 'wallregi_email_body_has_html' ) && wallregi_email_body_has_html( $body ) ) {
+		return trim( wallregi_sanitize_email_body_html( $body ) );
+	}
+	return sanitize_textarea_field( $body );
+}
+
+/**
  * Save email settings from request (legacy behavior).
  *
  * @param array<string, mixed> $request Raw request.
@@ -290,7 +307,7 @@ function wallregi_admin_settings_save_email_from_request( array $request ) {
 	$wallregi_settings = [
 		'email_subject'    => sanitize_text_field( wp_unslash( (string) ( $request['wallregi_email_subject'] ?? $defaults['email_subject'] ) ) ),
 		'email_heading'    => sanitize_text_field( wp_unslash( (string) ( $request['wallregi_email_heading'] ?? $defaults['email_heading'] ) ) ),
-		'email_body'       => sanitize_textarea_field( wp_unslash( (string) ( $request['wallregi_email_body'] ?? $defaults['email_body'] ) ) ),
+		'email_body'       => wallregi_admin_settings_sanitize_email_body( wp_unslash( (string) ( $request['wallregi_email_body'] ?? $defaults['email_body'] ) ) ),
 		'email_pdf_attach' => isset( $request['wallregi_email_pdf_attach'] ) ? 'yes' : 'no',
 		'email_batch_size' => isset( $request['wallregi_email_batch_size'] ) ? absint( $request['wallregi_email_batch_size'] ) : 5,
 	];

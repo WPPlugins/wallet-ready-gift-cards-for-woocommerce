@@ -1258,7 +1258,7 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                     'wallregi_admin_settings',
                     WALLREGI_PLUGIN_URL . 'backend/assets/js/admin-settings.js',
                     [],
-                    WALLREGI_VERSION,
+                    wallregi_asset_version('backend/assets/js/admin-settings.js'),
                     true
                 );
                 wp_localize_script(
@@ -1276,6 +1276,13 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                             'walletEnterKey' => __('Enter your API key to connect.', 'wallet-ready-gift-cards-for-woocommerce'),
                             'walletConnecting' => __('Connecting…', 'wallet-ready-gift-cards-for-woocommerce'),
                             'walletExpiryUtcPrefix' => __('API key refresh time (UTC): ', 'wallet-ready-gift-cards-for-woocommerce'),
+                            'emailBodyInvalid' => __('The email body has HTML errors. Fix them, then save again:', 'wallet-ready-gift-cards-for-woocommerce'),
+                            /* translators: %s: HTML tag name, for example strong */
+                            'emailBodyNotClosed' => __('The <%s> tag is not closed.', 'wallet-ready-gift-cards-for-woocommerce'),
+                            /* translators: %s: HTML tag name, for example p */
+                            'emailBodyNoOpening' => __('The closing tag </%s> has no opening tag.', 'wallet-ready-gift-cards-for-woocommerce'),
+                            /* translators: %s: the start of the unfinished tag, for example <strong */
+                            'emailBodyUnfinished' => __('This tag is not finished (missing ">"): %s', 'wallet-ready-gift-cards-for-woocommerce'),
                         ],
                     ]
                 );

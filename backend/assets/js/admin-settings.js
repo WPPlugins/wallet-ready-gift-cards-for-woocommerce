@@ -117,8 +117,108 @@
         );
     }
 
+    var WALLREGI_VOID_TAGS = ['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'];
+
+    function wallregiFormatString(str, value) {
+        return String(str || '').replace('%s', value);
+    }
+
+    /**
+     * Find missing or broken tags in the email body HTML.
+     * Text such as "a < b" is not a tag and is ignored.
+     *
+     * @param {string} html Email body.
+     * @return {string[]} Problems, empty when the HTML is fine.
+     */
+    function wallregiFindEmailBodyTagProblems(html) {
+        var s = cfg.strings || {};
+        var problems = [];
+        var src = String(html || '').replace(/<!--[\s\S]*?-->/g, '');
+        var unfinished = /<\/?[a-zA-Z][^<>]*(?=<|$)/g;
+        var m;
+        while ((m = unfinished.exec(src)) !== null) {
+            problems.push(wallregiFormatString(s.emailBodyUnfinished, m[0].trim().slice(0, 40)));
+        }
+        var re = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)\b[^<>]*>/g;
+        var stack = [];
+        while ((m = re.exec(src)) !== null) {
+            var isClose = m[1] === '/';
+            var name = m[2].toLowerCase();
+            if (WALLREGI_VOID_TAGS.indexOf(name) !== -1) {
+                continue;
+            }
+            if (!isClose) {
+                if (!/\/\s*>$/.test(m[0])) {
+                    stack.push(name);
+                }
+                continue;
+            }
+            var at = stack.lastIndexOf(name);
+            if (at === -1) {
+                problems.push(wallregiFormatString(s.emailBodyNoOpening, name));
+                continue;
+            }
+            while (stack.length > at + 1) {
+                problems.push(wallregiFormatString(s.emailBodyNotClosed, stack.pop()));
+            }
+            stack.pop();
+        }
+        while (stack.length) {
+            problems.push(wallregiFormatString(s.emailBodyNotClosed, stack.pop()));
+        }
+        return problems;
+    }
+
+    /**
+     * Check the email body before saving and show the problems under the field.
+     *
+     * @param {HTMLFormElement} form Settings form.
+     * @return {boolean} True when the form can be saved.
+     */
+    function wallregiValidateEmailBody(form) {
+        var textarea = form.querySelector('textarea[name="wallregi_email_body"]');
+        if (!textarea) {
+            return true;
+        }
+        if (window.tinymce && window.tinymce.get('wallregi_email_body')) {
+            window.tinymce.get('wallregi_email_body').save();
+        }
+        var wrap = document.getElementById('wp-wallregi_email_body-wrap') || textarea;
+        var box = form.querySelector('.wallregi-email-body-error');
+        var problems = wallregiFindEmailBodyTagProblems(textarea.value);
+        if (!problems.length) {
+            if (box) {
+                box.remove();
+            }
+            return true;
+        }
+        if (!box) {
+            box = document.createElement('div');
+            box.className = 'wallregi-email-body-error';
+            box.setAttribute('role', 'alert');
+            wrap.parentNode.insertBefore(box, wrap.nextSibling);
+        }
+        box.innerHTML = '';
+        var title = document.createElement('p');
+        title.className = 'wallregi-email-body-error__title';
+        title.textContent = (cfg.strings && cfg.strings.emailBodyInvalid) || '';
+        box.appendChild(title);
+        var list = document.createElement('ul');
+        problems.slice(0, 5).forEach(function (text) {
+            var li = document.createElement('li');
+            li.textContent = text;
+            list.appendChild(li);
+        });
+        box.appendChild(list);
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return false;
+    }
+
     function saveForm(form) {
         if (form.dataset.wallregiSaving === '1') {
+            return;
+        }
+        if (form.getAttribute('data-settings-tab') === 'wallregi_email' && !wallregiValidateEmailBody(form)) {
             return;
         }
         form.dataset.wallregiSaving = '1';

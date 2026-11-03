@@ -52,8 +52,15 @@ if (!defined('ABSPATH')) {
                                             <input type="<?php echo esc_attr($wallregi_field['type']); ?>" id="<?php echo esc_attr($wallregi_name); ?>" name="<?php echo esc_attr($wallregi_name); ?>" value="<?php echo esc_attr($wallregi_value); ?>" class="small-text" min="1">
                                         <?php elseif ($wallregi_field['type'] === 'editor'): ?>
                                             <?php
+                                            // wp_editor() escapes the content itself; passing the esc_attr() value escaped the HTML twice.
+                                            $wallregi_editor_content = (string) ( $wallregi_settings[ $wallregi_key ] ?? '' );
+                                            // A plain-text body (saved before HTML was kept) is shown with HTML line breaks,
+                                            // so the editor and a later save keep the same layout as the email.
+                                            if ( '' !== trim( $wallregi_editor_content ) && $wallregi_editor_content === wp_strip_all_tags( $wallregi_editor_content ) ) {
+                                                $wallregi_editor_content = nl2br( $wallregi_editor_content );
+                                            }
                                             wp_editor(
-                                                $wallregi_value,
+                                                $wallregi_editor_content,
                                                 $wallregi_name,
                                                 [
                                                     'textarea_name' => $wallregi_name,
@@ -61,6 +68,8 @@ if (!defined('ABSPATH')) {
                                                     'media_buttons' => false,
                                                     'teeny'         => true,
                                                     'quicktags'     => true,
+                                                    // Keep <p> and other tags in the Code tab: the body is saved and sent as real HTML.
+                                                    'wpautop'       => false,
                                                 ]
                                             );
                                             ?>

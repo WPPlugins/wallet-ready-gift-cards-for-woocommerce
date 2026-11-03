@@ -72,6 +72,12 @@
         $email_subject = $wallregi_settings['email_subject'] ?? $wallregi_defaults['email_subject'];
         $email_heading = $wallregi_settings['email_heading'] ?? $wallregi_defaults['email_heading'];
         $email_message = !empty($wallregi_settings['email_body']) ? nl2br($wallregi_settings['email_body']) : $wallregi_defaults['email_body'];
+        // A body saved with HTML tags (HTML editor) is sent as HTML. Plain-text bodies keep the code above unchanged.
+        $email_body_is_html = ! empty( $wallregi_settings['email_body'] ) && wallregi_email_body_has_html( (string) $wallregi_settings['email_body'] );
+        if ( $email_body_is_html ) {
+            // Sent as saved (the editor keeps the <p> tags), so the email matches the Visual tab.
+            $email_message = wallregi_sanitize_email_body_html( (string) $wallregi_settings['email_body'] );
+        }
         $attach_pdf = !empty($wallregi_settings['email_pdf_attach']) && $wallregi_settings['email_pdf_attach'] === 'yes';
     
 
@@ -152,6 +158,15 @@
             '[wallet_pass_url]'    => $pass_link,
         ];
 
+        if ( $email_body_is_html ) {
+            // HTML body: escape the plugin's own text values so names or quotes cannot break the HTML.
+            foreach ( array( '[giftcard_code]', '[giftcard_value]', '[expiry_date]', '[sender_name]', '[receiver_name]', '[receiver_email]', '[email_heading]' ) as $wallregi_tag ) {
+                $placeholders[ $wallregi_tag ] = esc_html( (string) $placeholders[ $wallregi_tag ] );
+            }
+            $placeholders['[pass_link]']       = esc_url( (string) $pass_link );
+            $placeholders['[wallet_pass_url]'] = esc_url( (string) $pass_link );
+        }
+
         /**
          * Filter gift card email merge-tag placeholders.
          *
@@ -163,6 +178,10 @@
 
         // Replace in subject, heading, and message
         $subject = wp_strip_all_tags( str_replace(array_keys($placeholders), array_values($placeholders), $email_subject) );
+        if ( $email_body_is_html ) {
+            // The values above were escaped for the HTML body; the subject is plain text.
+            $subject = wp_strip_all_tags( html_entity_decode( str_replace( array_keys( $placeholders ), array_values( $placeholders ), $email_subject ), ENT_QUOTES, 'UTF-8' ) );
+        }
         $heading = str_replace(array_keys($placeholders), array_values($placeholders), $email_heading);
         $body = str_replace(array_keys($placeholders), array_values($placeholders), $email_message);
         if ( function_exists( 'do_shortcode' ) ) {
@@ -330,3 +349,44 @@
     }
     add_shortcode('pass_link', 'wallregi_gift_card_pass_link_shortcode');
 
+    if ( ! function_exists( 'wallregi_email_body_allowed_html' ) ) {
+        /**
+         * HTML allowed in the gift card email body: the same set as post content
+         * (formatting, links, images, tables, inline styles). Scripts and event attributes are removed.
+         *
+         * @return array<string, array<string, bool>>
+         */
+        function wallregi_email_body_allowed_html() {
+            /**
+             * Filter the HTML allowed in the gift card email body.
+             *
+             * @param array $allowed Allowed tags and attributes, in wp_kses() format.
+             */
+            return (array) apply_filters( 'wallregi_email_body_allowed_html', wp_kses_allowed_html( 'post' ) );
+        }
+    }
+
+    if ( ! function_exists( 'wallregi_sanitize_email_body_html' ) ) {
+        /**
+         * Sanitize the gift card email body, keeping safe HTML.
+         *
+         * @param string $html Body from the editor.
+         * @return string
+         */
+        function wallregi_sanitize_email_body_html( $html ) {
+            return wp_kses( (string) $html, wallregi_email_body_allowed_html() );
+        }
+    }
+
+    if ( ! function_exists( 'wallregi_email_body_has_html' ) ) {
+        /**
+         * Whether an email body contains HTML tags.
+         *
+         * @param string $body Email body.
+         * @return bool
+         */
+        function wallregi_email_body_has_html( $body ) {
+            $body = (string) $body;
+            return '' !== trim( $body ) && $body !== wp_strip_all_tags( $body );
+        }
+    }

@@ -1,11 +1,11 @@
 === Wallet Ready Gift Cards for WooCommerce by GiftRocketWP ===
 Contributors: wooxperto,hasan350,mahmudul47,thestingpilot
 Donate link: https://giftrocketwp.com/
-Tags: gift cards, gift voucher, gift coupon, store credit, woocommerce
+Tags: gift cards, gift voucher, digital gift card, store credit, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.1.5
+Stable tag: 1.1.6
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -22,6 +22,8 @@ Customers can receive gift cards by email, redeem them through WooCommerce Cart 
 GiftRocketWP also supports WooCommerce Blocks, HPOS, CSV migration, multilingual stores, and modern gift card management tools.
 
 [Live Demo](https://demo.giftrocketwp.com) | [Documentation](https://giftrocketwp.com/docs/) | [Get GiftRocketWP Pro](https://www.webcartisan.com/products/gift-card-for-woocommerce/)
+
+https://youtu.be/8LcOMXq1r6k
 
 = Why WooCommerce store owners choose GiftRocketWP =
 
@@ -308,6 +310,15 @@ Until a language pack is available for your locale, use WPML, Loco Translate, Po
 15. GiftRocketWP Pro features and advanced tools
 
 == Changelog ==
+
+= 1.1.6 (November 3, 2026) =
+
+* Fix: The email body (Email delivery settings) now keeps HTML when saved: formatting, links, images (for example a logo), tables and inline styles. Scripts and unsafe attributes are removed. Plain-text email bodies are saved and sent exactly as before.
+* Fix: The email body editor no longer escapes saved HTML twice when the settings page loads.
+* Update: The Code tab of the email body editor now shows the real HTML tags, such as <p> and <img>, and the active Visual / Code tab is highlighted.
+* New: When you save the email settings, the email body is checked for missing or broken HTML tags, and the problems are shown under the field.
+* New: Developer filter `wallregi_email_body_allowed_html` for the HTML allowed in the email body.
+* Update: Refreshed the translation files.
 
 = 1.1.5 (November 2, 2026) =
 
