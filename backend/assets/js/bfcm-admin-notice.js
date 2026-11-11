@@ -1,33 +1,85 @@
 /**
- * GiftRocketWP — Halloween Deal Admin Notice
+ * GiftRocketWP — Black Friday Admin Notice
  */
-jQuery(document).ready(function ($) {
-    'use strict';
+(function () {
+	'use strict';
 
-    function dismissHalloweenNotice($notice, dismissAction) {
-        if (typeof giftrocketHalloweenNotice !== 'undefined' && giftrocketHalloweenNotice.ajax_url) {
-            $.ajax({
-                url: giftrocketHalloweenNotice.ajax_url,
-                type: 'POST',
-                data: {
-                    action: 'giftrocket_dismiss_halloween_notice',
-                    dismiss_action: dismissAction,
-                    nonce: giftrocketHalloweenNotice.nonce
-                }
-            });
-        }
+	function initNotice() {
+		var box = document.getElementById('grwp-bf-notice');
+		if (!box) {
+			return;
+		}
 
-        $notice.fadeTo(150, 0, function () {
-            $notice.slideUp(180, function () {
-                $notice.remove();
-            });
-        });
-    }
+		var timer = box.querySelector('.grwp-bf-timer');
+		if (timer) {
+			var secondsAttr = timer.getAttribute('data-seconds');
+			var seconds = parseInt(secondsAttr, 10);
+			if (!isNaN(seconds) && seconds > 0) {
+				var end = Date.now() + seconds * 1000;
+				var pad = function (n) {
+					return (n < 10 ? '0' : '') + n;
+				};
+				var dEl = timer.querySelector('[data-unit="d"]');
+				var hEl = timer.querySelector('[data-unit="h"]');
+				var mEl = timer.querySelector('[data-unit="m"]');
+				var sEl = timer.querySelector('[data-unit="s"]');
 
-    // X button = snooze 3 days
-    $(document).on('click', '.giftrocket-halloween-notice .giftrocket-hw-close', function (e) {
-        e.preventDefault();
-        dismissHalloweenNotice($(this).closest('.giftrocket-halloween-notice'), 'later');
-    });
+				var tick = function () {
+					var s = Math.max(0, Math.floor((end - Date.now()) / 1000));
+					if (dEl) {
+						dEl.textContent = Math.floor(s / 86400);
+					}
+					if (hEl) {
+						hEl.textContent = pad(Math.floor((s % 86400) / 3600));
+					}
+					if (mEl) {
+						mEl.textContent = pad(Math.floor((s % 3600) / 60));
+					}
+					if (sEl) {
+						sEl.textContent = pad(s % 60);
+					}
+					if (s > 0) {
+						setTimeout(tick, 1000);
+					}
+				};
+				tick();
+			}
+		}
 
-});
+		var close = box.querySelector('.grwp-bf-close');
+		if (close) {
+			close.addEventListener('click', function (e) {
+				e.preventDefault();
+				box.style.display = 'none';
+
+				var ajaxUrl = (typeof giftrocketNotice !== 'undefined' && giftrocketNotice.ajax_url)
+					? giftrocketNotice.ajax_url
+					: (typeof ajaxurl !== 'undefined' ? ajaxurl : '');
+				var nonce = close.getAttribute('data-nonce') || ((typeof giftrocketNotice !== 'undefined' && giftrocketNotice.nonce) ? giftrocketNotice.nonce : '');
+
+				if (!ajaxUrl) {
+					return;
+				}
+
+				var body = new URLSearchParams();
+				body.append('action', 'giftrocket_dismiss_black_friday_notice');
+				body.append('nonce', nonce);
+
+				fetch(ajaxUrl, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: {
+						'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+					},
+					body: body.toString()
+				});
+			});
+		}
+	}
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', initNotice);
+	} else {
+		initNotice();
+	}
+})();

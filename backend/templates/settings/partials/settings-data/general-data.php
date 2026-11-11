@@ -242,6 +242,20 @@ return [
             'help_link'   => 'https://youtu.be/VARwm73xaUk',
         ],
         [
+            'name'        => 'wallregi_discounted_giftcard_value',
+            'key'         => 'discounted_giftcard_value',
+            'sec_name'    => __( 'Limits & formatting', 'wallet-ready-gift-cards-for-woocommerce' ),
+            'sec_key'     => 'advanced_settings',
+            'label'       => __( 'Gift card value when a coupon discounts the purchase', 'wallet-ready-gift-cards-for-woocommerce' ),
+            'description' => __( 'A store coupon lowers the price of a gift card in the cart. "Full card value" (default) issues the card for its full price, so the coupon works as a promotion (for example, pay 486.90 and get a 541.00 card). "Amount paid" issues the card only for what the customer paid. A card is never issued when nothing was paid.', 'wallet-ready-gift-cards-for-woocommerce' ),
+            'type'        => 'select',
+            'default'     => 'full',
+            'options'     => [
+                'full' => __( 'Full card value (default)', 'wallet-ready-gift-cards-for-woocommerce' ),
+                'paid' => __( 'Amount paid', 'wallet-ready-gift-cards-for-woocommerce' ),
+            ],
+        ],
+        [
             'name'        => 'wallregi_failed_order_release_hours',
             'key'         => 'failed_order_release_hours',
             'sec_name'    => __( 'Limits & formatting', 'wallet-ready-gift-cards-for-woocommerce' ),

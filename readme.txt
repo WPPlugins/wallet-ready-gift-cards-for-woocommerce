@@ -5,7 +5,7 @@ Tags: gift cards, gift voucher, digital gift card, store credit, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.1.6
+Stable tag: 1.1.7
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -24,6 +24,8 @@ GiftRocketWP also supports WooCommerce Blocks, HPOS, CSV migration, multilingual
 [Live Demo](https://demo.giftrocketwp.com) | [Documentation](https://giftrocketwp.com/docs/) | [Get GiftRocketWP Pro](https://www.webcartisan.com/products/gift-card-for-woocommerce/)
 
 https://youtu.be/8LcOMXq1r6k
+
+https://youtu.be/gm2u7IYItMg
 
 = Why WooCommerce store owners choose GiftRocketWP =
 
@@ -310,6 +312,13 @@ Until a language pack is available for your locale, use WPML, Loco Translate, Po
 15. GiftRocketWP Pro features and advanced tools
 
 == Changelog ==
+
+= 1.1.7 (November 11, 2026) =
+
+* New: Added "Gift card value when a coupon discounts the purchase" setting (Settings > Limits & formatting). Store owners can choose whether discounted gift card purchases issue the full card value or the amount paid.
+* New: Added support for external gift cards (`wallregi_supports_gtw_external_cards`) to skip redundant GiftToWallet checkout redemption.
+* New: Added Black Friday 2026 promotional notice with countdown timer and 1-day snooze option.
+* Update: Added intro tutorial video link to plugin documentation.
 
 = 1.1.6 (November 3, 2026) =
 

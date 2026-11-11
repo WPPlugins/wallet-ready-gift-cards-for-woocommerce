@@ -1502,9 +1502,17 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                     // so a store coupon on a gift card line cannot create extra value.
                     $face_value     = floatval($giftcard_data['giftcard_price'] ?? 0);
                     $paid_for_line  = (float) $item->get_total() + (float) $item->get_total_tax();
+                    $issue_amount   = max(0, min($face_value, $paid_for_line));
+                    // Settings > Limits & formatting: a store coupon on the gift card line keeps the full card value
+                    // (default "full"); "paid" issues the card for what was paid. Nothing paid still issues no card.
+                    $wallregi_issue_settings = get_option('wallregi_settings', []);
+                    $wallregi_issue_mode     = is_array($wallregi_issue_settings) && isset($wallregi_issue_settings['discounted_giftcard_value']) ? (string) $wallregi_issue_settings['discounted_giftcard_value'] : 'full';
+                    if ($paid_for_line > 0 && 'paid' !== $wallregi_issue_mode) {
+                        $issue_amount = max(0, $face_value);
+                    }
                     $initial_amount = wallregi_round_giftcard_amount(apply_filters(
                         'wallregi_issue_giftcard_amount',
-                        max(0, min($face_value, $paid_for_line)),
+                        $issue_amount,
                         $face_value,
                         $paid_for_line,
                         $item,

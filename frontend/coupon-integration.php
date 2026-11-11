@@ -62,6 +62,18 @@ if ( ! function_exists( 'wallregi_giftcard_apply_field_is_enabled' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wallregi_supports_gtw_external_cards' ) ) {
+	/**
+	 * Checkout skips the GiftToWallet redeem check for cards GiftToWallet does not handle
+	 * (WALLREGI_GTW_Checkout_Redeem::handles_card()). Lets add-ons detect this support.
+	 *
+	 * @return bool
+	 */
+	function wallregi_supports_gtw_external_cards() {
+		return true;
+	}
+}
+
 if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
 
     class WALLREGI_GiftCard_Coupon_Integration {
@@ -1137,6 +1149,10 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                         continue;
                     }
                     $card = WALLREGI_GTW_Checkout_Redeem::normalize_card_number( $coupon_code );
+                    // Cards whose balance another extension keeps (GiftToWallet does not hold them) need no GiftToWallet redeem.
+                    if ( method_exists( 'WALLREGI_GTW_Checkout_Redeem', 'handles_card' ) && ! WALLREGI_GTW_Checkout_Redeem::handles_card( $card ) ) {
+                        continue;
+                    }
                     $session_redeemed = (
                         ! empty( $gtw_redeemed[ $card ] )
                         && is_array( $gtw_redeemed[ $card ] )
