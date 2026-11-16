@@ -145,6 +145,21 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                 return;
             }
 
+            // Some themes and page builders run woocommerce_before_cart / woocommerce_before_checkout_form
+            // more than once on a page; print the gift card box only once per hook (duplicate IDs also break the toggle).
+            static $wallregi_rendered_hooks = [];
+            $wallregi_render_key = (string) current_action();
+            /**
+             * Filter whether the gift card apply box is printed only once per hook on a page.
+             *
+             * @param bool   $once Default true.
+             * @param string $hook Current hook name.
+             */
+            if ( isset( $wallregi_rendered_hooks[ $wallregi_render_key ] ) && apply_filters( 'wallregi_giftcard_apply_box_render_once', true, $wallregi_render_key ) ) {
+                return;
+            }
+            $wallregi_rendered_hooks[ $wallregi_render_key ] = true;
+
             $current_action = current_action();
             if ( 'woocommerce_before_cart' === $current_action ) {
                 $field_context = 'cart';

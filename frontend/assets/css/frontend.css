@@ -568,7 +568,8 @@ WOOCOMMERCE CART PAGE MODAL STYLES
     top: 7%;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 9999;
+    /* Above fixed theme headers (e.g. Divi 99999) and the WP admin bar (99999-100001). */
+    z-index: 100002;
     /* max-width: 400px;
     width: 100%; */
     width: calc(100vw - 100px); 

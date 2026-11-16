@@ -62,7 +62,7 @@
 
         Best regards,
         The Gift Card Team',
-            'email_pdf_attach' => 'no', // Default value for checkbox
+            'email_pdf_attach' => 'yes', // Same default as the Email delivery settings screen (email-data.php).
         ];
 
 

@@ -5,7 +5,7 @@ Tags: gift cards, gift voucher, digital gift card, store credit, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.1.7
+Stable tag: 1.1.8
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -312,6 +312,13 @@ Until a language pack is available for your locale, use WPML, Loco Translate, Po
 15. GiftRocketWP Pro features and advanced tools
 
 == Changelog ==
+
+= 1.1.8 (November 16, 2026) =
+
+* Fix: Gift card emails now attach the PDF on new installs, even before the Email delivery settings are saved for the first time.
+* Fix: The "Have a gift card code?" box no longer shows several times on Classic cart and checkout pages built with page builders such as Divi Builder.
+* Fix: The cart "Edit" gift card popup now opens above fixed theme headers (for example Divi) and the WordPress admin bar.
+* New: Developer filter `wallregi_giftcard_apply_box_render_once` to allow the gift card box more than once per page.
 
 = 1.1.7 (November 11, 2026) =
 
