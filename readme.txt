@@ -1,15 +1,15 @@
 === Wallet Ready Gift Cards for WooCommerce by GiftRocketWP ===
 Contributors: wooxperto,hasan350,mahmudul47,thestingpilot
 Donate link: https://giftrocketwp.com/
-Tags: gift cards, gift voucher, digital gift card, store credit, woocommerce
+Tags: gift card, gift cards, woocommerce gift cards, gift voucher, store credit
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.1.8
+Stable tag: 1.1.9
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Sell WooCommerce gift cards with PDF vouchers, QR codes and Apple/Google Wallet passes. Customers buy, personalize and email digital gift cards.
+WooCommerce gift card plugin. Sell gift cards and gift vouchers with PDF, QR codes and Apple/Google Wallet passes. Redeem as store credit.
 
 == Description ==
 
@@ -312,6 +312,15 @@ Until a language pack is available for your locale, use WPML, Loco Translate, Po
 15. GiftRocketWP Pro features and advanced tools
 
 == Changelog ==
+
+= 1.1.9 (November 20, 2026) =
+
+* New: Option to attach the gift card PDF to the buyer's order email (Processing and Completed orders).
+* Fix: Gift card emails no longer get stuck when a wallet pass can't be created.
+* Fix: Recipients no longer get the same gift card email twice.
+* Fix: Each PDF keeps its design when one order has several gift cards.
+* Fix: Better theme compatibility. Gift card form styles look right in Astra and other themes, and theme content is no longer affected.
+* Fix: Tax status and Tax class are now available for gift card products.
 
 = 1.1.8 (November 16, 2026) =
 

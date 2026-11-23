@@ -431,9 +431,14 @@ function wallregi_wallet_pass_recovery_give_up( array $row, $provider, WP_Error 
 		);
 	}
 
-	if ( WALLREGI_EMAIL_STATUS_WAITING_FOR_PASS === (int) ( $row['email_status'] ?? -1 )
-		|| WALLREGI_EMAIL_STATUS_WAITING_FOR_PASS === (int) ( $row['sms_status'] ?? -1 ) ) {
-		$note .= ' ' . __( 'The gift card email / SMS is waiting and is sent as soon as the pass exists.', 'wallet-ready-gift-cards-for-woocommerce' );
+	// The checks are over: send the waiting gift card email now, without the wallet pass, so the recipient still
+	// gets the card (code and PDF). Before, it waited until someone created the pass by hand.
+	$email_sent = wallregi_wallet_pass_send_waiting_email_without_pass( absint( $row['id'] ?? 0 ) );
+	if ( $email_sent ) {
+		$note .= ' ' . __( 'The gift card email was sent without the wallet pass.', 'wallet-ready-gift-cards-for-woocommerce' );
+	}
+	if ( WALLREGI_EMAIL_STATUS_WAITING_FOR_PASS === (int) ( $row['sms_status'] ?? -1 ) ) {
+		$note .= ' ' . __( 'The gift card SMS is waiting and is sent as soon as the pass exists.', 'wallet-ready-gift-cards-for-woocommerce' );
 	}
 
 	wallregi_wallet_pass_recovery_order_note( $row, $note );
@@ -501,7 +506,7 @@ function wallregi_wallet_pass_delivery_should_wait( $giftcard_data, array $extra
 	$column  = wallregi_wallet_pass_status_column( $channel );
 	$wait    = false;
 
-	if ( empty( $extra_data['admin_resend'] ) && ! empty( $row['id'] )
+	if ( empty( $extra_data['admin_resend'] ) && empty( $extra_data['skip_wallet_pass_wait'] ) && ! empty( $row['id'] )
 		&& in_array( (int) ( $row[ $column ] ?? 0 ), array( 0, 3, WALLREGI_EMAIL_STATUS_WAITING_FOR_PASS ), true ) ) {
 		$provider = wallregi_wallet_pass_recovery_active_provider();
 		$wait     = '' !== $provider
@@ -697,8 +702,65 @@ function wallregi_wallet_pass_release_waiting_email( $giftcard_id, $send_now = t
 	}
 
 	if ( $send_now ) {
-		wallregi_send_giftcard_email_function( (string) ( $row['giftcard_number'] ?? '' ), array( 'source' => 'wallet_pass_ready' ) );
+		wallregi_send_giftcard_email_function( (string) ( $row['giftcard_number'] ?? '' ), array( 'source' => 'wallet_pass_ready', 'claimed' => true ) );
 	}
+
+	return true;
+}
+
+/**
+ * Send a waiting email (status 4) now without the wallet pass, after the automatic pass checks gave up.
+ *
+ * @param int $giftcard_id Gift card row ID.
+ * @return bool True when the email was waiting and was handed to the send function.
+ */
+function wallregi_wallet_pass_send_waiting_email_without_pass( $giftcard_id ) {
+	global $wpdb;
+
+	$giftcard_id = absint( $giftcard_id );
+	$row         = $giftcard_id > 0 ? wallregi_wallet_pass_recovery_get_row( $giftcard_id ) : null;
+	if ( ! is_array( $row ) || WALLREGI_EMAIL_STATUS_WAITING_FOR_PASS !== (int) ( $row['email_status'] ?? -1 ) ) {
+		return false;
+	}
+
+	/**
+	 * Filter whether a waiting gift card email is sent without the wallet pass when the automatic checks give up.
+	 *
+	 * @param bool                 $send        Default true.
+	 * @param array<string, mixed> $row         Gift card row.
+	 */
+	if ( ! apply_filters( 'wallregi_wallet_pass_send_email_after_give_up', true, $row ) ) {
+		return false;
+	}
+
+	$scheduled = (string) ( $row['preferred_date_time'] ?? '' );
+	$is_due    = '' === $scheduled || 0 === strpos( $scheduled, '0000-00-00' ) || $scheduled <= current_time( 'mysql' );
+	if ( ! $is_due || ! function_exists( 'wallregi_send_giftcard_email_function' ) ) {
+		return false;
+	}
+
+	// Claim it as "sending" (3) so the email queue cannot send it a second time.
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table, conditional status change.
+	$changed = $wpdb->query(
+		$wpdb->prepare(
+			'UPDATE %i SET `email_status` = 3 WHERE `id` = %d AND `email_status` = %d',
+			wallregi_giftcard_db_table_name(),
+			$giftcard_id,
+			WALLREGI_EMAIL_STATUS_WAITING_FOR_PASS
+		)
+	);
+	if ( ! $changed ) {
+		return false;
+	}
+
+	wallregi_send_giftcard_email_function(
+		(string) ( $row['giftcard_number'] ?? '' ),
+		array(
+			'source'                => 'wallet_pass_gave_up',
+			'skip_wallet_pass_wait' => true,
+			'claimed'               => true,
+		)
+	);
 
 	return true;
 }

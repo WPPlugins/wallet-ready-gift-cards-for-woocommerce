@@ -50,6 +50,14 @@ $email_fields = [
         'default'       => 'yes',
     ],
     [
+        'name'          => 'wallregi_sender_pdf_on_order',
+        'key'           => 'sender_pdf_on_order',
+        'label'         => __( 'Attach Gift Card PDF to the buyer\'s order email', 'wallet-ready-gift-cards-for-woocommerce' ),
+        'description'   => __( 'The buyer (sender) gets the gift card PDF with the WooCommerce "Processing order" and "Completed order" emails. Unpaid orders (on hold / pending payment) have no gift card yet, so their emails get no PDF.', 'wallet-ready-gift-cards-for-woocommerce' ),
+        'type'          => 'checkbox',
+        'default'       => 'no',
+    ],
+    [
         'name'          => 'wallregi_email_batch_size',
         'key'           => 'email_batch_size',
         'label'         => __( 'Emails per batch', 'wallet-ready-gift-cards-for-woocommerce' ),

@@ -64,7 +64,21 @@
 }
 
 
-*{
+/* Reset only inside the plugin's own markup. It was "*", which also removed margins / padding from the theme's
+   content (lists, quotes, figures ...) on every page. :where() keeps the specificity at 0, the same as "*". */
+:where(
+    :not(html):not(body)[class*="wallregi"],
+    :not(html):not(body)[class*="wallregi"] *,
+    [class*="wodg_"],
+    [class*="wodg_"] *,
+    .giftcard_pdf_download,
+    .giftcard_pdf_download *,
+    /* WooCommerce item details (gift card recipient, message ...) in cart, checkout and orders keep their compact look. */
+    dl.variation,
+    dl.variation *,
+    .wc-item-meta,
+    .wc-item-meta *
+) {
     padding: 0;
     margin: 0;
     box-sizing: border-box;

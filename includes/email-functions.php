@@ -197,14 +197,6 @@
     
         $attachments = [];
         $pdf_path    = '';
-        
-        // Handle PDF attachment
-        if ($attach_pdf) {
-            $pdf_path = wallregi_generate_giftcard_pdf( base64_encode($giftcard_code), $attach_pdf);
-            if (!empty($pdf_path) && file_exists($pdf_path)) {
-                $attachments[] = $pdf_path;
-            }
-        }
 
         // Check if email should be sent conditionally.
         $extra_data       = is_array( $extra_data ) ? $extra_data : [];
@@ -234,8 +226,36 @@
             $should_send_email = false;
         }
 
+        // A pending card (0) is claimed as "sending" (3) first, so the email queue cron and this request cannot
+        // both send it (that sent the recipient email twice). Callers that already claimed it (queue, wallet
+        // release) pass it in as 3 with `claimed`; an admin resend is forced.
+        if ( $should_send_email && ! $force_resend && 0 === (int) $current_db_status ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table, conditional status change.
+            $claimed = $wpdb->query(
+                $wpdb->prepare(
+                    'UPDATE %i SET `email_status` = 3 WHERE `giftcard_number` = %s AND `email_status` = 0',
+                    wallregi_giftcard_db_table_name(),
+                    $giftcard_code
+                )
+            );
+            if ( ! $claimed ) {
+                $should_send_email = false; // Another request is sending it.
+            }
+        } elseif ( $should_send_email && ! $force_resend && 3 === (int) $current_db_status
+            && empty( $extra_data['claimed'] ) && empty( $extra_data['manual_send'] ) ) {
+            $should_send_email = false; // Another request claimed it and is sending it right now.
+        }
+
         // Send only if allowed.
         if ( $should_send_email ) {
+
+            // Handle PDF attachment (made only when the email is really sent).
+            if ( $attach_pdf ) {
+                $pdf_path = wallregi_generate_giftcard_pdf( base64_encode( $giftcard_code ), $attach_pdf );
+                if ( ! empty( $pdf_path ) && file_exists( $pdf_path ) ) {
+                    $attachments[] = $pdf_path;
+                }
+            }
 
             // Send the email with or without the PDF attachment.
             $mail_sent = ! empty( $attachments )
@@ -390,3 +410,206 @@
             return '' !== trim( $body ) && $body !== wp_strip_all_tags( $body );
         }
     }
+
+    /*
+     * Buyer (sender) gift card PDF on WooCommerce order emails.
+     * Email setting "sender_pdf_on_order": the buyer's Processing order and Completed order emails get the PDF.
+     * Off by default, so stores that do not turn it on see no change.
+     */
+
+    if ( ! function_exists( 'wallregi_sender_pdf_email_map' ) ) {
+        /**
+         * WooCommerce email IDs that get the buyer PDF, by setting key.
+         *
+         * @return array<string, string[]>
+         */
+        function wallregi_sender_pdf_email_map() {
+            /**
+             * Filter which WooCommerce emails get the gift card PDF for the buyer.
+             *
+             * @param array<string, string[]> $map Setting key => WooCommerce email IDs.
+             */
+            return (array) apply_filters(
+                'wallregi_sender_pdf_email_ids',
+                array(
+                    'sender_pdf_on_order' => array( 'customer_processing_order', 'customer_completed_order' ),
+                )
+            );
+        }
+    }
+
+    if ( ! function_exists( 'wallregi_sender_pdf_enabled_for' ) ) {
+        /**
+         * Whether a buyer PDF setting is on for a WooCommerce email ID ('' = any of them).
+         *
+         * @param string $email_id WooCommerce email ID, or '' for any.
+         * @return bool
+         */
+        function wallregi_sender_pdf_enabled_for( $email_id = '' ) {
+            $settings = get_option( 'wallregi_email_settings', array() );
+            $settings = is_array( $settings ) ? $settings : array();
+            foreach ( wallregi_sender_pdf_email_map() as $setting_key => $email_ids ) {
+                if ( ! isset( $settings[ $setting_key ] ) || 'yes' !== $settings[ $setting_key ] ) {
+                    continue;
+                }
+                if ( '' === (string) $email_id || in_array( (string) $email_id, (array) $email_ids, true ) ) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    if ( ! function_exists( 'wallregi_sender_pdf_issue_cards_early' ) ) {
+        /**
+         * Issue the order's gift cards before WooCommerce sends the status email.
+         *
+         * WooCommerce sends the Processing / Completed email on "woocommerce_order_status_{from}_to_{to}", and the plugin
+         * issues the cards later, on "woocommerce_order_status_changed". When a buyer PDF setting is on, the cards are
+         * issued on "woocommerce_order_status_{to}" (which runs first) with the same code; it skips processed orders.
+         *
+         * @param int $order_id Order ID.
+         * @return void
+         */
+        function wallregi_sender_pdf_issue_cards_early( $order_id ) {
+            if ( ! wallregi_sender_pdf_enabled_for( '' ) ) {
+                return;
+            }
+            global $wallregi_gift_card_frontend;
+            if ( ! ( $wallregi_gift_card_frontend instanceof WALLREGI_Gift_Card_Frontend ) ) {
+                return;
+            }
+            $order = wc_get_order( $order_id );
+            if ( ! $order || 'yes' === (string) $order->get_meta( '_wallregi_giftcard_processed' ) ) {
+                return;
+            }
+            $wallregi_gift_card_frontend->wallregi_order_complete_insert_data( $order->get_id(), '', $order->get_status() );
+        }
+    }
+    add_action( 'woocommerce_order_status_processing', 'wallregi_sender_pdf_issue_cards_early', 1 );
+
+    add_action( 'woocommerce_order_status_completed', 'wallregi_sender_pdf_issue_cards_early', 1 );
+
+    if ( ! function_exists( 'wallregi_sender_pdf_order_attachments' ) ) {
+        /**
+         * Attach the order's gift card PDFs to the buyer's WooCommerce order email when the setting is on.
+         *
+         * @param array  $attachments Attachments.
+         * @param string $email_id    WooCommerce email ID.
+         * @param mixed  $order       Email object (order for order emails).
+         * @return array
+         */
+        function wallregi_sender_pdf_order_attachments( $attachments, $email_id = '', $order = null ) {
+            $attachments = is_array( $attachments ) ? $attachments : array();
+            if ( ! ( $order instanceof WC_Order ) || ! function_exists( 'wallregi_generate_giftcard_pdf' ) ) {
+                return $attachments;
+            }
+
+            if ( ! wallregi_sender_pdf_enabled_for( (string) $email_id ) ) {
+                return $attachments;
+            }
+
+            // Only paid orders have gift cards.
+            if ( ! in_array( $order->get_status(), array( 'processing', 'completed' ), true ) ) {
+                return $attachments;
+            }
+
+            global $wpdb;
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
+            $cards = $wpdb->get_col(
+                $wpdb->prepare(
+                    "SELECT `giftcard_number` FROM %i WHERE `order_id` = %d AND `status` <> 'cancelled' ORDER BY `id` ASC",
+                    wallregi_giftcard_db_table_name(),
+                    $order->get_id()
+                )
+            );
+            if ( empty( $cards ) ) {
+                return $attachments;
+            }
+
+            $upload_dir = wp_upload_dir();
+            $base       = trailingslashit( $upload_dir['basedir'] ) . 'giftcards/';
+            if ( ! file_exists( $base ) ) {
+                wp_mkdir_p( $base );
+            }
+            if ( ! file_exists( $base . 'index.php' ) ) {
+                // Stop directory listing of the PDF folder.
+                file_put_contents( $base . 'index.php', "<?php\n// Silence is golden.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+            }
+            // Random folder name: the files sit in uploads until the cleanup runs, so their URL must not be guessable.
+            $dir = $base . 'buyer-' . wp_generate_password( 20, false, false ) . '/';
+            if ( ! wp_mkdir_p( $dir ) ) {
+                return $attachments;
+            }
+
+            $count = 0;
+            foreach ( $cards as $code ) {
+                $code      = (string) $code;
+                $ob_level  = ob_get_level();
+                $generated = '';
+                try {
+                    $generated = wallregi_generate_giftcard_pdf( base64_encode( $code ), true );
+                } catch ( Throwable $e ) {
+                    $generated = '';
+                }
+                // The PDF function leaves an output buffer open; close only what it opened.
+                while ( ob_get_level() > $ob_level ) {
+                    ob_end_clean();
+                }
+                if ( empty( $generated ) || ! file_exists( $generated ) ) {
+                    continue;
+                }
+                $target = $dir . sanitize_file_name( 'gift-card-' . $code . '.pdf' );
+                // Move it out of the shared file name ({item_id}-giftcard.pdf) used by the recipient email.
+                if ( ! @rename( $generated, $target ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.rename_rename
+                    if ( ! @copy( $generated, $target ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+                        continue;
+                    }
+                    wp_delete_file( $generated );
+                }
+                $attachments[] = $target;
+                ++$count;
+            }
+
+            if ( 0 === $count ) {
+                @rmdir( $dir ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+                return $attachments;
+            }
+
+            // Delete later, not right after sending: some mail plugins queue the email and read the file afterwards.
+            if ( ! wp_next_scheduled( 'wallregi_cleanup_buyer_pdfs' ) ) {
+                wp_schedule_single_event( time() + DAY_IN_SECONDS, 'wallregi_cleanup_buyer_pdfs' );
+            }
+
+            return $attachments;
+        }
+    }
+    add_filter( 'woocommerce_email_attachments', 'wallregi_sender_pdf_order_attachments', 10, 3 );
+
+    if ( ! function_exists( 'wallregi_cleanup_buyer_pdfs' ) ) {
+        /**
+         * Delete buyer PDF folders older than one day.
+         *
+         * @return void
+         */
+        function wallregi_cleanup_buyer_pdfs() {
+            $upload_dir = wp_upload_dir();
+            $base       = trailingslashit( $upload_dir['basedir'] ) . 'giftcards/';
+            $dirs       = glob( $base . 'buyer-*', GLOB_ONLYDIR );
+            $left       = false;
+            foreach ( (array) $dirs as $dir ) {
+                if ( filemtime( $dir ) > time() - DAY_IN_SECONDS ) {
+                    $left = true;
+                    continue;
+                }
+                foreach ( (array) glob( trailingslashit( $dir ) . '*' ) as $file ) {
+                    wp_delete_file( $file );
+                }
+                @rmdir( $dir ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+            }
+            if ( $left && ! wp_next_scheduled( 'wallregi_cleanup_buyer_pdfs' ) ) {
+                wp_schedule_single_event( time() + DAY_IN_SECONDS, 'wallregi_cleanup_buyer_pdfs' );
+            }
+        }
+    }
+    add_action( 'wallregi_cleanup_buyer_pdfs', 'wallregi_cleanup_buyer_pdfs' );

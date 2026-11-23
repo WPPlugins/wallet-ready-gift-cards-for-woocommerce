@@ -1883,7 +1883,10 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
 // Instantiate the frontend class
 function wallregi_initialize_gift_card_frontend_class()
 {
-    return new WALLREGI_Gift_Card_Frontend();
+    // Kept in a global so other code (e.g. the buyer PDF attachment) can reach the same instance.
+    global $wallregi_gift_card_frontend;
+    $wallregi_gift_card_frontend = new WALLREGI_Gift_Card_Frontend();
+    return $wallregi_gift_card_frontend;
 }
 
 add_action('plugins_loaded', 'wallregi_initialize_gift_card_frontend_class');

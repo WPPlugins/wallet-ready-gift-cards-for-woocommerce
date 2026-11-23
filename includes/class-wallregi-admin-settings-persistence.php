@@ -250,6 +250,7 @@ function wallregi_admin_settings_email_defaults() {
     Best regards,
     The Gift Card Team',
 		'email_pdf_attach' => 'yes',
+		'sender_pdf_on_order'    => 'no',
 		'email_batch_size' => 5,
 	];
 }
@@ -309,6 +310,7 @@ function wallregi_admin_settings_save_email_from_request( array $request ) {
 		'email_heading'    => sanitize_text_field( wp_unslash( (string) ( $request['wallregi_email_heading'] ?? $defaults['email_heading'] ) ) ),
 		'email_body'       => wallregi_admin_settings_sanitize_email_body( wp_unslash( (string) ( $request['wallregi_email_body'] ?? $defaults['email_body'] ) ) ),
 		'email_pdf_attach' => isset( $request['wallregi_email_pdf_attach'] ) ? 'yes' : 'no',
+		'sender_pdf_on_order'    => isset( $request['wallregi_sender_pdf_on_order'] ) ? 'yes' : 'no',
 		'email_batch_size' => isset( $request['wallregi_email_batch_size'] ) ? absint( $request['wallregi_email_batch_size'] ) : 5,
 	];
 

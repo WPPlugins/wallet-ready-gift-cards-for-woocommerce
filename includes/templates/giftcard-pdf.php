@@ -670,7 +670,13 @@ function wallregi_generate_giftcard_pdf($giftcode, $attach_pdf = null)
     foreach ($wallregi_generate_css_files as $wallregi_key => $wallregi_file) {
         // include files
         if (file_exists(plugin_dir_path(__FILE__) . $wallregi_file)) {
-            include_once plugin_dir_path(__FILE__) . $wallregi_file;
+            if ('functions' === $wallregi_key) {
+                include_once plugin_dir_path(__FILE__) . $wallregi_file;
+            } else {
+                // The variables and spacing files only set local CSS variables (no functions), so they are
+                // loaded on every call. With include_once a second PDF in the same request lost its styling.
+                include plugin_dir_path(__FILE__) . $wallregi_file;
+            }
         }
     }
 
@@ -913,10 +919,29 @@ function wallregi_generate_giftcard_pdf($giftcode, $attach_pdf = null)
     } else {
         $wallregi_inline_css = '';
     }
+    // A handle prints only once per request, so a second PDF in the same request (or a PDF made after the page
+    // head printed this handle) got no styles. Print it fresh for this PDF, then put the style queue back.
+    $wallregi_pdf_styles      = wp_styles();
+    $wallregi_pdf_saved_done  = $wallregi_pdf_styles->done;
+    $wallregi_pdf_saved_after = isset($wallregi_pdf_styles->registered[$wallregi_pdf_style_handle]->extra['after'])
+        ? $wallregi_pdf_styles->registered[$wallregi_pdf_style_handle]->extra['after']
+        : null;
+    $wallregi_pdf_styles->done = array_values(array_diff($wallregi_pdf_styles->done, array($wallregi_pdf_style_handle)));
+    if (isset($wallregi_pdf_styles->registered[$wallregi_pdf_style_handle])) {
+        unset($wallregi_pdf_styles->registered[$wallregi_pdf_style_handle]->extra['after']);
+    }
     wp_add_inline_style($wallregi_pdf_style_handle, $wallregi_inline_css);
     ob_start();
     wp_print_styles($wallregi_pdf_style_handle);
     $wallregi_pdf_head_styles = ob_get_clean();
+    $wallregi_pdf_styles->done = array_values(array_unique(array_merge($wallregi_pdf_saved_done, array($wallregi_pdf_style_handle))));
+    if (isset($wallregi_pdf_styles->registered[$wallregi_pdf_style_handle])) {
+        if (null === $wallregi_pdf_saved_after) {
+            unset($wallregi_pdf_styles->registered[$wallregi_pdf_style_handle]->extra['after']);
+        } else {
+            $wallregi_pdf_styles->registered[$wallregi_pdf_style_handle]->extra['after'] = $wallregi_pdf_saved_after;
+        }
+    }
 
     if ($enable_custom_pdf && !empty($custom_pdf_html) && !empty($custom_pdf_css)) {
         $wallregi_pdf_head_styles .= "\n<style type=\"text/css\">\n" . wp_strip_all_tags($custom_pdf_css) . "\n</style>\n";

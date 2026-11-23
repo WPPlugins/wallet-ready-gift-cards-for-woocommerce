@@ -103,17 +103,22 @@ class WALLREGI_Cron_Schedule
             );
 
             if (!empty($giftcards)) {
-                $giftcard_codes = wp_list_pluck($giftcards, 'giftcard_number');
-
-                // Atomically mark selected gift cards as in-flight processing (status 3) so subsequent cron runs cannot claim them
-                $placeholders = implode(',', array_fill(0, count($giftcard_codes), '%s'));
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $placeholders is a list of %s placeholders, one per code.
-                $wpdb->query(
-                    $wpdb->prepare(
-                        "UPDATE %i SET `email_status` = 3 WHERE `giftcard_number` IN ($placeholders) AND `email_status` = 0", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Placeholders only.
-                        array_merge([wallregi_giftcard_db_table_name()], $giftcard_codes)
-                    )
-                );
+                // Claim each card as in-flight (status 3) and keep only the ones this run really claimed, so a card
+                // that another request (for example the order that just issued it) is already sending is skipped.
+                $giftcard_codes = [];
+                foreach (wp_list_pluck($giftcards, 'giftcard_number') as $wallregi_code) {
+                    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table, conditional status change.
+                    $wallregi_claimed = $wpdb->query(
+                        $wpdb->prepare(
+                            'UPDATE %i SET `email_status` = 3 WHERE `giftcard_number` = %s AND `email_status` = 0',
+                            wallregi_giftcard_db_table_name(),
+                            $wallregi_code
+                        )
+                    );
+                    if ($wallregi_claimed) {
+                        $giftcard_codes[] = $wallregi_code;
+                    }
+                }
 
                 // Get email settings
                 $wallregi_settings = get_option('wallregi_email_settings', []);
@@ -127,7 +132,7 @@ class WALLREGI_Cron_Schedule
 
                 foreach ($batches as $batch) {
                     // Fire email function
-                    do_action('wallregi_send_bulk_giftcard_emails', $batch, ['batch_size' => $batch_size]);
+                    do_action('wallregi_send_bulk_giftcard_emails', $batch, ['batch_size' => $batch_size, 'claimed' => true]);
                 }
             }
 

@@ -43,15 +43,17 @@ return "
         text-transform: " . esc_attr($wallregi_giftcard_form_items_label_group['giftcard_form_items_label_text_transform'] ?? 'capitalize') . ";
     }
 
-    /* Normal input, textarea, datetime styles */
-    .wallregi_custom_price_wraper .wallregi_cprice_input_field,
-    .wallregi_edit_cart_modal .edit_giftcard_heading_input,
-    .wallregi_modal_form_contents .wallregi_edit_input,
-    .wallregi_modal_form_contents .wallregi_edit_textarea,
-    .wallregi_coupon_form .wallregi_input_group .input-text,
-    .wallregi_form_items .wallregi_input__field,
-    .wallregi_form_items .wallregi_datetime__field,
-    .wallregi_form_items .wallregi_textarea__field {
+    /* Normal input, textarea, datetime styles.
+     * body:not(#wallregi-style-boost) only raises specificity (no element has that ID), so theme rules such as
+     * Astra's .woocommerce input[type=text] cannot override the colours, border, radius and padding set here. */
+    body:not(#wallregi-style-boost) .wallregi_custom_price_wraper .wallregi_cprice_input_field,
+    body:not(#wallregi-style-boost) .wallregi_edit_cart_modal .edit_giftcard_heading_input,
+    body:not(#wallregi-style-boost) .wallregi_modal_form_contents .wallregi_edit_input,
+    body:not(#wallregi-style-boost) .wallregi_modal_form_contents .wallregi_edit_textarea,
+    body:not(#wallregi-style-boost) .wallregi_coupon_form .wallregi_input_group .input-text,
+    body:not(#wallregi-style-boost) .wallregi_form_items .wallregi_input__field,
+    body:not(#wallregi-style-boost) .wallregi_form_items .wallregi_datetime__field,
+    body:not(#wallregi-style-boost) .wallregi_form_items .wallregi_textarea__field {
         color: " . esc_attr($wallregi_giftcard_form_items_styles_group['giftcard_form_items_text_color'] ?? '#333333') . ";
         font-size: " . intval($wallregi_giftcard_form_items_styles_group['giftcard_form_items_font_size'] ?? 14) . "px;
         background-color: " . esc_attr($wallregi_giftcard_form_items_styles_group['giftcard_form_items_bg_color'] ?? '#f3f3f3') . ";
@@ -76,10 +78,10 @@ return "
         text-transform: " . esc_attr($wallregi_giftcard_form_items_placeholder_group['giftcard_form_items_placeholder_text_transform'] ?? 'none') . ";
     }
 
-    /* Focus Styles */
-    .wallregi_form_items input:focus,
-    .wallregi_form_items textarea:focus,
-    .wallregi_custom_price_wraper .wallregi_cprice_input_field.wallregi_active:focus {
+    /* Focus Styles (same specificity boost, so they still win over the normal styles above) */
+    body:not(#wallregi-style-boost) .wallregi_form_items input:focus,
+    body:not(#wallregi-style-boost) .wallregi_form_items textarea:focus,
+    body:not(#wallregi-style-boost) .wallregi_custom_price_wraper .wallregi_cprice_input_field.wallregi_active:focus {
         color: " . esc_attr($wallregi_giftcard_form_items_pseudo_group['giftcard_form_items_pseudo_text_color'] ?? '#333333') . ";
         background-color: " . esc_attr($wallregi_giftcard_form_items_pseudo_group['giftcard_form_items_pseudo_bg_color'] ?? '#ffffff') . " !important;
         border-color: " . esc_attr($wallregi_giftcard_form_items_pseudo_group['giftcard_form_items_pseudo_border_color'] ?? '#7f54b3') . ";
@@ -95,14 +97,15 @@ return "
     }
 
 
-    /* Giftcard Layout Button Group Styling */
-    .giftcard_pdf_download,
-    .wallregi_custom_price_options .wallregi_item > .price_btn,
-    .wallregi_edit_cart_modal .wallregi_title .button,
-    .wallregi_edit_cart_modal .wallregi_form_button_items .button,
-    .wodg_edit_cart_item_button_box .wodg_cart_item_edit_button,
-    .wallregi_coupon_form .wallregi_input_group .apply_coupon_btn,
-    .wallregi_giftcard_section .wallregi_button__items .button{
+    /* Giftcard Layout Button Group Styling (same body:not(#wallregi-style-boost) specificity boost as the inputs,
+     * so theme button styles cannot override the button settings; hover / active / selected rules get it too) */
+    body:not(#wallregi-style-boost) .giftcard_pdf_download,
+    body:not(#wallregi-style-boost) .wallregi_custom_price_options .wallregi_item > .price_btn,
+    body:not(#wallregi-style-boost) .wallregi_edit_cart_modal .wallregi_title .button,
+    body:not(#wallregi-style-boost) .wallregi_edit_cart_modal .wallregi_form_button_items .button,
+    body:not(#wallregi-style-boost) .wodg_edit_cart_item_button_box .wodg_cart_item_edit_button,
+    body:not(#wallregi-style-boost) .wallregi_coupon_form .wallregi_input_group .apply_coupon_btn,
+    body:not(#wallregi-style-boost) .wallregi_giftcard_section .wallregi_button__items .button{
         color: " . esc_attr($wallregi_giftcard_all_buttons_styles_group['giftcard_all_buttons_text_color'] ?? '#333333') . ";
         font-size: " . intval($wallregi_giftcard_all_buttons_styles_group['giftcard_all_buttons_font_size'] ?? 14) . "px;
         font-weight: " . esc_attr($wallregi_giftcard_all_buttons_styles_group['giftcard_all_buttons_font_weight'] ?? 'normal') . ";
@@ -117,31 +120,31 @@ return "
     }
 
     /* Giftcard Layout Button Group Pseudo Styling */
-    .giftcard_pdf_download:hover,
-    .wallregi_custom_price_options .wallregi_item > .price_btn:hover,
-    .wallregi_edit_cart_modal .wallregi_title .button:hover,
-    .wallregi_edit_cart_modal .wallregi_form_button_items .button:hover,
-    .wodg_edit_cart_item_button_box .wodg_cart_item_edit_button:hover,
-    .wallregi_coupon_form .wallregi_input_group .apply_coupon_btn:hover,
-    .wallregi_giftcard_section .wallregi_button__items .button:hover{
+    body:not(#wallregi-style-boost) .giftcard_pdf_download:hover,
+    body:not(#wallregi-style-boost) .wallregi_custom_price_options .wallregi_item > .price_btn:hover,
+    body:not(#wallregi-style-boost) .wallregi_edit_cart_modal .wallregi_title .button:hover,
+    body:not(#wallregi-style-boost) .wallregi_edit_cart_modal .wallregi_form_button_items .button:hover,
+    body:not(#wallregi-style-boost) .wodg_edit_cart_item_button_box .wodg_cart_item_edit_button:hover,
+    body:not(#wallregi-style-boost) .wallregi_coupon_form .wallregi_input_group .apply_coupon_btn:hover,
+    body:not(#wallregi-style-boost) .wallregi_giftcard_section .wallregi_button__items .button:hover{
         color: " . esc_attr($wallregi_giftcard_all_buttons_pseudo_styles_group['giftcard_all_buttons_pseudo_text_color'] ?? '#ffffff') . ";
         background-color: " . esc_attr($wallregi_giftcard_all_buttons_pseudo_styles_group['giftcard_all_buttons_pseudo_bg_color'] ?? '#be88eb') . ";
         border-color: " . esc_attr($wallregi_giftcard_all_buttons_pseudo_styles_group['giftcard_all_buttons_pseudo_border_color'] ?? '#be88eb') . ";
         border-style: " . esc_attr($wallregi_giftcard_all_buttons_pseudo_styles_group['giftcard_all_buttons_pseudo_border_styles'] ?? 'solid') . ";
     }
 
-    .wallregi_giftcard_section .wallregi_button__items .button:hover .wallregi_icon::before,
-    .wallregi_giftcard_section .wallregi_button__items .button:hover .wallregi_icon::after{
+    body:not(#wallregi-style-boost) .wallregi_giftcard_section .wallregi_button__items .button:hover .wallregi_icon::before,
+    body:not(#wallregi-style-boost) .wallregi_giftcard_section .wallregi_button__items .button:hover .wallregi_icon::after{
         background-color: " . esc_attr($wallregi_giftcard_all_buttons_pseudo_styles_group['giftcard_all_buttons_pseudo_text_color'] ?? '#ffffff') . ";
     }
 
-    .wallregi_custom_price_options .wallregi_item.wallregi_active > .price_btn{
+    body:not(#wallregi-style-boost) .wallregi_custom_price_options .wallregi_item.wallregi_active > .price_btn{
         color: " . esc_attr($wallregi_giftcard_all_buttons_pseudo_styles_group['giftcard_all_buttons_pseudo_text_color'] ?? '#ffffff') . ";
         background-color: " . esc_attr($wallregi_giftcard_all_buttons_pseudo_styles_group['giftcard_all_buttons_pseudo_bg_color'] ?? '#be88eb') . ";
         border-color: " . esc_attr($wallregi_giftcard_all_buttons_pseudo_styles_group['giftcard_all_buttons_pseudo_border_color'] ?? '#be88eb') . ";
         border-style: " . esc_attr($wallregi_giftcard_all_buttons_pseudo_styles_group['giftcard_all_buttons_pseudo_border_styles'] ?? 'solid') . ";
     }
-    .wallregi_custom_price_options .wallregi_item.wallregi_selected > .price_btn{
+    body:not(#wallregi-style-boost) .wallregi_custom_price_options .wallregi_item.wallregi_selected > .price_btn{
         color: " . esc_attr($wallregi_giftcard_all_buttons_pseudo_styles_group['giftcard_all_buttons_pseudo_text_color'] ?? '#ffffff') . ";
         background-color: " . esc_attr($wallregi_giftcard_all_buttons_pseudo_styles_group['giftcard_all_buttons_pseudo_bg_color'] ?? '#be88eb') . ";
         border-color: " . esc_attr($wallregi_giftcard_all_buttons_pseudo_styles_group['giftcard_all_buttons_pseudo_border_color'] ?? '#be88eb') . ";
