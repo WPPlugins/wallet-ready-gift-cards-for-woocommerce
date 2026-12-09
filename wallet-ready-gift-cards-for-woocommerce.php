@@ -10,8 +10,8 @@
  * Domain Path:        /languages
  * Requires at least:  6.5
  * Requires PHP:       8.1
- * Tested up to:       7.1
- * Version:            1.1.9
+ * Tested up to:       7.2
+ * Version:            1.2.0
  */
 
 // Exit if accessed directly
@@ -24,7 +24,7 @@ if (!defined('WALLREGI_PLUGIN_FILE')) {
 }
 
 if (!defined('WALLREGI_VERSION')) {
-    define('WALLREGI_VERSION', '1.1.9');
+    define('WALLREGI_VERSION', '1.2.0');
 }
 
 if (!defined('WALLREGI_PLUGIN_DIR')) {
@@ -432,7 +432,7 @@ if (wallregi_is_woocommerce_active()) {
         }
         wp_add_inline_script(
             'wc-admin-product-meta-boxes',
-            "jQuery(function($){ $('._tax_status_field').closest('.options_group').addClass('show_if_wxgiftcard'); });",
+            "jQuery(function(\$){ \$('._tax_status_field').closest('.options_group').addClass('show_if_wxgiftcard'); });",
             'before'
         );
     }

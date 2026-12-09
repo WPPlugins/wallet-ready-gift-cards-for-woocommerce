@@ -3,9 +3,9 @@ Contributors: wooxperto,hasan350,mahmudul47,thestingpilot
 Donate link: https://giftrocketwp.com/
 Tags: gift card, gift cards, woocommerce gift cards, gift voucher, store credit
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.9
+Stable tag: 1.2.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -312,6 +312,10 @@ Until a language pack is available for your locale, use WPML, Loco Translate, Po
 15. GiftRocketWP Pro features and advanced tools
 
 == Changelog ==
+
+= 1.2.0 (December 9, 2026) =
+
+* Update: Tested up to WordPress 7.2.
 
 = 1.1.9 (November 20, 2026) =
 
