@@ -39,6 +39,37 @@ function wallregi_checkout_giftcard_edit_is_enabled( $settings = null ) {
 }
 
 /**
+ * Whether a gift card edit request (AJAX or Store API) may change the cart.
+ *
+ * is_cart() / is_checkout() are always false in AJAX and REST requests, so the saved settings decide:
+ * editing must be turned on for the cart, or (Pro) for checkout.
+ *
+ * @param array<string, mixed>|null $settings wallregi_settings (optional).
+ * @return bool
+ */
+function wallregi_giftcard_edit_request_allowed( $settings = null ) {
+	$settings = wp_parse_args(
+		is_array( $settings ) ? $settings : get_option( 'wallregi_settings', [] ),
+		[
+			'giftcard_edit_in_cart'     => 'no',
+			'giftcard_edit_in_checkout' => 'no',
+		]
+	);
+
+	$cart_enabled = (bool) apply_filters( 'wallregi_is_cart_edit_enabled', 'yes' === $settings['giftcard_edit_in_cart'], $settings );
+
+	$allowed = $cart_enabled || wallregi_checkout_giftcard_edit_is_enabled( $settings );
+
+	/**
+	 * Filter whether a gift card edit request may change the cart.
+	 *
+	 * @param bool                 $allowed  Default decision.
+	 * @param array<string, mixed> $settings wallregi_settings.
+	 */
+	return (bool) apply_filters( 'wallregi_giftcard_edit_request_allowed', $allowed, $settings );
+}
+
+/**
  * Setting keys stored in wallregi_settings that require licensed Pro to take effect.
  *
  * @return string[]

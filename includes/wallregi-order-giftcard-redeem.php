@@ -166,7 +166,7 @@ function wallregi_order_redeem_giftcard_balance( $order, $giftcard_number, $disc
 				__( 'Gift card %1$s applied for order #%2$d. Discount: %3$s', 'wallet-ready-gift-cards-for-woocommerce' ),
 				$giftcard_number,
 				$order_id,
-				wp_strip_all_tags( wc_price( $discount_amount ) )
+				html_entity_decode( wp_strip_all_tags( wc_price( $discount_amount ) ), ENT_QUOTES, 'UTF-8' )
 			),
 		);
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -288,7 +288,7 @@ function wallregi_order_restore_giftcard_balance( $order, $giftcard_number, $ref
 			__( 'Gift card %1$s balance restored for order #%2$d. Amount: %3$s', 'wallet-ready-gift-cards-for-woocommerce' ),
 			$giftcard_number,
 			$order_id,
-			wp_strip_all_tags( wc_price( $refund_amount ) )
+			html_entity_decode( wp_strip_all_tags( wc_price( $refund_amount ) ), ENT_QUOTES, 'UTF-8' )
 		),
 	);
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -299,7 +299,7 @@ function wallregi_order_restore_giftcard_balance( $order, $giftcard_number, $ref
 			sprintf(
 				/* translators: 1: amount, 2: gift card code */
 				__( '%1$s was given back to gift card %2$s, but the gift card history could not be updated. Please check the gift card transactions.', 'wallet-ready-gift-cards-for-woocommerce' ),
-				wp_strip_all_tags( wc_price( $refund_amount ) ),
+				html_entity_decode( wp_strip_all_tags( wc_price( $refund_amount ) ), ENT_QUOTES, 'UTF-8' ),
 				function_exists( 'wallregi_security_redact_code' ) ? wallregi_security_redact_code( $giftcard_number ) : $giftcard_number
 			)
 		);
@@ -457,7 +457,7 @@ function wallregi_order_partial_restore_giftcard_locked( $order_id, $code, $amou
 		sprintf(
 			/* translators: 1: amount, 2: gift card code */
 			__( '%1$s given back to gift card %2$s (Restore to gift card).', 'wallet-ready-gift-cards-for-woocommerce' ),
-			wp_strip_all_tags( wc_price( $amount, array( 'currency' => $order->get_currency() ) ) ),
+			html_entity_decode( wp_strip_all_tags( wc_price( $amount, array( 'currency' => $order->get_currency() ) ) ), ENT_QUOTES, 'UTF-8' ),
 			function_exists( 'wallregi_security_redact_code' ) ? wallregi_security_redact_code( $code ) : $code
 		),
 		false,
@@ -617,7 +617,7 @@ function wallregi_order_reapply_restored_giftcard_debits( $order ) {
 					/* translators: 1: gift card code, 2: amount */
 					__( 'Gift card %1$s could not be charged again (%2$s) after the order was reopened: not enough balance. Please review.', 'wallet-ready-gift-cards-for-woocommerce' ),
 					function_exists( 'wallregi_security_redact_code' ) ? wallregi_security_redact_code( $row['number'] ) : $row['number'],
-					wp_strip_all_tags( wc_price( $net ) )
+					html_entity_decode( wp_strip_all_tags( wc_price( $net ) ), ENT_QUOTES, 'UTF-8' )
 				)
 			);
 			continue;

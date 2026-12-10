@@ -1093,3 +1093,11 @@ div#wallregi_general .form-table th,
 #wallregi_custom_pdf_layout_contents .wp-editor-tools {
     clear: both !important;
 }
+
+/* Gift card product edit screen: recommended PDF image size hint (added by backend.js). */
+.wxgiftcard-image-size-hints {
+    padding: 0px 10px 10px 10px;
+    font-weight: 600;
+    font-size: 14px;
+    color: indianred;
+}

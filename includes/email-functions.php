@@ -158,13 +158,17 @@
             '[wallet_pass_url]'    => $pass_link,
         ];
 
-        if ( $email_body_is_html ) {
-            // HTML body: escape the plugin's own text values so names or quotes cannot break the HTML.
-            foreach ( array( '[giftcard_code]', '[giftcard_value]', '[expiry_date]', '[sender_name]', '[receiver_name]', '[receiver_email]', '[email_heading]' ) as $wallregi_tag ) {
-                $placeholders[ $wallregi_tag ] = esc_html( (string) $placeholders[ $wallregi_tag ] );
-            }
-            $placeholders['[pass_link]']       = esc_url( (string) $pass_link );
-            $placeholders['[wallet_pass_url]'] = esc_url( (string) $pass_link );
+        // The email is always sent as HTML, so the text values are escaped for both body types
+        // (names or quotes typed by the shopper cannot add HTML or links to the email).
+        foreach ( array( '[giftcard_code]', '[giftcard_value]', '[expiry_date]', '[sender_name]', '[receiver_name]', '[receiver_email]', '[email_heading]' ) as $wallregi_tag ) {
+            $placeholders[ $wallregi_tag ] = esc_html( (string) $placeholders[ $wallregi_tag ] );
+        }
+        $placeholders['[pass_link]']       = esc_url( (string) $pass_link );
+        $placeholders['[wallet_pass_url]'] = esc_url( (string) $pass_link );
+
+        // Text typed by the shopper must not run shortcodes: the body goes through do_shortcode() below.
+        foreach ( array( '[sender_name]', '[receiver_name]', '[receiver_email]', '[gift_card_message]', '[giftcard_message]' ) as $wallregi_tag ) {
+            $placeholders[ $wallregi_tag ] = str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), (string) $placeholders[ $wallregi_tag ] );
         }
 
         /**
@@ -177,11 +181,8 @@
         $placeholders = apply_filters( 'wallregi_giftcard_email_placeholders', $placeholders, $giftcard_data, is_array( $extra_data ) ? $extra_data : [] );
 
         // Replace in subject, heading, and message
-        $subject = wp_strip_all_tags( str_replace(array_keys($placeholders), array_values($placeholders), $email_subject) );
-        if ( $email_body_is_html ) {
-            // The values above were escaped for the HTML body; the subject is plain text.
-            $subject = wp_strip_all_tags( html_entity_decode( str_replace( array_keys( $placeholders ), array_values( $placeholders ), $email_subject ), ENT_QUOTES, 'UTF-8' ) );
-        }
+        // The values above were escaped for the HTML body; the subject is plain text.
+        $subject = wp_strip_all_tags( html_entity_decode( str_replace( array_keys( $placeholders ), array_values( $placeholders ), $email_subject ), ENT_QUOTES, 'UTF-8' ) );
         $heading = str_replace(array_keys($placeholders), array_values($placeholders), $email_heading);
         $body = str_replace(array_keys($placeholders), array_values($placeholders), $email_message);
         if ( function_exists( 'do_shortcode' ) ) {
@@ -233,7 +234,7 @@
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table, conditional status change.
             $claimed = $wpdb->query(
                 $wpdb->prepare(
-                    'UPDATE %i SET `email_status` = 3 WHERE `giftcard_number` = %s AND `email_status` = 0',
+                    'UPDATE %i SET `email_status` = 3, `updated_at` = NOW() WHERE `giftcard_number` = %s AND `email_status` = 0',
                     wallregi_giftcard_db_table_name(),
                     $giftcard_code
                 )
@@ -527,14 +528,22 @@
                 return $attachments;
             }
 
-            $upload_dir = wp_upload_dir();
-            $base       = trailingslashit( $upload_dir['basedir'] ) . 'giftcards/';
-            if ( ! file_exists( $base ) ) {
-                wp_mkdir_p( $base );
-            }
-            if ( ! file_exists( $base . 'index.php' ) ) {
-                // Stop directory listing of the PDF folder.
-                file_put_contents( $base . 'index.php', "<?php\n// Silence is golden.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+            if ( function_exists( 'wallregi_giftcard_pdf_storage_dir' ) ) {
+                // Creates the folder with index.php and .htaccess (no listing, no direct web access).
+                $base = wallregi_giftcard_pdf_storage_dir();
+                if ( '' === $base ) {
+                    return $attachments;
+                }
+            } else {
+                $upload_dir = wp_upload_dir();
+                $base       = trailingslashit( $upload_dir['basedir'] ) . 'giftcards/';
+                if ( ! file_exists( $base ) ) {
+                    wp_mkdir_p( $base );
+                }
+                if ( ! file_exists( $base . 'index.php' ) ) {
+                    // Stop directory listing of the PDF folder.
+                    file_put_contents( $base . 'index.php', "<?php\n// Silence is golden.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+                }
             }
             // Random folder name: the files sit in uploads until the cleanup runs, so their URL must not be guessable.
             $dir = $base . 'buyer-' . wp_generate_password( 20, false, false ) . '/';
@@ -560,12 +569,16 @@
                     continue;
                 }
                 $target = $dir . sanitize_file_name( 'gift-card-' . $code . '.pdf' );
-                // Move it out of the shared file name ({item_id}-giftcard.pdf) used by the recipient email.
+                // Move it into this email's own folder.
                 if ( ! @rename( $generated, $target ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.rename_rename
                     if ( ! @copy( $generated, $target ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
                         continue;
                     }
                     wp_delete_file( $generated );
+                }
+                // The PDF was made in its own random "mail-" folder; remove that folder now that it is empty.
+                if ( 0 === strpos( basename( dirname( $generated ) ), 'mail-' ) ) {
+                    @rmdir( dirname( $generated ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
                 }
                 $attachments[] = $target;
                 ++$count;
@@ -588,15 +601,23 @@
 
     if ( ! function_exists( 'wallregi_cleanup_buyer_pdfs' ) ) {
         /**
-         * Delete buyer PDF folders older than one day.
+         * Delete gift card PDF folders (buyer and recipient emails) older than one day.
+         *
+         * Also removes PDFs saved by older versions directly in uploads/giftcards/ ({item_id}-giftcard.pdf),
+         * which could be opened by anyone who guessed the URL.
          *
          * @return void
          */
         function wallregi_cleanup_buyer_pdfs() {
             $upload_dir = wp_upload_dir();
             $base       = trailingslashit( $upload_dir['basedir'] ) . 'giftcards/';
-            $dirs       = glob( $base . 'buyer-*', GLOB_ONLYDIR );
-            $left       = false;
+            foreach ( (array) glob( $base . '*-giftcard.pdf' ) as $legacy_file ) {
+                if ( is_file( $legacy_file ) ) {
+                    wp_delete_file( $legacy_file );
+                }
+            }
+            $dirs = array_merge( (array) glob( $base . 'buyer-*', GLOB_ONLYDIR ), (array) glob( $base . 'mail-*', GLOB_ONLYDIR ) );
+            $left = false;
             foreach ( (array) $dirs as $dir ) {
                 if ( filemtime( $dir ) > time() - DAY_IN_SECONDS ) {
                     $left = true;
@@ -613,3 +634,27 @@
         }
     }
     add_action( 'wallregi_cleanup_buyer_pdfs', 'wallregi_cleanup_buyer_pdfs' );
+
+    if ( ! function_exists( 'wallregi_protect_giftcard_pdf_folder_once' ) ) {
+        /**
+         * Once after updating: protect uploads/giftcards/ and remove PDFs older versions left there.
+         *
+         * @return void
+         */
+        function wallregi_protect_giftcard_pdf_folder_once() {
+            if ( '1' === get_option( 'wallregi_pdf_folder_protected', '' ) ) {
+                return;
+            }
+            update_option( 'wallregi_pdf_folder_protected', '1', false );
+
+            $upload_dir = wp_upload_dir();
+            if ( empty( $upload_dir['basedir'] ) || ! is_dir( trailingslashit( $upload_dir['basedir'] ) . 'giftcards' ) ) {
+                return;
+            }
+            if ( function_exists( 'wallregi_giftcard_pdf_storage_dir' ) ) {
+                wallregi_giftcard_pdf_storage_dir();
+            }
+            wallregi_cleanup_buyer_pdfs();
+        }
+    }
+    add_action( 'admin_init', 'wallregi_protect_giftcard_pdf_folder_once' );

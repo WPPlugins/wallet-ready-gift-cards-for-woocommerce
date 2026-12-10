@@ -70,11 +70,13 @@ class WALLREGI_Cron_Schedule
         set_transient('wallregi_email_cron_running', time(), 120);
 
         try {
-            // Self-healing: auto-recover any in-flight cards stuck in status 3 for > 10 minutes
+            // Self-healing: auto-recover any in-flight cards stuck in status 3 for > 10 minutes.
+            // Measured from the claim (updated_at, set with the database clock when the card was claimed),
+            // not from the delivery date: a card whose delivery date is long past can still be mid-send.
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             $wpdb->query(
                 $wpdb->prepare(
-                    'UPDATE %i SET `email_status` = 0 WHERE `email_status` = 3 AND `preferred_date_time` <= DATE_SUB(%s, INTERVAL 10 MINUTE)',
+                    'UPDATE %i SET `email_status` = 0 WHERE `email_status` = 3 AND `preferred_date_time` <= DATE_SUB(%s, INTERVAL 10 MINUTE) AND (`updated_at` IS NULL OR `updated_at` <= DATE_SUB(NOW(), INTERVAL 10 MINUTE))',
                     wallregi_giftcard_db_table_name(),
                     $now
                 )
@@ -110,7 +112,7 @@ class WALLREGI_Cron_Schedule
                     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table, conditional status change.
                     $wallregi_claimed = $wpdb->query(
                         $wpdb->prepare(
-                            'UPDATE %i SET `email_status` = 3 WHERE `giftcard_number` = %s AND `email_status` = 0',
+                            'UPDATE %i SET `email_status` = 3, `updated_at` = NOW() WHERE `giftcard_number` = %s AND `email_status` = 0',
                             wallregi_giftcard_db_table_name(),
                             $wallregi_code
                         )
@@ -156,13 +158,15 @@ class WALLREGI_Cron_Schedule
         global $wpdb;
         $today = current_time('Y-m-d');
 
-        // Get all gift cards that are not already expired and are past expiry_date
+        // Only active cards whose expiry date has passed (used and cancelled cards keep their status;
+        // 0000-00-00 means the card never expires).
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
         $expired_cards = $wpdb->get_results(
             $wpdb->prepare(
-                'SELECT `id` FROM %i WHERE `status` != %s AND `expiry_date` < %s',
+                'SELECT `id` FROM %i WHERE `status` = %s AND `expiry_date` IS NOT NULL AND `expiry_date` != %s AND `expiry_date` < %s',
                 wallregi_giftcard_db_table_name(),
-                'expired',
+                'active',
+                '0000-00-00',
                 $today
             )
         );
@@ -193,6 +197,7 @@ class WALLREGI_Cron_Schedule
     {
         $cleared = wp_clear_scheduled_hook('wallregi_cron_check_email_queue');
         wp_clear_scheduled_hook('wallregi_cron_check_expired_giftcards');
+        wp_clear_scheduled_hook('wallregi_cleanup_buyer_pdfs');
     }
 }
 

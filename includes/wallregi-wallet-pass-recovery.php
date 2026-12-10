@@ -743,7 +743,7 @@ function wallregi_wallet_pass_send_waiting_email_without_pass( $giftcard_id ) {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table, conditional status change.
 	$changed = $wpdb->query(
 		$wpdb->prepare(
-			'UPDATE %i SET `email_status` = 3 WHERE `id` = %d AND `email_status` = %d',
+			'UPDATE %i SET `email_status` = 3, `updated_at` = NOW() WHERE `id` = %d AND `email_status` = %d',
 			wallregi_giftcard_db_table_name(),
 			$giftcard_id,
 			WALLREGI_EMAIL_STATUS_WAITING_FOR_PASS

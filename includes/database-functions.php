@@ -793,7 +793,8 @@ function wallregi_validate_giftcard_for_session_apply($giftcard_number)
         );
     }
 
-    if (!empty($giftcard->expiry_date) && strtotime((string) $giftcard->expiry_date) < current_time('timestamp')) {
+    // A card is valid through its expiry date (same rule as the redeem query); 0000-00-00 means no expiry.
+    if (!empty($giftcard->expiry_date) && '0000-00-00' !== substr((string) $giftcard->expiry_date, 0, 10) && substr((string) $giftcard->expiry_date, 0, 10) < current_time('Y-m-d')) {
         return new WP_Error(
             'wallregi_giftcard_expired',
             __('This gift card has expired.', 'wallet-ready-gift-cards-for-woocommerce')

@@ -859,6 +859,15 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                 );
             }
 
+            // In AJAX is_cart()/is_checkout() are false, so check the settings: editing must be turned on.
+            if (function_exists('wallregi_giftcard_edit_request_allowed') && !wallregi_giftcard_edit_request_allowed()) {
+                wp_send_json_error(
+                    [
+                        'message' => __('Editing gift cards is not available.', 'wallet-ready-gift-cards-for-woocommerce'),
+                    ]
+                );
+            }
+
             $wallregi_receiver_for_rate = '';
             if (isset($_POST['receiver_email']) && !is_array($_POST['receiver_email'])) {
                 $wallregi_receiver_for_rate = sanitize_email(wp_unslash($_POST['receiver_email']));
@@ -1331,7 +1340,7 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                     $item->add_meta_data('giftcard_sender_name', $giftcard_data['sender_name'] ?? '');
                     $item->add_meta_data('giftcard_message', $giftcard_data['receiver_message'] ?? '');
                     $item->add_meta_data('giftcard_heading', $giftcard_data['giftcard_heading'] ?? '');
-                    $item->add_meta_data('short_description', $giftcard_data['short_description'] ?? '');
+                    $item->add_meta_data('short_description', $giftcard_data['giftcard_short_desc'] ?? ($giftcard_data['short_description'] ?? ''));
                     $item->add_meta_data('giftcard_date_expiry', $wallregi_expiry_date);
                     $item->add_meta_data('giftcard_expiry_period', $wallregi_expiry_period);
                     $item->add_meta_data('giftcard_coupon_number', $giftcard_coupon, true);

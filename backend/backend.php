@@ -733,243 +733,9 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                 do_action('wallregi_after_giftcard_product_admin_fields', $post);
 
                 echo '</div>';  // Close wallet-ready-gift-cards-for-woocommerce-admin-product-settings
-                // Save custom prices scripts
-
-                ?>
-            <script>
-                jQuery(function($) {
-                    const container = $('.wallregi-price-fields');
-
-                    $('.add_custom_price_row').on('click', function(e) {
-                        e.preventDefault();
-                        container.show();
-
-                        container.append(
-                            '<div class=\"wallregi-price-input\">' +
-                            '<input type=\"number\" step=\"any\" min=\"{$global_min}\" max=\"{$global_max}\" name=\"wallregi_custom_prices[]\" value=\"\" class=\"small-price-input\" /> ' +
-                            '<button type=\"button\" class=\"button remove_custom_price_row\">×</button>' +
-                            '</div>'
-                        );
-                    });
-
-                    $(document).on('click', '.remove_custom_price_row', function(e) {
-                        e.preventDefault();
-                        $(this).closest('.wallregi-price-input').remove();
-
-                        if (container.children('.wallregi-price-input').length === 0) {
-                            container.hide();
-                        }
-                    });
-
-                    if (container.children('.wallregi-price-input').length > 0) {
-                        container.show();
-                    }
-                });
-
-                jQuery(function($) {
-                    const productType = $('#product-type').val();
-                    if (productType === 'wxgiftcard') {
-                        $('#wallet-ready-gift-cards-for-woocommerce-admin-product-settings').show();
-                    } else {
-                        $('#wallet-ready-gift-cards-for-woocommerce-admin-product-settings').hide();
-                    }
-                    
-                    $('#product-type').on('change', function() {
-                        const productType = $(this).val();
-                        if (productType === 'wxgiftcard') {
-                            $('#wallet-ready-gift-cards-for-woocommerce-admin-product-settings').show();
-                        } else {
-                            $('#wallet-ready-gift-cards-for-woocommerce-admin-product-settings').hide();
-                        }
-                    });
-                    const container = $('.wallregi-price-fields');
-                    const variationCheckbox = $('#wallregi_enable_variation_price');
-                    const regularPriceRow = $('._regular_price_field');
-                    const salePriceRow = $('._sale_price_field');
-                    const customPriceWrapper = $('.wallregi_custom_price_contents');
-
-
-                    function toggleCustomPriceFields() {
-                        if (variationCheckbox.is(':checked')) {
-                            container.show();
-                            regularPriceRow.hide();
-                            //salePriceRow.hide();
-                            customPriceWrapper.show();
-
-                        } else {
-                            regularPriceRow.show();
-                            //salePriceRow.show();
-                            customPriceWrapper.hide();
-
-                        }
-                    }
-
-                    // Initial call
-                    toggleCustomPriceFields();
-
-                    // On checkbox change
-                    variationCheckbox.on('change', function() {
-                        toggleCustomPriceFields();
-                    });
-
-
-
-                    // Remove price row
-                    $(document).on('click', '.remove_custom_price_row', function(e) {
-                        e.preventDefault();
-                        $(this).closest('.wallregi-price-input').remove();
-                        if (container.children('.wallregi-price-input').length === 0) {
-                            container.hide();
-                        }
-                    });
-
-                    if (container.children('.wallregi-price-input').length > 0) {
-                        container.show();
-                    }
-                });
-
-                jQuery(document).ready(function($) {
-
-                    // Toggle custom expiry wrapper
-                    function toggleExpiryDateWrapper() {
-                        var checkbox = document.getElementById('wallregi_enable_custom_expiry_date');
-                        var wrapper = document.querySelector('.wallregi_expiry_date_wrapper');
-                        if (checkbox && wrapper) {
-                            wrapper.style.display = checkbox.checked ? 'block' : 'none';
-                        }
-                    }
-
-                    // Uncheck the custom expiry checkbox when a select option is changed
-                    $('#wallregi_expiry_date').on('change', function() {
-                        if (this.value !== '') {
-                            $('#wallregi_enable_custom_expiry_date').prop('checked', false).trigger('change');
-                            toggleExpiryDateWrapper();
-                        }
-                    });
-
-                    // Run on load
-                    toggleExpiryDateWrapper();
-
-                    // Bind checkbox change
-                    $('#wallregi_enable_custom_expiry_date').on('change', function() {
-                        toggleExpiryDateWrapper();
-                    });
-
-                    // Clear Manual Expiry Date button
-                    $('#clear_manual_expiry_date').on('click', function() {
-                        $('#wallregi_manual_expiry_date').val('');
-                    });
-
-                    // Toggle Custom PDF Layout options
-                    const customPdfCheckbox = $('#wallregi_enable_custom_pdf_layout');
-                    const customPdfContents = $('#wallregi_custom_pdf_layout_contents');
-
-                    function toggleCustomPdfFields() {
-                        if (customPdfCheckbox.is(':checked')) {
-                            customPdfContents.slideDown(200);
-                        } else {
-                            customPdfContents.slideUp(200);
-                        }
-                    }
-
-                    customPdfCheckbox.on('change', toggleCustomPdfFields);
-
-                    // Fallback copy-to-clipboard for non-HTTPS / older browsers
-                    function wallregiFallbackCopy(text) {
-                        var tmp = document.createElement('textarea');
-                        tmp.value = text;
-                        tmp.style.position = 'fixed';
-                        tmp.style.left = '-9999px';
-                        tmp.style.top = '-9999px';
-                        document.body.appendChild(tmp);
-                        tmp.focus();
-                        tmp.select();
-                        try { document.execCommand('copy'); } catch (err) { /* silent */ }
-                        document.body.removeChild(tmp);
-                    }
-
-                    // Placeholders click-to-copy and insert into TinyMCE
-                    $(document).on('click', '.wallregi-placeholder-tag', function(e) {
-                        e.preventDefault();
-                        const tag = $(this).data('placeholder');
-                        if (!tag) return;
-
-                        // Copy to clipboard with fallback
-                        if (navigator.clipboard && window.isSecureContext) {
-                            navigator.clipboard.writeText(tag).catch(function() {
-                                wallregiFallbackCopy(tag);
-                            });
-                        } else {
-                            wallregiFallbackCopy(tag);
-                        }
-
-                        let insertedIntoEditor = false;
-                        if (window.tinymce && window.tinymce.get('wallregi_custom_pdf_html')) {
-                            const editor = window.tinymce.get('wallregi_custom_pdf_html');
-                            if (!editor.isHidden()) {
-                                editor.insertContent(tag);
-                                insertedIntoEditor = true;
-                            }
-                        }
-
-                        if (!insertedIntoEditor) {
-                            const $textarea = $('#wallregi_custom_pdf_html');
-                            if ($textarea.length) {
-                                const el = $textarea[0];
-                                const start = el.selectionStart || 0;
-                                const end = el.selectionEnd || 0;
-                                const val = el.value;
-                                el.value = val.substring(0, start) + tag + val.substring(end);
-                                el.selectionStart = el.selectionEnd = start + tag.length;
-                                $textarea.trigger('change');
-                            }
-                        }
-
-                        const self = $(this);
-                        const originalHtml = self.html();
-                        self.addClass('is-copied').html('<code>✓ Copied!</code>');
-                        setTimeout(function() {
-                            self.removeClass('is-copied').html(originalHtml);
-                        }, 1200);
-                    });
-
-                });
-
-                jQuery(document).ready(function($) {
-                    const productType = $('#product-type').val();
-                    if (productType === 'wxgiftcard') {
-                        $('#postimagediv,#woocommerce-product-images').append('<div class=\"wxgiftcard-image-size-hints\">".esc_html__('🖼️ Recommended Gift Card PDF Image Size: 923×400 px', 'wallet-ready-gift-cards-for-woocommerce')."</div>');
-                        $('.product_data_tabs .general_options').addClass('active').show();
-                        $('.product_data_tabs .marketplace-suggestions_options').removeClass('active');
-                        $('.options_group.pricing').removeClass('hidden').show();
-                        $('#_virtual').parent().show();
-                        $('#general_product_data').show();
-                        $('#_virtual').prop('checked', true);
-                        $('.woocommerce_options_panel').not('#general_product_data').hide();
-                        $('.form-field._sale_price_field').hide();
-                    }
-
-                    $('body').on('woocommerce-product-type-change', function(e, type) {
-
-                        if (type === 'wxgiftcard') {
-                            $('#postimagediv,#woocommerce-product-images').append('<div class=\"wxgiftcard-image-size-hints\">".esc_html__('🖼️ Recommended Gift Card PDF Image Size: 923×400 px', 'wallet-ready-gift-cards-for-woocommerce')."</div>');
-                            $('.product_data_tabs .general_options').addClass('active').show();
-                            $('.product_data_tabs .marketplace-suggestions_options').removeClass('active');
-                            $('.options_group.pricing').removeClass('hidden').show();
-                            $('#_virtual').parent().show();
-                            $('#general_product_data').show();
-                            $('#_virtual').prop('checked', true);
-                            $('.woocommerce_options_panel').not('#general_product_data').hide();
-                            $('.form-field._sale_price_field').hide();
-                        }else{
-                            $('#postimagediv .wxgiftcard-image-size-hints,#woocommerce-product-images .wxgiftcard-image-size-hints').remove();
-                            $('.form-field._sale_price_field').show();
-                        }
-                    });
-                });
-
-               </script>
-               <?php
+                // The product-page scripts (custom price rows, expiry and custom PDF toggles, image size hint)
+                // live in backend/assets/js/backend.js. A copy that used to be printed here never ran (JS syntax
+                // error) and, once fixed, made every handler fire twice, so it was removed.
         }
 
         /**
@@ -1797,6 +1563,28 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                         return;
                     }
 
+                    // Current row: keeps the status and lets the ledger record a real balance change only.
+                    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
+                    $existing_row = $wpdb->get_row(
+                        $wpdb->prepare(
+                            'SELECT `status`, `current_amount`, `initial_amount` FROM %i WHERE `id` = %d',
+                            wallregi_giftcard_db_table_name(),
+                            $postid
+                        )
+                    );
+                    $existing_status = $existing_row && !empty($existing_row->status) ? (string) $existing_row->status : 'active';
+                    $new_status      = $existing_status;
+                    // A used card that gets a new balance can be spent again; cancelled and expired cards stay as they are.
+                    $expiry_in_future = empty($wallregi_expiry_date) || '0000-00-00' === (string) $wallregi_expiry_date || (string) $wallregi_expiry_date >= current_time('Y-m-d');
+                    if ('used' === $existing_status && $current_amount > 0) {
+                        $new_status = 'active';
+                    } elseif ('expired' === $existing_status && $expiry_in_future && $current_amount > 0) {
+                        // The admin moved the expiry date forward: the card can be used again.
+                        $new_status = 'active';
+                    } elseif ('active' === $existing_status && $current_amount <= 0) {
+                        $new_status = 'used';
+                    }
+
                     // Prepare data for updating the gift card table
                     // Do not reset `total_redeem` here — preserve existing redeemed history
                     $giftcard_data = [
@@ -1818,7 +1606,7 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                         'preferred_date_time' => wallregi_normalize_giftcard_preferred_datetime($preferred_date_time),
                         'giftcard_image' => $giftcard_pdf_thumbnail,
                         'created_by' => get_current_user_id(),
-                        'status' => 'active',
+                        'status' => $new_status,
                     ];
 
                     // Update the gift card table using giftcard_number
@@ -1830,28 +1618,32 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                         return;
                     }
 
-                    // Prepare data for updating the transaction table
-                    $transaction_data = [
-                        'giftcard_id' => $postid,
-                        'amount' => $current_amount,
-                        'order_id' => $order_id,
-                        'created_by' => get_current_user_id(),
-                        'reconciled' => 0,
-                        'message' => 'The updated gift card ready for use.',
-                    ];
+                    // $updated is 0 when nothing changed: that is still a successful save.
+                    $updated = true;
 
-                    if ($updated) {
+                    // Record a balance change in this card's ledger (never overwrite other rows).
+                    $old_amount = $existing_row ? (float) $existing_row->current_amount : $current_amount;
+                    if (abs($old_amount - $current_amount) > 0.00001) {
                         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom transaction table.
-                        $updated_transaction = $wpdb->update(
+                        $logged_transaction = $wpdb->insert(
                             $wallregi_transaction_table,
-                            $transaction_data,
-                            ['id' => $postid]
+                            [
+                                'giftcard_id' => $postid,
+                                'amount' => $current_amount,
+                                'order_id' => (string) $order_id,
+                                'created_by' => get_current_user_id(),
+                                'reconciled' => 0,
+                                'message' => 'The updated gift card ready for use.',
+                            ]
                         );
 
-                        if (false === $updated_transaction) {
+                        if (false === $logged_transaction) {
                             wp_send_json_error(['message' => __('Failed to update transaction table.', 'wallet-ready-gift-cards-for-woocommerce')]);
+                            return;
                         }
+                    }
 
+                    if ($updated) {
                         // Trigger delivery if checkbox is checked (for update as well)
                         if ($email_send_notification) {
                             $this->wallregi_manual_trigger_giftcard_delivery($giftcard_number);
@@ -1955,9 +1747,13 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                 ),
                 ARRAY_A
             );
-            $epassDataJson = $giftcard['epass_data'];
-            $epassData = json_decode($epassDataJson, true);
-            $singlePassUid = $epassData['passUid'] ?? null;
+            if (empty($giftcard)) {
+                wp_send_json_error(['message' => __('Gift card not found.', 'wallet-ready-gift-cards-for-woocommerce')]);
+                return;
+            }
+            $epassDataJson = isset($giftcard['epass_data']) ? (string) $giftcard['epass_data'] : '';
+            $epassData = '' !== $epassDataJson ? json_decode($epassDataJson, true) : null;
+            $singlePassUid = is_array($epassData) ? ($epassData['passUid'] ?? null) : null;
 
             $conditions = array('id = %d');
             $values = array($giftcard_id);
@@ -2033,17 +1829,16 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
 
             $gift_wrap = ob_get_clean();
 
-            if ($deleted !== false) {
+            if ($deleted) {
                 // Hook for delete single pass in epasscard
                 do_action('wallregi_giftcard_deleted_by_admin', $singlePassUid);
                 wp_send_json_success([
                     'message' => __('Gift Card coupon code deleted successfully!', 'wallet-ready-gift-cards-for-woocommerce'),
                     'giftcard_id' => $giftcard_id,
-                    'conditions' => $conditions,
-                    'values' => $values,
-                    'where_clause' => $where_clause,
                     'gift_wrap' => $gift_wrap,
                 ]);
+            } elseif (0 === $deleted) {
+                wp_send_json_error(['message' => __('Gift card not found.', 'wallet-ready-gift-cards-for-woocommerce')]);
             } else {
                 wp_send_json_error(['message' => __('Database error. Could not delete record.', 'wallet-ready-gift-cards-for-woocommerce')]);
             }
@@ -2070,9 +1865,12 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
                 $results = $wpdb->get_results(
                     $wpdb->prepare(
-                        'SELECT * FROM %i WHERE `status` = %s',
+                        'SELECT * FROM %i WHERE `status` IN (%s,%s,%s,%s) ORDER BY `id` DESC',
                         $tn,
-                        'active'
+                        'active',
+                        'used',
+                        'expired',
+                        'cancelled'
                     ),
                     ARRAY_A
                 );
@@ -2081,9 +1879,13 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
                 $results = $wpdb->get_results(
                     $wpdb->prepare(
-                        'SELECT * FROM %i WHERE `status` = %s AND ( `giftcard_number` LIKE %s OR `receipent_email` LIKE %s OR `order_id` LIKE %s OR `receipent_name` LIKE %s )',
+                        // Same statuses as the gift card list, so used, expired and cancelled cards can be found too.
+                        'SELECT * FROM %i WHERE `status` IN (%s,%s,%s,%s) AND ( `giftcard_number` LIKE %s OR `receipent_email` LIKE %s OR `order_id` LIKE %s OR `receipent_name` LIKE %s ) ORDER BY `id` DESC',
                         $tn,
                         'active',
+                        'used',
+                        'expired',
+                        'cancelled',
                         $like,
                         $like,
                         $like,
@@ -2245,15 +2047,25 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
             $table = wallregi_giftcard_db_table_name();
             $result = true;
             foreach ($giftcard_ids as $wallregi_gid) {
+                // Wallet pass id first, so add-ons can remove the pass too (same hook as the single delete).
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
+                $wallregi_epass_json = (string) $wpdb->get_var($wpdb->prepare('SELECT `epass_data` FROM %i WHERE `id` = %d', $table, $wallregi_gid));
+                $wallregi_epass      = '' !== $wallregi_epass_json ? json_decode($wallregi_epass_json, true) : null;
+                $wallregi_pass_uid   = is_array($wallregi_epass) ? ($wallregi_epass['passUid'] ?? null) : null;
+
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
                 $del = $wpdb->delete($table, array('id' => $wallregi_gid), array('%d'));
                 if (false === $del) {
                     $result = false;
                     break;
                 }
+                if ($del) {
+                    do_action('wallregi_giftcard_deleted_by_admin', $wallregi_pass_uid);
+                }
             }
 
             if (false === $result) {
+                wp_send_json_error(__('Database error. Could not delete all gift cards.', 'wallet-ready-gift-cards-for-woocommerce'));
                 return;
             }
 

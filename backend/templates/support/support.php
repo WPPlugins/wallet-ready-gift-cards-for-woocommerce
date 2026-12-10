@@ -36,7 +36,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                 </div>        
                 <div class="support-item">            
                     <strong><span class="dashicons dashicons-whatsapp"></span> <?php esc_html_e('WhatsApp:','wallet-ready-gift-cards-for-woocommerce'); ?></strong>            
-                    <a href="https://wa.me/+8801926167151" target="_blank"><?php esc_html_e('Chat Now ','wallet-ready-gift-cards-for-woocommerce'); ?></a>            
+                    <a href="https://wa.me/8801521404650" target="_blank"><?php esc_html_e('Chat Now ','wallet-ready-gift-cards-for-woocommerce'); ?></a>            
                     <p><?php esc_html_e('Get instant support by chatting with us on WhatsApp. We’re here to help!','wallet-ready-gift-cards-for-woocommerce'); ?></p>        
                 </div>        
                 <div class="support-item">            

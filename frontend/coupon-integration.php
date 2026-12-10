@@ -828,7 +828,9 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                 }
 
                 $fee_name = (string) $item->get_name();
-                if ( ! $this->wallregi_is_giftcard_fee_identifier( '', $fee_name ) ) {
+                // Storefront fee ("Gift card used") or a card applied from the admin order screen ("Gift card: CODE",
+                // marked with _wallregi_giftcard_number). Both are payments and may bring the total to zero.
+                if ( ! $this->wallregi_is_giftcard_fee_identifier( '', $fee_name ) && '' === (string) $item->get_meta( '_wallregi_giftcard_number', true ) ) {
                     continue;
                 }
 
@@ -1122,6 +1124,8 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
             if ( function_exists( 'WC' ) && WC() && WC()->session ) {
                 WC()->session->set( 'applied_giftcards', [] );
                 WC()->session->set( 'applied_giftcard_amounts', [] );
+                // Amounts the buyer chose per card (Pro partial redeem) belong to the finished order too.
+                WC()->session->set( 'applied_giftcard_buyer_amounts', [] );
                 WC()->session->set( 'wallregi_debit_order_id', 0 );
             }
         }
@@ -1362,7 +1366,7 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                             /* translators: 1: gift card number, 2: formatted price */
                             __( '%1$s: %2$s', 'wallet-ready-gift-cards-for-woocommerce' ),
                             $row['number'],
-                            wp_strip_all_tags( wc_price( $row['amount'] ) )
+                            html_entity_decode( wp_strip_all_tags( wc_price( $row['amount'] ) ), ENT_QUOTES, 'UTF-8' )
                         )
                     );
                     echo "\n";

@@ -77,6 +77,12 @@ class Giftrocket_Campaign_Notice
 			return true;
 		}
 
+		// Not on the setup wizard: it is a focused, notice-free screen.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen detection.
+		if (isset($_GET['page']) && 'wallregi-welcome' === sanitize_key(wp_unslash($_GET['page']))) {
+			return false;
+		}
+
 		// No promotions until WooCommerce is active; the GiftRocketWP screen shows only the "WooCommerce first" notice.
 		if (function_exists('wallregi_is_woocommerce_active') && !wallregi_is_woocommerce_active()) {
 			return false;

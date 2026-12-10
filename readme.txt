@@ -1,11 +1,11 @@
 === Wallet Ready Gift Cards for WooCommerce by GiftRocketWP ===
 Contributors: wooxperto,hasan350,mahmudul47,thestingpilot
 Donate link: https://giftrocketwp.com/
-Tags: gift card, gift cards, woocommerce gift cards, gift voucher, store credit
+Tags: gift card, gift cards, woocommerce gift cards,gift certificates, gift vouchers
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -21,7 +21,7 @@ Customers can receive gift cards by email, redeem them through WooCommerce Cart 
 
 GiftRocketWP also supports WooCommerce Blocks, HPOS, CSV migration, multilingual stores, and modern gift card management tools.
 
-[Live Demo](https://demo.giftrocketwp.com) | [Documentation](https://giftrocketwp.com/docs/) | [Get GiftRocketWP Pro](https://www.webcartisan.com/products/gift-card-for-woocommerce/)
+[Live Demo](https://demo.giftrocketwp.com) | [Documentation](https://giftrocketwp.com/docs/) | [Get GiftRocketWP Pro](https://www.webcartisan.com/giftrocketwp-for-woocommerce/)
 
 https://youtu.be/8LcOMXq1r6k
 
@@ -136,7 +136,7 @@ Pro features include:
 * **WooCommerce REST API** — Look up gift cards and transactions through supported REST API endpoints.
 * **AI writing assistant** — Generate staff copy and customer greetings using your own API key with supported AI providers.
 
-[Explore GiftRocketWP Pro](https://www.webcartisan.com/products/gift-card-for-woocommerce/)
+[Explore GiftRocketWP Pro](https://www.webcartisan.com/giftrocketwp-for-woocommerce/)
 
 Give your customers the gift of choice this spooky season. Turn Halloween gifting into a delightful shopping experience with personalized WooCommerce gift cards that are easy to create, purchase, and share.
 
@@ -312,6 +312,16 @@ Until a language pack is available for your locale, use WPML, Loco Translate, Po
 15. GiftRocketWP Pro features and advanced tools
 
 == Changelog ==
+
+= 1.2.1 (December 10, 2026) =
+
+* New: Setup wizard on first activation with a sample gift card product and guided steps.
+* New: Support, Docs, Welcome Page and Rate Us links on the Plugins screen.
+* Fix: Currency symbol in the gift card PDF.
+* Fix: Security and data handling improvements.
+* Update: Support WhatsApp number.
+* Update: Smarter "Get Pro" button on Pro screens.
+* Update: Styled gift card image size hint.
 
 = 1.2.0 (December 9, 2026) =
 

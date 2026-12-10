@@ -475,31 +475,100 @@ function wallregi_giftcard_pdf_download_url($giftcard_number)
 
 function wallregi_getImageDataUri($url)
 {
-    // Check if it's local file
-    $upload_dir = wp_upload_dir();
-    $local_path = str_replace(home_url(), ABSPATH, $url);
-
-    if (file_exists($local_path)) {
-        // Local file - read directly
-        $type = wp_check_filetype($local_path);
-        $data = file_get_contents($local_path);
-        return 'data:' . $type['type'] . ';base64,' . base64_encode($data);
+    $url = is_string($url) ? trim($url) : '';
+    if ('' === $url) {
+        return false;
     }
 
-    // External URL - fetch with WordPress HTTP API (safe, follows redirects)
-    $response = wp_remote_get($url, array(
+    // Already embedded image data (e.g. generated codes) is used as it is.
+    if (0 === strpos($url, 'data:image/')) {
+        return $url;
+    }
+
+    $parts = wp_parse_url($url);
+    if (empty($parts['scheme']) || !in_array(strtolower($parts['scheme']), array('http', 'https'), true) || empty($parts['path'])) {
+        return false;
+    }
+
+    // Image types the PDF can show.
+    $allowed_mimes = array('image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml');
+
+    // 1) A file on this site: read it from disk, but only inside wp-content and only when it really is an image.
+    //    The URL comes from the gift card data (it can be sent by a shopper), so other files (wp-config.php,
+    //    files outside the site) must never be read.
+    $local_path = '';
+    $url_no_query = strtok($url, '?#');
+    foreach (array(content_url() => WP_CONTENT_DIR, home_url() => ABSPATH, site_url() => ABSPATH) as $base_url => $base_dir) {
+        $base_url = untrailingslashit(set_url_scheme($base_url, strtolower($parts['scheme'])));
+        if (0 === strpos($url_no_query, $base_url . '/')) {
+            $local_path = trailingslashit($base_dir) . rawurldecode(substr($url_no_query, strlen($base_url) + 1));
+            break;
+        }
+    }
+
+    if ('' !== $local_path) {
+        $real_file    = realpath($local_path);
+        $real_content = realpath(WP_CONTENT_DIR);
+        if (!$real_file || !$real_content || 0 !== strpos(wp_normalize_path($real_file), trailingslashit(wp_normalize_path($real_content))) || !is_file($real_file)) {
+            return false;
+        }
+
+        $type = wp_check_filetype($real_file);
+        $mime = isset($type['type']) ? (string) $type['type'] : '';
+        if (!in_array($mime, $allowed_mimes, true)) {
+            return false;
+        }
+
+        $data = file_get_contents($real_file); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+        if (false === $data || !wallregi_pdf_image_data_is_valid($data, $mime)) {
+            return false;
+        }
+
+        return 'data:' . $mime . ';base64,' . base64_encode($data); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+    }
+
+    // 2) An image on another site (e.g. a CDN). wp_safe_remote_get() refuses private and local addresses.
+    $response = wp_safe_remote_get($url, array(
         'timeout' => 10,
+        'redirection' => 3,
         'limit_response_size' => 5 * 1024 * 1024,  // 5MB max
-        'sslverify' => true
     ));
 
-    if (!is_wp_error($response) && wp_remote_retrieve_response_code($response) === 200) {
-        $data = wp_remote_retrieve_body($response);
-        $content_type = wp_remote_retrieve_header($response, 'content-type');
-        return 'data:' . $content_type . ';base64,' . base64_encode($data);
+    if (is_wp_error($response) || 200 !== (int) wp_remote_retrieve_response_code($response)) {
+        return false;
     }
 
-    return false;
+    $mime = strtolower(trim(strtok((string) wp_remote_retrieve_header($response, 'content-type'), ';')));
+    $data = (string) wp_remote_retrieve_body($response);
+    if (!in_array($mime, $allowed_mimes, true) || !wallregi_pdf_image_data_is_valid($data, $mime)) {
+        return false;
+    }
+
+    return 'data:' . $mime . ';base64,' . base64_encode($data); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+}
+
+if (!function_exists('wallregi_pdf_image_data_is_valid')) {
+    /**
+     * Whether file contents really are an image of the given type.
+     *
+     * @param string $data File contents.
+     * @param string $mime Expected MIME type.
+     * @return bool
+     */
+    function wallregi_pdf_image_data_is_valid($data, $mime)
+    {
+        if ('' === (string) $data) {
+            return false;
+        }
+        if ('image/svg+xml' === $mime) {
+            return false !== stripos(substr((string) $data, 0, 2048), '<svg');
+        }
+        if (function_exists('getimagesizefromstring')) {
+            $info = @getimagesizefromstring((string) $data); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+            return is_array($info) && !empty($info['mime']);
+        }
+        return true;
+    }
 }
 
 /**
@@ -635,8 +704,6 @@ function wallregi_generate_giftcard_pdf($giftcode, $attach_pdf = null)
     $wallregi_currency_symbol = wallregi_get_currency_symbol();
     $currency_code = wallregi_get_currency_code();
 
-    $formatted_price = wallregi_format_price($giftcard_price, $wallregi_currency_symbol, $currency_position, $currency_code);
-
     // Set default values to avoid undefined index warnings
     $wallregi_defaults = [];
 
@@ -679,6 +746,15 @@ function wallregi_generate_giftcard_pdf($giftcode, $attach_pdf = null)
             }
         }
     }
+
+    // Formatted after the style files above, so currency symbols drawn as images get the PDF price colour.
+    $formatted_price = wallregi_format_price(
+        $giftcard_price,
+        $wallregi_currency_symbol,
+        $currency_position,
+        $currency_code,
+        isset($wallregi_pdf_giftcard_price_style_group['pdf_giftcard_price_style_text_color']) ? (string) $wallregi_pdf_giftcard_price_style_group['pdf_giftcard_price_style_text_color'] : '#333333'
+    );
 
     $safe_image_url = wallregi_getImageDataUri($giftcard_image_url);
     $safe_heading = esc_html($giftcard_heading);
@@ -834,9 +910,10 @@ function wallregi_generate_giftcard_pdf($giftcode, $attach_pdf = null)
             'barcode_html' => !empty($bc_uri) ? '<div class="wallregi-pdf-scannable wallregi-pdf-scannable--barcode"><img src="' . esc_attr($bc_uri) . '" alt="' . esc_attr__('Gift card barcode', 'wallet-ready-gift-cards-for-woocommerce') . '" /></div>' : '',
             'qrcode_html' => !empty($qr_uri) ? '<div class="wallregi-pdf-scannable wallregi-pdf-scannable--qr"><img src="' . esc_attr($qr_uri) . '" width="120" height="120" alt="' . esc_attr__('Gift card QR code', 'wallet-ready-gift-cards-for-woocommerce') . '" /></div>' : '',
             'apply_url' => home_url('/?wallregi_apply_giftcard=' . $safe_gift_code),
-            'sender_name' => esc_html($meta_data_array['sender_name'] ?? ''),
-            'recipient_name' => esc_html($meta_data_array['recipient_name'] ?? ''),
-            'recipient_email' => esc_html($meta_data_array['recipient_email'] ?? ''),
+            // Gift card row first (filled for every card, also manual and imported ones), order item meta as fallback.
+            'sender_name' => esc_html('' !== (string) $sender_name ? (string) $sender_name : (string) ($meta_data_array['sender_name'] ?? '')),
+            'recipient_name' => esc_html('' !== (string) $receiver_name ? (string) $receiver_name : (string) ($meta_data_array['receiver_name'] ?? ($meta_data_array['recipient_name'] ?? ''))),
+            'recipient_email' => esc_html('' !== (string) ($giftcard_data->receipent_email ?? '') ? (string) $giftcard_data->receipent_email : (string) ($meta_data_array['receiver_email'] ?? ($meta_data_array['recipient_email'] ?? ''))),
             'site_title' => esc_html(get_bloginfo('name')),
             'site_url' => esc_url(home_url()),
         ];
@@ -977,21 +1054,66 @@ function wallregi_generate_giftcard_pdf($giftcode, $attach_pdf = null)
     $pdf->loadHtml($html);
     $pdf->render();
 
-    $upload_dir = wp_upload_dir();
-    $pdf_path = $upload_dir['basedir'] . '/giftcards/';
-
-    if (!file_exists($pdf_path)) {
-        wp_mkdir_p($pdf_path);
-    }
-
     // Save the PDF if $attach_pdf is true
     if ($attach_pdf) {
-        $pdf_file_name = $pdf_path . $item_id . '-giftcard.pdf';
-        file_put_contents($pdf_file_name, $pdf->Output());
+        $pdf_path = wallregi_giftcard_pdf_storage_dir();
+        if ('' === $pdf_path) {
+            return false;
+        }
+
+        // Each PDF gets its own random folder, so files never collide (manual cards all have item_id 0)
+        // and their URL cannot be guessed. The folders are deleted by the daily cleanup.
+        $pdf_dir = $pdf_path . 'mail-' . wp_generate_password(20, false, false) . '/';
+        if (!wp_mkdir_p($pdf_dir)) {
+            return false;
+        }
+
+        $pdf_file_name = $pdf_dir . sanitize_file_name('gift-card-' . $gift_code . '.pdf');
+        file_put_contents($pdf_file_name, $pdf->Output()); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+
+        if (!wp_next_scheduled('wallregi_cleanup_buyer_pdfs')) {
+            wp_schedule_single_event(time() + DAY_IN_SECONDS, 'wallregi_cleanup_buyer_pdfs');
+        }
+
         return $pdf_file_name;
     } else {
         $pdf->stream('giftcard-' . $gift_code . '.pdf', array('Attachment' => 1));
         exit();
+    }
+}
+
+if (!function_exists('wallregi_giftcard_pdf_storage_dir')) {
+    /**
+     * Folder for gift card PDFs that are attached to emails (uploads/giftcards/).
+     *
+     * Adds index.php (no directory listing) and .htaccess (no direct web access on Apache / LiteSpeed).
+     * The PDFs are only read from disk by the mailer, never linked.
+     *
+     * @return string Absolute path with trailing slash, or '' when the folder cannot be created.
+     */
+    function wallregi_giftcard_pdf_storage_dir()
+    {
+        $upload_dir = wp_upload_dir();
+        if (empty($upload_dir['basedir'])) {
+            return '';
+        }
+
+        $base = trailingslashit($upload_dir['basedir']) . 'giftcards/';
+        if (!file_exists($base) && !wp_mkdir_p($base)) {
+            return '';
+        }
+
+        if (!file_exists($base . 'index.php')) {
+            file_put_contents($base . 'index.php', "<?php\n// Silence is golden.\n"); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+        }
+        if (!file_exists($base . '.htaccess')) {
+            $rules = "# GiftRocketWP: gift card PDFs are attached to emails only.\n"
+                . "<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n"
+                . "<IfModule !mod_authz_core.c>\n    Order deny,allow\n    Deny from all\n</IfModule>\n";
+            file_put_contents($base . '.htaccess', $rules); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+        }
+
+        return $base;
     }
 }
 

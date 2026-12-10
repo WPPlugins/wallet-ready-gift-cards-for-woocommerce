@@ -11,7 +11,7 @@
  * Requires at least:  6.5
  * Requires PHP:       8.1
  * Tested up to:       7.2
- * Version:            1.2.0
+ * Version:            1.2.1
  */
 
 // Exit if accessed directly
@@ -24,7 +24,7 @@ if (!defined('WALLREGI_PLUGIN_FILE')) {
 }
 
 if (!defined('WALLREGI_VERSION')) {
-    define('WALLREGI_VERSION', '1.2.0');
+    define('WALLREGI_VERSION', '1.2.1');
 }
 
 if (!defined('WALLREGI_PLUGIN_DIR')) {
@@ -69,6 +69,7 @@ require_once plugin_dir_path(__FILE__) . 'includes/wallregi-giftcard-code.php';
 require_once plugin_dir_path(__FILE__) . 'includes/wallregi-manual-giftcard-create.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-wallregi-bulk-import.php';
 require_once plugin_dir_path(__FILE__) . 'backend/wallregi-welcome/giftrocket-welcome.php';
+require_once plugin_dir_path(__FILE__) . 'backend/setup-wizard/class-wallregi-setup-wizard.php';
 require_once plugin_dir_path(__FILE__) . 'backend/wallregi-welcome/giftrocket-notice.php';
 
 // === Activation Hook ===
@@ -95,10 +96,7 @@ function wallregi_activation()
         add_option('wallregi_first_activated_time', time());
     }
 
-    if (!wallregi_is_woocommerce_active()) {
-        // Activated before WooCommerce: open the "install WooCommerce first" screen and keep the welcome page for later.
-        set_transient('wallregi_activation_redirect_target', 'dashboard', 60);
-    } elseif (get_option('wallregi_welcome_page_seen')) {
+    if (get_option('wallregi_welcome_page_seen')) {
         set_transient('wallregi_activation_redirect_target', 'dashboard', 60);
     } else {
         update_option('wallregi_welcome_page_seen', '1');
@@ -117,11 +115,20 @@ function wallregi_maybe_redirect_after_activation()
 
     delete_transient('wallregi_activation_redirect_target');
 
+    // Never redirect during AJAX, in the network admin or when several plugins were activated at once.
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only check of the core bulk-activate flag.
+    if (wp_doing_ajax() || is_network_admin() || isset($_GET['activate-multi'])) {
+        return;
+    }
+
     if (!current_user_can('manage_woocommerce') && !current_user_can('manage_options')) {
         return;
     }
 
-    if (!wallregi_is_woocommerce_active()) {
+    // The setup wizard works without WooCommerce (its first step installs or activates WooCommerce),
+    // so a first activation always opens it. Later activations go to the dashboard, which shows the
+    // "install WooCommerce first" screen when WooCommerce is not active.
+    if ('welcome' === $redirect_target && !class_exists('WALLREGI_Setup_Wizard') && !wallregi_is_woocommerce_active()) {
         $redirect_target = 'dashboard';
     }
 
@@ -189,6 +196,36 @@ function wallregi_missing_woocommerce_notice()
 
 add_action('admin_notices', 'wallregi_missing_woocommerce_notice');
 
+/**
+ * Extra links under the plugin description on the Plugins screen: Support, Doc, Welcome Page, Please Rate Us.
+ *
+ * Added outside the WooCommerce check so the links also show when WooCommerce is not active.
+ *
+ * @param array  $links       Plugin row meta links.
+ * @param string $plugin_file Plugin file relative to the plugins folder.
+ * @return array
+ */
+function wallregi_plugin_row_meta_links($links, $plugin_file)
+{
+    if (plugin_basename(WALLREGI_PLUGIN_FILE) !== $plugin_file) {
+        return $links;
+    }
+
+    $links[] = '<a href="' . esc_url('https://giftrocketwp.com/support/') . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Support', 'wallet-ready-gift-cards-for-woocommerce') . '</a>';
+    $links[] = '<a href="' . esc_url('https://giftrocketwp.com/docs/') . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Doc', 'wallet-ready-gift-cards-for-woocommerce') . '</a>';
+
+    $capability = function_exists('wallregi_admin_capability') ? wallregi_admin_capability() : 'manage_options';
+    if (current_user_can($capability)) {
+        $links[] = '<a href="' . esc_url(admin_url('admin.php?page=wallregi-welcome')) . '">' . esc_html__('Welcome Page', 'wallet-ready-gift-cards-for-woocommerce') . '</a>';
+    }
+
+    $links[] = '<a href="' . esc_url('https://wordpress.org/support/plugin/wallet-ready-gift-cards-for-woocommerce/reviews/#new-post') . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Please Rate Us', 'wallet-ready-gift-cards-for-woocommerce') . '</a>';
+
+    return $links;
+}
+
+add_filter('plugin_row_meta', 'wallregi_plugin_row_meta_links', 10, 2);
+
 if (wallregi_is_woocommerce_active()) {
     require_once plugin_dir_path(__FILE__) . 'includes/class-wallregi-sendcloud-compatibility.php';
     wallregi_sendcloud_compatibility_init();
@@ -197,7 +234,7 @@ if (wallregi_is_woocommerce_active()) {
 
     // Initialize Gift Card functionality
     if (class_exists('WALLREGI_Initialize_Giftcard_Class')) {
-        new WALLREGI_Initialize_Giftcard_Class(plugin_dir_path(__FILE__), '1.0.3');
+        new WALLREGI_Initialize_Giftcard_Class(plugin_dir_path(__FILE__), WALLREGI_VERSION);
     }
 
     add_action(

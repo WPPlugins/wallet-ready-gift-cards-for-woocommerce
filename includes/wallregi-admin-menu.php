@@ -182,6 +182,11 @@ function wallregi_redirect_giftrocket_screens_without_woocommerce() {
 		return;
 	}
 
+	// The setup wizard's first step installs or activates WooCommerce, so it stays reachable.
+	if ( 'wallregi-welcome' === $page && class_exists( 'WALLREGI_Setup_Wizard' ) ) {
+		return;
+	}
+
 	wp_safe_redirect( wallregi_gift_cards_admin_url() );
 	exit;
 }

@@ -1,30 +1,34 @@
 <?php
 
-if ( ! defined( 'ABSPATH' ) ) {
+if (!defined('ABSPATH')) {
     exit;
 }
 
-function wallregi_register_welcome_page() {
+function wallregi_register_welcome_page()
+{
     add_submenu_page(
         null,
-        __( 'GiftRocketWP', 'wallet-ready-gift-cards-for-woocommerce' ),
-        __( 'Welcome', 'wallet-ready-gift-cards-for-woocommerce' ),
-        function_exists( 'wallregi_admin_capability' ) ? wallregi_admin_capability() : 'manage_options',
+        __('GiftRocketWP', 'wallet-ready-gift-cards-for-woocommerce'),
+        __('Welcome', 'wallet-ready-gift-cards-for-woocommerce'),
+        function_exists('wallregi_admin_capability') ? wallregi_admin_capability() : 'manage_options',
         'wallregi-welcome',
         'wallregi_welcome_page_callback'
     );
 }
-add_action( 'admin_menu', 'wallregi_register_welcome_page', 99 );
 
-add_action( 'current_screen', 'wallregi_set_welcome_page_title' );
-add_action( 'admin_head', 'wallregi_set_welcome_page_title', 1 );
-function wallregi_set_welcome_page_title() {
+add_action('admin_menu', 'wallregi_register_welcome_page', 99);
+
+add_action('current_screen', 'wallregi_set_welcome_page_title');
+add_action('admin_head', 'wallregi_set_welcome_page_title', 1);
+
+function wallregi_set_welcome_page_title()
+{
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen detection.
-    $page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-    if ( 'wallregi-welcome' === $page ) {
+    $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+    if ('wallregi-welcome' === $page) {
         global $title;
-        if ( empty( $title ) ) {
-            $title = __( 'GiftRocketWP Welcome', 'wallet-ready-gift-cards-for-woocommerce' );
+        if (empty($title)) {
+            $title = __('GiftRocketWP Welcome', 'wallet-ready-gift-cards-for-woocommerce');
         }
     }
 }
@@ -32,21 +36,29 @@ function wallregi_set_welcome_page_title() {
 /**
  * Disable all admin notices on the Single Product Customizer Welcome page.
  */
-function wallregi_disable_welcome_page_notices() {
-
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen detection.
-	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-	if ( 'wallregi-welcome' === $page ) {
-		remove_all_actions( 'admin_notices' );
-		remove_all_actions( 'all_admin_notices' );
-	}
+function wallregi_disable_welcome_page_notices()
+{
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen detection.
+    $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+    if ('wallregi-welcome' === $page) {
+        remove_all_actions('admin_notices');
+        remove_all_actions('all_admin_notices');
+    }
 }
-add_action( 'admin_head', 'wallregi_disable_welcome_page_notices', 1 );
 
-function wallregi_welcome_page_callback() {
-    $capability = function_exists( 'wallregi_admin_capability' ) ? wallregi_admin_capability() : 'manage_options';
-    if ( ! current_user_can( $capability ) ) {
-        wp_die( esc_html__( 'You do not have permission to access this page.', 'wallet-ready-gift-cards-for-woocommerce' ) );
+add_action('admin_head', 'wallregi_disable_welcome_page_notices', 1);
+
+function wallregi_welcome_page_callback()
+{
+    $capability = function_exists('wallregi_admin_capability') ? wallregi_admin_capability() : 'manage_options';
+    if (!current_user_can($capability)) {
+        wp_die(esc_html__('You do not have permission to access this page.', 'wallet-ready-gift-cards-for-woocommerce'));
+    }
+
+    // Setup wizard (WooCommerce check, sample gift card, free setup help). The old subscribe-only page stays as a fallback.
+    if (class_exists('WALLREGI_Setup_Wizard')) {
+        WALLREGI_Setup_Wizard::render();
+        return;
     }
 
     echo '<div class="wrap">';
@@ -54,9 +66,14 @@ function wallregi_welcome_page_callback() {
     echo '</div>';
 }
 
-function wallregi_enqueue_welcome_page_assets( $hook_suffix ) {
-    $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-    if ( ! $screen || false === strpos( $screen->id, 'wallregi-welcome' ) ) {
+function wallregi_enqueue_welcome_page_assets($hook_suffix)
+{
+    $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+    if (!$screen || false === strpos($screen->id, 'wallregi-welcome')) {
+        return;
+    }
+    // The setup wizard loads its own CSS/JS.
+    if (class_exists('WALLREGI_Setup_Wizard')) {
         return;
     }
 
@@ -67,11 +84,11 @@ function wallregi_enqueue_welcome_page_assets( $hook_suffix ) {
         WALLREGI_VERSION,
         'all'
     );
-    wp_enqueue_script( 'jquery' );
+    wp_enqueue_script('jquery');
     wp_enqueue_script(
         'wallregi_welcome_page_script',
         WALLREGI_PLUGIN_URL . 'backend/assets/js/giftrocket-welcome.js',
-        array( 'jquery' ),
+        array('jquery'),
         WALLREGI_VERSION,
         true
     );
@@ -80,15 +97,16 @@ function wallregi_enqueue_welcome_page_assets( $hook_suffix ) {
         'wallregi_welcome_page_script',
         'wallregi_welcome_page',
         array(
-            'ajax_url' => admin_url( 'admin-ajax.php' ),
-            'nonce'    => wp_create_nonce( 'wallregi_welcome_page_nonce' ),
+            'ajax_url' => admin_url('admin-ajax.php'),
+            'nonce' => wp_create_nonce('wallregi_welcome_page_nonce'),
         )
     );
 }
-add_action( 'admin_enqueue_scripts', 'wallregi_enqueue_welcome_page_assets' );
 
-function wallregi_welcome_content() {
+add_action('admin_enqueue_scripts', 'wallregi_enqueue_welcome_page_assets');
 
+function wallregi_welcome_content()
+{
     ?>
     <div class=" wallregi-welcome">
 
@@ -130,7 +148,7 @@ function wallregi_welcome_content() {
                             class="wallregi-btn wallregi-btn-secondary">
                         <?php esc_html_e('Skip & Continue Setup', 'wallet-ready-gift-cards-for-woocommerce'); ?>
                     </button>
-                    <a href="https://www.webcartisan.com/products/gift-card-for-woocommerce/" class="wallregi-btn wallregi-btn-dashboard">
+                    <a href="https://www.webcartisan.com/giftrocketwp-for-woocommerce/" class="wallregi-btn wallregi-btn-dashboard">
                         <?php esc_html_e('Get Pro', 'wallet-ready-gift-cards-for-woocommerce'); ?>
                     </a>
                 </div>
@@ -163,45 +181,49 @@ function wallregi_welcome_content() {
     <?php
 }
 
+add_action('wp_ajax_wallregi_welcome_api_call', 'wallregi_welcome_api_call');
 
-add_action( 'wp_ajax_wallregi_welcome_api_call', 'wallregi_welcome_api_call' );
-function wallregi_welcome_api_call() {
-    $capability = function_exists( 'wallregi_admin_capability' ) ? wallregi_admin_capability() : 'manage_options';
-    if ( ! current_user_can( $capability ) ) {
-        wp_send_json_error( array( 'message' => __( 'You do not have permission to access this page.', 'wallet-ready-gift-cards-for-woocommerce' ) ) );
+function wallregi_welcome_api_call()
+{
+    $capability = function_exists('wallregi_admin_capability') ? wallregi_admin_capability() : 'manage_options';
+    if (!current_user_can($capability)) {
+        wp_send_json_error(array('message' => __('You do not have permission to access this page.', 'wallet-ready-gift-cards-for-woocommerce')));
     }
 
-    check_ajax_referer( 'wallregi_welcome_page_nonce', 'nonce' );
+    check_ajax_referer('wallregi_welcome_page_nonce', 'nonce');
 
-    $admin_email = isset( $_POST['admin_email'] ) ? sanitize_email( wp_unslash( $_POST['admin_email'] ) ) : get_option( 'admin_email' );
-    $site_url    = get_site_url();
-    $type        = isset( $_POST['type'] ) ? sanitize_text_field( wp_unslash( $_POST['type'] ) ) : '';
-    $api_url     = 'https://www.webcartisan.com/wp-json/giftrocket/v1/welcome-notice';
+    $admin_email = isset($_POST['admin_email']) ? sanitize_email(wp_unslash($_POST['admin_email'])) : get_option('admin_email');
+    $site_url = get_site_url();
+    $type = isset($_POST['type']) ? sanitize_text_field(wp_unslash($_POST['type'])) : '';
+    $api_url = 'https://www.webcartisan.com/wp-json/giftrocket/v1/welcome-notice';
 
     $data = array(
-        'site_url'    => $site_url,
+        'site_url' => $site_url,
         'admin_email' => $admin_email,
-        'type'        => $type,
+        'type' => $type,
     );
 
-    wp_remote_post(
-        $api_url,
-        array(
-            'method'  => 'POST',
-            'timeout' => 5,
-            'blocking' => false,
-            'headers' => array(
-                'Content-Type' => 'application/json',
-            ),
-            'body' => wp_json_encode( $data ),
-        )
-    );
+    // Only "Subscribe" shares the email and site address with WebCartisan; "Skip" sends nothing.
+    if ('subscribe' === $type && is_email($admin_email)) {
+        wp_remote_post(
+            $api_url,
+            array(
+                'method' => 'POST',
+                'timeout' => 5,
+                'blocking' => false,
+                'headers' => array(
+                    'Content-Type' => 'application/json',
+                ),
+                'body' => wp_json_encode($data),
+            )
+        );
+    }
 
-    update_option( 'wallregi_welcome_page_seen', '1' );
+    update_option('wallregi_welcome_page_seen', '1');
 
     wp_send_json_success(
         array(
-            'url' => wallregi_gift_cards_admin_url( array( 'tab' => 'wallregi_dashboard' ) ),
+            'url' => wallregi_gift_cards_admin_url(array('tab' => 'wallregi_dashboard')),
         )
     );
 }

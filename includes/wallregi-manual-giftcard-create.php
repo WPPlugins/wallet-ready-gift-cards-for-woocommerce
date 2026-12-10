@@ -284,7 +284,8 @@ function wallregi_insert_manual_giftcard( array $args ) {
 		'giftcard_number'     => $giftcard_number,
 		'expiry_date'         => $wallregi_expiry_date,
 		'expiry_period'       => $expiry_period,
-		'total_redeem'        => 0,
+		// A card imported with a lower balance than its value has already been partly used.
+		'total_redeem'        => max( 0, round( (float) $initial_amount - (float) $current_amount, wallregi_get_giftcard_amount_decimals() ) ),
 		'receipent_name'      => $receipent_name,
 		'receipent_email'     => $receipent_email,
 		'receipent_phone'     => $receipent_phone,

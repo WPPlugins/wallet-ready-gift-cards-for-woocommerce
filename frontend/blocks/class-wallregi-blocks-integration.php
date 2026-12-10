@@ -486,6 +486,14 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
                 );
             }
 
+            // In REST requests is_cart()/is_checkout() are false, so check the settings: editing must be turned on.
+            if ( function_exists( 'wallregi_giftcard_edit_request_allowed' ) && ! wallregi_giftcard_edit_request_allowed() ) {
+                $this->wallregi_throw_store_api_error(
+                    'giftcard_edit_disabled',
+                    __( 'Editing gift cards is not available.', 'wallet-ready-gift-cards-for-woocommerce' )
+                );
+            }
+
             $cart_item_key = isset( $data['cartItemKey'] ) ? sanitize_text_field( wp_unslash( $data['cartItemKey'] ) ) : '';
             if ( '' === $cart_item_key ) {
                 $this->wallregi_throw_store_api_error( 'missing_cart_item_key', __( 'Cart item key missing.', 'wallet-ready-gift-cards-for-woocommerce' ) );
@@ -653,7 +661,8 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
                 $this->wallregi_throw_store_api_error( 'giftcard_empty_balance', __( 'This gift card has no remaining balance.', 'wallet-ready-gift-cards-for-woocommerce' ) );
             }
 
-            if ( ! empty( $giftcard->expiry_date ) && strtotime( $giftcard->expiry_date ) < current_time( 'timestamp' ) ) {
+            // Valid through the expiry date; 0000-00-00 means no expiry.
+            if ( ! empty( $giftcard->expiry_date ) && '0000-00-00' !== substr( (string) $giftcard->expiry_date, 0, 10 ) && substr( (string) $giftcard->expiry_date, 0, 10 ) < current_time( 'Y-m-d' ) ) {
                 $this->wallregi_throw_store_api_error( 'giftcard_expired', __( 'This gift card has expired.', 'wallet-ready-gift-cards-for-woocommerce' ) );
             }
 
