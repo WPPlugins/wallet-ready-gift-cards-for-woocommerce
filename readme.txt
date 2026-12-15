@@ -1,11 +1,11 @@
 === Wallet Ready Gift Cards for WooCommerce by GiftRocketWP ===
 Contributors: wooxperto,hasan350,mahmudul47,thestingpilot
 Donate link: https://giftrocketwp.com/
-Tags: gift card, gift cards, woocommerce gift cards,gift certificates, gift vouchers
+Tags: gift cards, woocommerce gift cards, physical gift cards, gift certificates, gift vouchers
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -13,7 +13,7 @@ WooCommerce gift card plugin. Sell gift cards and gift vouchers with PDF, QR cod
 
 == Description ==
 
-**GiftRocketWP is a complete WooCommerce gift card solution for online stores to sell, send, and manage digital gift cards.**
+**GiftRocketWP is a complete WooCommerce gift card solution for online stores to sell, send, and manage digital gift cards, and, with GiftRocketWP Pro, printed physical gift cards that you ship.**
 
 Create gift cards with preset or custom amounts, personalized messages, scheduled delivery, professional PDF cards, QR codes, barcodes, PDF417, and digital wallet support.
 
@@ -30,6 +30,7 @@ https://youtu.be/gm2u7IYItMg
 = Why WooCommerce store owners choose GiftRocketWP =
 
 * **Sell digital gift cards** — Create dedicated gift card products with preset or custom amounts, recipient details, and personalized messages.
+* **Sell physical gift cards too (Pro)** — Sell printed gift cards that you pack and ship, next to your virtual ones, with a delivery date, greeting card, and gift wrapping.
 * **Create professional PDF gift cards** — Generate downloadable or email PDF cards with custom designs, barcodes, and QR codes linking to redemption or direct Apple/Google Wallet passes.
 * **Offer Apple Wallet & Google Wallet** — Provide mobile wallet passes via ePasscard with automatic delivery sync and background retry recovery.
 * **Schedule gift card delivery** — Let customers choose when a gift card should be delivered to the recipient.
@@ -77,6 +78,36 @@ GiftRocketWP includes everything you need to start selling digital gift cards in
 * **WPML, Loco Translate, and Polylang compatibility**
 * **RTL support** and translation-ready strings
 
+= Virtual and physical gift cards =
+
+Sell both kinds of gift card from the same store.
+
+**Virtual gift cards (free)**
+
+* Delivered by email, with a PDF and optional Apple Wallet and Google Wallet passes
+* Send now or on a date the buyer picks
+* Redeemed with a code or QR code on Cart and Checkout
+
+**Physical gift cards (GiftRocketWP Pro)**
+
+* A printed gift card that you pack and ship, like any other WooCommerce product
+* Tick **Physical** on a Gift Card product to turn it on
+* The buyer picks a **delivery date**, within the earliest and latest days you allow
+* Optional **greeting cards** with their own designs and prices
+* Optional **gift wrapping** and your own **extras**, such as a gift box
+* The price updates as the buyer chooses, and shipping is added at checkout
+* The buyer can edit the gift details in the Cart and at Checkout
+* Every gift detail is saved on the order, and the orders list shows a **Deliver by** date
+* No code, email, PDF, or wallet pass is sent for a physical card, so nothing is delivered twice
+
+The setup wizard asks which kind you want to sell and creates a sample product of that kind.
+
+Watch how to sell physical gift cards:
+
+https://youtu.be/MQQuiNfEkzY
+
+More short videos for each setting are in the [GiftRocketWP tutorial playlist](https://www.youtube.com/playlist?list=PLQirwD8sME-5mvCbk3_PFeD8H0G437hkx). In the plugin, click the YouTube icon next to a setting to watch its video.
+
 = PDF gift cards =
 
 Create professional, printable gift card PDFs that customers can download or receive by email.
@@ -122,6 +153,7 @@ Install the free GiftRocketWP plugin first, then install and activate **GiftRock
 
 Pro features include:
 
+* **Physical gift cards** — Sell printed gift cards that you ship, with a delivery date, greeting cards, gift wrapping, and extras.
 * **Bonus value promotions ("Pay X, get Y")** — Boost sales with promotional bonus value on gift card purchases and balance top-ups (e.g., "Pay $50, get $55" or "Top up $100, get $10 extra"). Gift card tiers can be a percentage or a fixed amount; top-up tiers are fixed amounts.
 * **SMS gift card delivery via Twilio** — Let buyers deliver gift cards via SMS, email, or both directly to the recipient's mobile phone.
 * **Gift card balance top-up** — Let customers recharge existing gift cards using dedicated top-up products or the `[wallregi_topup]` shortcode.
@@ -202,6 +234,10 @@ Yes. GiftRocketWP is built for WooCommerce and requires WooCommerce to be instal
 = Can I sell digital gift cards, gift certificates, or gift vouchers? =
 
 Yes. GiftRocketWP lets you create Gift Card products with preset or custom amounts. Customers can send gift cards by email and optionally provide PDF or wallet versions.
+
+= Can I sell physical (printed) gift cards? =
+
+Yes, with GiftRocketWP Pro. Tick **Physical** on a Gift Card product. The buyer picks a delivery date and can add a greeting card, gift wrapping, and extras. You pack and ship the card, and no code or email is sent. Virtual and physical gift cards can be sold side by side. Watch the [physical gift card video](https://youtu.be/MQQuiNfEkzY).
 
 = Can I create PDF gift cards? =
 
@@ -312,6 +348,26 @@ Until a language pack is available for your locale, use WPML, Loco Translate, Po
 15. GiftRocketWP Pro features and advanced tools
 
 == Changelog ==
+
+= 1.2.2 (December 15, 2026) =
+
+* New: Physical gift cards. With GiftRocketWP Pro, a gift card product can be a printed card that you pack and ship, with a delivery date, greeting card, gift wrapping and extras. No code, email, PDF or wallet pass is sent for a physical card.
+* New: The setup wizard lets you choose a virtual or a physical sample gift card.
+* New: Buyers can edit physical gift details in the Cart and at Checkout, also with Cart and Checkout Blocks.
+* New: Video tutorial links (YouTube icon) next to each setting in General Settings, Fraud and abuse safeguards and Pro integrations.
+* New: Status field when you edit a gift card. Choose Cancelled to stop a card from being redeemed (for example one spent in your physical shop) without deleting it, and Active to allow it again.
+* Fix: You can now set a gift card's current balance to 0 when editing it. The card is then marked Used.
+* Fix: Gift cards created in the dashboard now use the custom PDF layout (HTML/CSS) of the gift card product chosen for them. Before, only cards bought through an order used it.
+* Fix: Blocks Checkout now empties the cart when a gift card pays the whole order.
+* Fix: Cart edit limits and checks now also apply to Cart and Checkout Blocks.
+* Fix: The Edit button no longer sits inside the product link in the Blocks Cart.
+* Fix: Gift card amounts follow the store's decimal separator.
+* Fix: Product image on the gift card product page.
+* Fix: Gift card styles load on block theme Cart and Checkout pages, and on pages that show a product with a shortcode or block.
+* Fix: Gift card dashboard counts cards in the database, which is faster for large stores.
+* Fix: Database default for the SMS sent time on strict MySQL servers.
+* Security: Stored credentials are encrypted with a random IV.
+* Update: Gift card product edit page design.
 
 = 1.2.1 (December 10, 2026) =
 

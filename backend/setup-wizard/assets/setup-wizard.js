@@ -19,6 +19,8 @@
 	var step     = 1;
 	var guideTimer = null;
 	var guideStage = 1;
+	var samples    = cfg.samples || {};
+	var type       = 'physical' === cfg.type && cfg.physical ? 'physical' : 'virtual';
 
 	function $( sel, ctx ) {
 		return ( ctx || root ).querySelector( sel );
@@ -173,14 +175,15 @@
 		el.hidden = false;
 	}
 
-	/* ---------- Sample raffle ---------- */
+	/* ---------- Sample gift card ---------- */
 
-	function setSample( data ) {
+	// Show the sample of the selected type (virtual or physical), or the "create" view when it does not exist yet.
+	function showSample() {
+		var data = samples[ type ] || null;
+		root.setAttribute( 'data-sample', data ? 'yes' : 'no' );
 		if ( ! data ) {
 			return;
 		}
-		cfg.sample = data;
-		root.setAttribute( 'data-sample', 'yes' );
 		var title = $( '[data-sample-title]' );
 		if ( title ) {
 			title.textContent = data.title || '';
@@ -193,17 +196,37 @@
 		} );
 	}
 
+	function setType( t ) {
+		type = 'physical' === t && cfg.physical ? 'physical' : 'virtual';
+		root.setAttribute( 'data-type', type );
+		$$( '[data-types] input[name="wrsw_type"]' ).forEach( function ( input ) {
+			input.checked = input.value === type;
+		} );
+		var err = $( '[data-sample-error]' );
+		if ( err ) {
+			err.hidden = true;
+		}
+		showSample();
+		updateFooter();
+		if ( 2 === step && samples[ type ] ) {
+			guideStage = 1;
+			startGuide();
+		} else {
+			stopGuide();
+		}
+	}
+
 	function createSample( btn ) {
 		var err = $( '[data-sample-error]' );
+		var forType = type;
 		err.hidden = true;
 		setLoading( btn, true, i18n.creating );
 
-		post( 'wallregi_wizard_sample' ).then( function ( res ) {
+		post( 'wallregi_wizard_sample', { type: forType } ).then( function ( res ) {
 			setLoading( btn, false );
 			if ( res && res.success ) {
-				setSample( res.data );
-				updateFooter();
-				startGuide();
+				samples[ forType ] = res.data;
+				setType( forType );
 				return;
 			}
 			showError( err, res );
@@ -373,6 +396,12 @@
 		}
 	} );
 
+	root.addEventListener( 'change', function ( e ) {
+		if ( e.target && 'wrsw_type' === e.target.name && ! e.target.disabled ) {
+			setType( e.target.value );
+		}
+	} );
+
 	document.addEventListener( 'keydown', function ( e ) {
 		if ( 'Escape' === e.key && ! $( '[data-modal]' ).hidden ) {
 			closeModal();
@@ -403,8 +432,6 @@
 	if ( cfg.wc ) {
 		root.setAttribute( 'data-wc', cfg.wc );
 	}
-	if ( cfg.sample ) {
-		setSample( cfg.sample );
-	}
+	setType( type );
 	go( parseInt( cfg.step, 10 ) || 1 );
 }() );

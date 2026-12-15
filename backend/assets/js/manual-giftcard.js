@@ -286,8 +286,9 @@ function wallregiManualGiftCardCreated(form) {
         isValid = false;
     }
 
-    // Validate Current Amount
-    if (isNaN(couponCurrentBalance.value.trim()) || couponCurrentBalance.value.trim() <=0) {
+    // Validate Current Amount: 0 is allowed (the card is then marked Used), empty or negative is not.
+    const currentBalanceValue = couponCurrentBalance.value.trim();
+    if ('' === currentBalanceValue || isNaN(currentBalanceValue) || parseFloat(currentBalanceValue) < 0) {
         wallregiShowValidationError(couponCurrentBalance, strings.currentBalanceRequired);
         isValid = false;
     }
@@ -368,6 +369,12 @@ function wallregiManualGiftCardCreated(form) {
         item_id: form['item_id'].value,
         product_id: productId,
     };
+
+    // Status choice (edit screen only): Active or Cancelled.
+    const giftcardStatus = form['wallregi_giftcard_status'];
+    if (giftcardStatus) {
+        formData.giftcard_status = giftcardStatus.value;
+    }
 
     if (!isValid) return false; // Stop if validation failed
 

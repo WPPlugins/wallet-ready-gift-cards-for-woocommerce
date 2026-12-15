@@ -31,7 +31,15 @@
             return '';
         }
 
-        const normalizedValue = rawValue.replace(/[^0-9.,-]/g, '').replace(/,/g, '');
+        // Follow the store's decimal separator: with "," as decimal, "25,50" is 25.50 and "." is a thousands
+        // separator. A plain number such as "25.5" (from a number field or the cart data) stays as it is.
+        const decimalSeparator = settings.decimalSeparator === ',' ? ',' : '.';
+        let normalizedValue = rawValue.replace(/[^0-9.,-]/g, '');
+        if (decimalSeparator === ',' && normalizedValue.indexOf(',') !== -1) {
+            normalizedValue = normalizedValue.replace(/\./g, '').replace(',', '.').replace(/,/g, '');
+        } else {
+            normalizedValue = normalizedValue.replace(/,/g, '');
+        }
         return normalizedValue;
     }
 
@@ -611,9 +619,75 @@
                     return defaultValue;
                 }
 
-                return defaultValue + '<div class="wodg_edit_cart_item_button_box wallregi-block-cart-edit-box"><button type="button" class="button wodg_cart_item_edit_button wallregi-block-cart-item-edit-button" data-cart_item_key="' + escapeAttribute(cartItem.key) + '" data-giftcard="' + escapeAttribute(JSON.stringify(extensionData.giftcardData || {})) + '" data-giftcard_price="' + escapeAttribute(extensionData.displayPrice || '') + '" data-custom_prices="' + escapeAttribute(JSON.stringify(extensionData.customPrices || [])) + '" data-manual_price="' + escapeAttribute(extensionData.manualPrice ? 'true' : 'false') + '" data-gallery="' + escapeAttribute(JSON.stringify(extensionData.gallery || [])) + '">' + escapeAttribute(labels.edit || 'Edit') + '</button></div>';
+                // The product name is a link, and a button must not sit inside a link. Only a hidden marker
+                // with the edit data goes in here; placeBlockEditButtons() puts the real button after the name.
+                return defaultValue + '<span class="wallregi-block-cart-edit-marker" hidden data-cart_item_key="' + escapeAttribute(cartItem.key) + '" data-giftcard="' + escapeAttribute(JSON.stringify(extensionData.giftcardData || {})) + '" data-giftcard_price="' + escapeAttribute(extensionData.displayPrice || '') + '" data-custom_prices="' + escapeAttribute(JSON.stringify(extensionData.customPrices || [])) + '" data-manual_price="' + escapeAttribute(extensionData.manualPrice ? 'true' : 'false') + '" data-gallery="' + escapeAttribute(JSON.stringify(extensionData.gallery || [])) + '"></span>';
             }
         });
+    }
+
+    const EDIT_DATA_ATTRIBUTES = ['data-cart_item_key', 'data-giftcard', 'data-giftcard_price', 'data-custom_prices', 'data-manual_price', 'data-gallery'];
+
+    /**
+     * Put an Edit button after each gift card's product name (outside the name link), using the
+     * data on the hidden marker from the itemName filter. Runs again whenever the block re-renders.
+     */
+    function placeBlockEditButtons() {
+        const markers = document.querySelectorAll('.wallregi-block-cart-edit-marker');
+        const liveBoxes = [];
+
+        markers.forEach(function (marker) {
+            const host = marker.closest('.wc-block-components-product-name') || marker.parentElement;
+            if (!host || !host.parentNode) {
+                return;
+            }
+
+            let box = host.nextElementSibling;
+            if (!box || !box.classList.contains('wallregi-block-cart-edit-box')) {
+                box = document.createElement('div');
+                box.className = 'wodg_edit_cart_item_button_box wallregi-block-cart-edit-box';
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'button wodg_cart_item_edit_button wallregi-block-cart-item-edit-button';
+                button.textContent = labels.edit || 'Edit';
+                box.appendChild(button);
+                host.parentNode.insertBefore(box, host.nextSibling);
+            }
+
+            const button = box.querySelector('.wallregi-block-cart-item-edit-button');
+            EDIT_DATA_ATTRIBUTES.forEach(function (name) {
+                const value = marker.getAttribute(name) || '';
+                if (button.getAttribute(name) !== value) {
+                    button.setAttribute(name, value);
+                }
+            });
+            liveBoxes.push(box);
+        });
+
+        // Remove buttons whose item is gone or no longer editable.
+        document.querySelectorAll('.wallregi-block-cart-edit-box').forEach(function (box) {
+            if (liveBoxes.indexOf(box) === -1) {
+                box.remove();
+            }
+        });
+    }
+
+    function watchBlockEditButtons() {
+        if (!window.MutationObserver || !document.body) {
+            return;
+        }
+        let queued = false;
+        const run = function () {
+            queued = false;
+            placeBlockEditButtons();
+        };
+        new MutationObserver(function () {
+            if (!queued) {
+                queued = true;
+                window.requestAnimationFrame(run);
+            }
+        }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: EDIT_DATA_ATTRIBUTES });
+        placeBlockEditButtons();
     }
 
     function bindBlockEditButtons() {
@@ -671,9 +745,17 @@
                 ? wp.i18n.__('Update', 'wallet-ready-gift-cards-for-woocommerce')
                 : 'Update');
 
+            const physicalEdit = typeof window.wallregiCollectEditModalPhysical === 'function'
+                ? window.wallregiCollectEditModalPhysical()
+                : null;
+            if (physicalEdit && physicalEdit.errors && physicalEdit.errors.length) {
+                alert(physicalEdit.errors.join('\n'));
+                return;
+            }
+
             submitBtn.prop('disabled', true).text(labels.updating || 'Updating...');
 
-            if (typeof window.wallregiValidateEditModalDeliveryFields === 'function' && !window.wallregiValidateEditModalDeliveryFields()) {
+            if (!physicalEdit && typeof window.wallregiValidateEditModalDeliveryFields === 'function' && !window.wallregiValidateEditModalDeliveryFields()) {
                 submitBtn.prop('disabled', false).text(defaultUpdateText);
                 return;
             }
@@ -704,6 +786,7 @@
                     giftcard_price: priceValue,
                     delivery_channel: deliveryPayload.delivery_channel || '',
                     receiver_phone: deliveryPayload.receiver_phone || '',
+                    physical_options: physicalEdit ? (physicalEdit.options || {}) : undefined,
                 }
             }).then(function () {
                 window.wallregiCurrentBlockCartItemKey = '';
@@ -719,5 +802,8 @@
     registerGiftcardDiscountSlot();
     registerCartItemEditFilter();
     bindBlockEditButtons();
+    if (settings.isCartEditEnabled || settings.isCheckoutEditEnabled) {
+        watchBlockEditButtons();
+    }
     bindBlockModalSubmit();
 })();

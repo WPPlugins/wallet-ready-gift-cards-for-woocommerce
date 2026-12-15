@@ -699,6 +699,15 @@ function wallregi_generate_giftcard_pdf($giftcode, $attach_pdf = null)
         $short_description = apply_filters('wallregi_default_giftcard_description', false, $gift_code);
     }
 
+    // A card created in the dashboard (or imported) has no order item, but it can store its gift card product.
+    // Use that product, so its custom PDF layout applies to manual cards too.
+    if ($product_id <= 0 && !empty($giftcard_data->product_id)) {
+        $wallregi_card_product = function_exists('wc_get_product') ? wc_get_product((int) $giftcard_data->product_id) : null;
+        if ($wallregi_card_product && 'wxgiftcard' === $wallregi_card_product->get_type()) {
+            $product_id = (int) $giftcard_data->product_id;
+        }
+    }
+
     // Currency data
     $currency_position = get_option('woocommerce_currency_pos', 'left');  // e.g. left, right
     $wallregi_currency_symbol = wallregi_get_currency_symbol();

@@ -828,6 +828,8 @@ function wallregiGiftcardFormValidation(form) {
   const checkoutReceiverSourceFields = form.querySelectorAll('input[name^="wallregi_checkout_receiver_source["]');
   const giftcardPriceFields = form.querySelectorAll('input[name^="giftcard_price["]');
   const giftcardImageFields = form.querySelectorAll('input[name^="giftcard_image["]');
+  // Physical gift (option added by an extension such as Pro): no recipient name, email or phone; it ships.
+  const physicalMarkerFields = form.querySelectorAll('input[name^="wallregi_is_physical["]');
   
 
   // 1) Capture the default (template) heading prefix once:
@@ -863,6 +865,7 @@ function wallregiGiftcardFormValidation(form) {
       : '';
     const skipReceiverForm =
       checkoutReceiverSource === 'billing' || checkoutReceiverSource === 'shipping';
+    const isPhysicalGift = !!physicalMarkerFields[i];
 
     const scheduleInputEl = senderEmailScheduleFields[i];
     const rawScheduleVal  = scheduleInputEl?.value ? String(scheduleInputEl.value).trim() : '';
@@ -914,14 +917,15 @@ function wallregiGiftcardFormValidation(form) {
       checkoutReceiverSource,
       // now these will actually have content:
       giftcardHeading:   headingText,
-      giftcardShortDesc: footerEl  ? footerEl.textContent.trim()  : ''
+      giftcardShortDesc: footerEl  ? footerEl.textContent.trim()  : '',
+      isPhysical: isPhysicalGift
     };
 
     // === VALIDATION ===
     if (!skipReceiverForm) {
-      let requireEmail = true;
+      let requireEmail = !isPhysicalGift;
       let requirePhone = false;
-      if (typeof window.wallregi_get_giftcard_delivery_client_rules === 'function') {
+      if (!isPhysicalGift && typeof window.wallregi_get_giftcard_delivery_client_rules === 'function') {
         const deliveryRules = window.wallregi_get_giftcard_delivery_client_rules(form, i);
         if (deliveryRules && typeof deliveryRules === 'object') {
           if (typeof deliveryRules.requireEmail === 'boolean') {
@@ -933,7 +937,7 @@ function wallregiGiftcardFormValidation(form) {
         }
       }
 
-      if (singleGiftcardData.receiverName.trim() === '') {
+      if (!isPhysicalGift && singleGiftcardData.receiverName.trim() === '') {
         wallregiShowValidationError(receiverNameFields[i], wallregi_ajax_object.validation_messages.receiverName);
         errorMessages.push(`${headingText}: ${wallregi_ajax_object.validation_messages.receiverName}`);
         isValid = false;
@@ -995,7 +999,7 @@ function wallregiGiftcardFormValidation(form) {
       }
     }
 
-    if (typeof window.wallregi_get_giftcard_delivery_client_rules === 'function') {
+    if (!isPhysicalGift && typeof window.wallregi_get_giftcard_delivery_client_rules === 'function') {
       const deliveryRules = window.wallregi_get_giftcard_delivery_client_rules(form, i);
       if (deliveryRules && typeof deliveryRules === 'object') {
         if (deliveryRules.deliveryChannel) {
@@ -1004,6 +1008,27 @@ function wallregiGiftcardFormValidation(form) {
         if (typeof deliveryRules.receiverPhone === 'string') {
           singleGiftcardData.receiverPhone = deliveryRules.receiverPhone;
         }
+      }
+    }
+
+    // Extensions (e.g. Pro physical gifts) can add their own data and checks for this card.
+    if (typeof window.wallregi_extend_giftcard_entry === 'function') {
+      const sectionRoot = productIdFields[i] ? productIdFields[i].closest('.wallregi_single__giftcard_wrapper') : null;
+      const extension = window.wallregi_extend_giftcard_entry(singleGiftcardData, {
+        form: form,
+        index: i,
+        root: sectionRoot,
+        isPhysical: isPhysicalGift
+      });
+      if (extension && Array.isArray(extension.errors) && extension.errors.length) {
+        extension.errors.forEach(function (problem) {
+          if (problem && problem.field) {
+            wallregiShowValidationError(problem.field, problem.message);
+          }
+          errorMessages.push(`${headingText}: ${problem && problem.message ? problem.message : ''}`);
+        });
+        isValid = false;
+        if (firstInvalidIndex === null) firstInvalidIndex = i;
       }
     }
 

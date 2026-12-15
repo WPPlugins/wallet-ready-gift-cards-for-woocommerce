@@ -539,6 +539,7 @@ function wallregiHandleGiftcardEditButtonClick(data, event) {
     }
 
     wallregiApplyEditModalCheckoutReceiverMode(giftcardData, $modal);
+    wallregiApplyEditModalPhysicalMode(giftcardData, $modal);
 
     // Show modal
     $modal.fadeIn();
@@ -680,6 +681,7 @@ jQuery(document).ready(function () {
         }
 
         wallregiApplyEditModalCheckoutReceiverMode(giftcardData, $modal);
+        wallregiApplyEditModalPhysicalMode(giftcardData, $modal);
 
         // Show modal
         $modal.fadeIn();
@@ -782,17 +784,34 @@ function wallregiEditGiftCardManualPriceKeyUp(input) {
 }
 
 /**
+ * Amount text to a plain number string, following the store's decimal separator:
+ * with "," as decimal, "25,50" is 25.50 and "." is a thousands separator.
+ * A plain number such as "25.5" stays as it is.
+ */
+function wallregiNormalizeEditModalPrice(value) {
+    const settings = window.wallregi_ajax_object || {};
+    const decimalSeparator = settings.decimal_separator === ',' ? ',' : '.';
+    let normalized = String(value || '').trim().replace(/[^0-9.,-]/g, '');
+    if (decimalSeparator === ',' && normalized.indexOf(',') !== -1) {
+        normalized = normalized.replace(/\./g, '').replace(',', '.').replace(/,/g, '');
+    } else {
+        normalized = normalized.replace(/,/g, '');
+    }
+    return normalized;
+}
+
+/**
  * Resolve the price to save (manual field, selected chip, or displayed value).
  */
 function wallregiResolveEditModalGiftcardPrice() {
     const manual = jQuery('.wallregi_cprice_input_field').val();
     if (manual !== null && manual !== undefined && String(manual).trim() !== '') {
-        return String(manual).trim().replace(/[^0-9.,-]/g, '').replace(/,/g, '');
+        return wallregiNormalizeEditModalPrice(manual);
     }
     if (selectedGiftcardPrice !== null && selectedGiftcardPrice !== undefined && String(selectedGiftcardPrice).trim() !== '') {
         return String(selectedGiftcardPrice).trim();
     }
-    return jQuery('#edit_giftcard_price').text().trim().replace(/[^0-9.,-]/g, '').replace(/,/g, '');
+    return wallregiNormalizeEditModalPrice(jQuery('#edit_giftcard_price').text());
 }
 
 
@@ -802,6 +821,52 @@ function wallregiResolveEditModalGiftcardPrice() {
 
 
 // Reusable submit handler function
+/**
+ * Physical gift (option added by an extension such as Pro): no recipient name, email, phone or send time.
+ * The extension fills .wallregi_edit_physical_fields (window.wallregiPhysicalEditModalOpen).
+ */
+function wallregiApplyEditModalPhysicalMode(giftcardData, $context) {
+    const $modal = wallregiResolveEditModal($context);
+    if (!$modal.length) {
+        return;
+    }
+    const isPhysical = !!(giftcardData && giftcardData.is_physical);
+    $modal.data('wallregiPhysical', isPhysical);
+    const $box = $modal.find('.wallregi_edit_physical_fields');
+    $modal.find('.wallregi_edit_recipient_fields, .wallregi_edit_schedule_item').toggle(!isPhysical);
+    $modal.find('#edit_receiver_name, #edit_receiver_email').prop('required', !isPhysical);
+    if (isPhysical) {
+        $modal.find('.wallregi_edit_delivery_fields').hide();
+        $modal.find('.wallregi_edit_checkout_receiver_notice').hide();
+        $modal.find('.wallregi_edit_checkout_receiver_hidden_fields').show();
+    }
+    if (!$box.length) {
+        return;
+    }
+    if (isPhysical && typeof window.wallregiPhysicalEditModalOpen === 'function') {
+        window.wallregiPhysicalEditModalOpen(giftcardData, $box);
+        $box.show();
+    } else {
+        $box.empty().hide();
+    }
+}
+
+/**
+ * The physical gift options typed in the edit window, or null when the line is not a physical gift.
+ * Returns { options, errors }.
+ */
+function wallregiCollectEditModalPhysical($context) {
+    const $modal = wallregiResolveEditModal($context);
+    if (!$modal.length || !$modal.data('wallregiPhysical')) {
+        return null;
+    }
+    if (typeof window.wallregiPhysicalEditModalCollect === 'function') {
+        return window.wallregiPhysicalEditModalCollect($modal.find('.wallregi_edit_physical_fields'));
+    }
+    return { options: {}, errors: [] };
+}
+window.wallregiCollectEditModalPhysical = wallregiCollectEditModalPhysical;
+
 function wallregiHandleUpdateGiftcardFormDataSubmit(event) {
     // Block Cart uses Store API flow in blocks-integration.js.
     // Skip classic AJAX submit to avoid duplicate requests/reloads.
@@ -811,7 +876,13 @@ function wallregiHandleUpdateGiftcardFormDataSubmit(event) {
 
     event.preventDefault();
 
-    if (!wallregiValidateEditModalDeliveryFields(wallregiResolveEditModal())) {
+    const physicalEdit = wallregiCollectEditModalPhysical(wallregiResolveEditModal());
+    if (physicalEdit && physicalEdit.errors && physicalEdit.errors.length) {
+        alert(physicalEdit.errors.join('\n'));
+        return;
+    }
+
+    if (!physicalEdit && !wallregiValidateEditModalDeliveryFields(wallregiResolveEditModal())) {
         return;
     }
 
@@ -882,8 +953,11 @@ function wallregiHandleUpdateGiftcardFormDataSubmit(event) {
         email_schedule: formattedEditSchedule,
         thumb_image_url:cartItemthumbUrl,
         giftcard_price: wallregiResolveEditModalGiftcardPrice(),
-        ...wallregiCollectEditModalDeliveryPayload($modal),
+        ...(physicalEdit ? {} : wallregiCollectEditModalDeliveryPayload($modal)),
     };
+    if (physicalEdit) {
+        data.physical_options = JSON.stringify(physicalEdit.options || {});
+    }
 
     jQuery.ajax({
         type: 'POST',
@@ -900,6 +974,9 @@ function wallregiHandleUpdateGiftcardFormDataSubmit(event) {
                     } else if (jQuery('.woocommerce-cart-form').length) {
                         $modal.fadeOut();
                     jQuery(document.body).trigger('wc_fragment_refresh');
+                    // Reload the cart so the edited details and price show at once
+                    // (older WooCommerce versions have no event to redraw the cart table).
+                    location.reload();
                 } else {
                     location.reload();
                 }

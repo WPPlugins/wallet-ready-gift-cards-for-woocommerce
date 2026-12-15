@@ -1193,7 +1193,7 @@ function wallregi_create_database_tables()
         delivery_channel VARCHAR(16) NOT NULL DEFAULT 'email',
         receipent_phone VARCHAR(32) NULL,
         sms_status TINYINT(1) NOT NULL DEFAULT 0,
-        sms_sent_at DATETIME DEFAULT '0000-00-00 00:00:00',
+        sms_sent_at DATETIME NULL,
         status ENUM('active', 'used', 'expired', 'cancelled') NOT NULL DEFAULT 'active',
         epass_data LONGTEXT NULL,
         PRIMARY KEY (id)

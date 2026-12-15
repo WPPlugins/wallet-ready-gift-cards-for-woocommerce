@@ -32,8 +32,11 @@ if ( ! class_exists( 'WALLREGI_Setup_Wizard' ) ) {
 		/** Option set when the user clicks Finish. */
 		const DONE_OPTION = 'wallregi_setup_wizard_done';
 
-		/** Option that stores the sample product ID. */
+		/** Option that stores the sample (virtual) product ID. */
 		const SAMPLE_OPTION = 'wallregi_setup_wizard_sample_id';
+
+		/** Option that stores the sample physical product ID. */
+		const PHYSICAL_SAMPLE_OPTION = 'wallregi_setup_wizard_physical_sample_id';
 
 		/** AJAX nonce action. */
 		const NONCE = 'wallregi_setup_wizard';
@@ -140,12 +143,53 @@ if ( ! class_exists( 'WALLREGI_Setup_Wizard' ) ) {
 		}
 
 		/**
+		 * Gift card types the wizard can create.
+		 *
+		 * @return string[]
+		 */
+		public static function types() {
+			return array( 'virtual', 'physical' );
+		}
+
+		/**
+		 * Clean a posted or stored gift card type (allow-list, defaults to virtual).
+		 *
+		 * @param mixed $type Type.
+		 * @return string
+		 */
+		public static function clean_type( $type ) {
+			$type = is_scalar( $type ) ? sanitize_key( (string) $type ) : '';
+			return in_array( $type, self::types(), true ) ? $type : 'virtual';
+		}
+
+		/**
+		 * Whether physical gift cards can be sold on this site (an extension such as GiftRocketWP Pro turns them on).
+		 *
+		 * @return bool
+		 */
+		public static function physical_available() {
+			return function_exists( 'wallregi_physical_gifts_enabled' ) && wallregi_physical_gifts_enabled();
+		}
+
+		/**
+		 * Option that stores the sample product ID of a type.
+		 *
+		 * @param string $type virtual|physical.
+		 * @return string
+		 */
+		private static function sample_option( $type ) {
+			return 'physical' === $type ? self::PHYSICAL_SAMPLE_OPTION : self::SAMPLE_OPTION;
+		}
+
+		/**
 		 * Sample gift card product data, if it still exists.
 		 *
+		 * @param string $type virtual|physical.
 		 * @return array|null
 		 */
-		public static function sample_data() {
-			$id = (int) get_option( self::SAMPLE_OPTION );
+		public static function sample_data( $type = 'virtual' ) {
+			$type = self::clean_type( $type );
+			$id   = (int) get_option( self::sample_option( $type ) );
 			if ( ! $id || ! function_exists( 'wc_get_product' ) ) {
 				return null;
 			}
@@ -155,9 +199,52 @@ if ( ! class_exists( 'WALLREGI_Setup_Wizard' ) ) {
 			}
 			return array(
 				'id'    => $id,
+				'type'  => $type,
 				'title' => get_the_title( $id ),
 				'view'  => 'publish' === $post->post_status ? get_permalink( $id ) : get_preview_post_link( $id ),
 				'edit'  => get_edit_post_link( $id, 'raw' ),
+			);
+		}
+
+		/**
+		 * Sample data of every type.
+		 *
+		 * @return array<string, array|null>
+		 */
+		public static function samples() {
+			$samples = array();
+			foreach ( self::types() as $type ) {
+				$samples[ $type ] = self::sample_data( $type );
+			}
+			return $samples;
+		}
+
+		/**
+		 * Type selected when the wizard opens: physical only when that sample exists and the virtual one does not.
+		 *
+		 * @return string
+		 */
+		private static function start_type() {
+			return ( ! self::sample_data( 'virtual' ) && self::sample_data( 'physical' ) && self::physical_available() ) ? 'physical' : 'virtual';
+		}
+
+		/**
+		 * Link that unlocks physical gift cards (Pro pricing, or the Pro plugin / license screen).
+		 *
+		 * @return array{url:string,label:string,external:bool}
+		 */
+		private static function physical_cta() {
+			if ( class_exists( 'WALLREGI_Pro_Admin_Placeholders' ) ) {
+				return array(
+					'url'      => WALLREGI_Pro_Admin_Placeholders::wallregi_get_cta_url(),
+					'label'    => WALLREGI_Pro_Admin_Placeholders::wallregi_get_cta_label(),
+					'external' => 'missing' === WALLREGI_Pro_Admin_Placeholders::wallregi_get_pro_state(),
+				);
+			}
+			return array(
+				'url'      => 'https://www.webcartisan.com/giftrocketwp-for-woocommerce/#spc-pricing',
+				'label'    => __( 'Get GiftRocketWP Pro', 'wallet-ready-gift-cards-for-woocommerce' ),
+				'external' => true,
 			);
 		}
 
@@ -210,7 +297,9 @@ if ( ! class_exists( 'WALLREGI_Setup_Wizard' ) ) {
 					'nonce'        => wp_create_nonce( self::NONCE ),
 					'wc'           => self::wc_state(),
 					'step'         => min( 3, max( 1, $step ) ),
-					'sample'       => self::sample_data(),
+					'samples'      => self::samples(),
+					'type'         => self::start_type(),
+					'physical'     => self::physical_available(),
 					'pageUrl'      => admin_url( 'admin.php?page=' . self::PAGE ),
 					'i18n'         => array(
 						'installing' => __( 'Installing WooCommerce…', 'wallet-ready-gift-cards-for-woocommerce' ),
@@ -319,16 +408,26 @@ if ( ! class_exists( 'WALLREGI_Setup_Wizard' ) ) {
 		}
 
 		/**
-		 * Create the draft sample gift card product (or return the one that exists).
+		 * Create the draft sample gift card product of a type (or return the one that exists).
 		 *
+		 * Virtual: emailed gift card code, PDF and wallet pass. Physical: ships like a normal product and
+		 * creates no gift card code (needs an extension such as GiftRocketWP Pro to be sold).
+		 *
+		 * @param string $type virtual|physical.
 		 * @return int Product ID, 0 on failure.
 		 */
-		public static function create_sample() {
-			$existing = self::sample_data();
+		public static function create_sample( $type = 'virtual' ) {
+			$type     = self::clean_type( $type );
+			$physical = 'physical' === $type;
+
+			$existing = self::sample_data( $type );
 			if ( $existing ) {
 				return (int) $existing['id'];
 			}
 			if ( ! class_exists( 'WooCommerce' ) || ! function_exists( 'wc_get_product' ) ) {
+				return 0;
+			}
+			if ( $physical && ! self::physical_available() ) {
 				return 0;
 			}
 
@@ -339,8 +438,12 @@ if ( ! class_exists( 'WALLREGI_Setup_Wizard' ) ) {
 					'post_type'    => 'product',
 					// Draft: a live store must not show a sample product to customers.
 					'post_status'  => 'draft',
-					'post_title'   => __( 'Sample Gift Card', 'wallet-ready-gift-cards-for-woocommerce' ),
-					'post_content' => __( 'A sample gift card made by the GiftRocketWP setup wizard. Change the amounts, design and texts, then publish it, or delete it.', 'wallet-ready-gift-cards-for-woocommerce' ),
+					'post_title'   => $physical
+						? __( 'Sample Physical Gift Card', 'wallet-ready-gift-cards-for-woocommerce' )
+						: __( 'Sample Gift Card', 'wallet-ready-gift-cards-for-woocommerce' ),
+					'post_content' => $physical
+						? __( 'A sample physical gift card made by the GiftRocketWP setup wizard. It is shipped to the recipient like any other product. Change the amounts, design and gift options, then publish it, or delete it.', 'wallet-ready-gift-cards-for-woocommerce' )
+						: __( 'A sample gift card made by the GiftRocketWP setup wizard. Change the amounts, design and texts, then publish it, or delete it.', 'wallet-ready-gift-cards-for-woocommerce' ),
 				),
 				true
 			);
@@ -349,20 +452,35 @@ if ( ! class_exists( 'WALLREGI_Setup_Wizard' ) ) {
 			}
 
 			wp_set_object_terms( $product_id, 'wxgiftcard', 'product_type' );
-			update_post_meta( $product_id, '_virtual', 'yes' );
 			update_post_meta( $product_id, '_regular_price', (string) $amounts[0] );
 			update_post_meta( $product_id, '_price', (string) $amounts[0] );
 			update_post_meta( $product_id, '_wallregi_custom_prices', $amounts );
 			update_post_meta( $product_id, '_wallregi_enable_variation_price', 'yes' );
 			update_post_meta( $product_id, '_wallregi_enable_manual_price', 'yes' );
-			update_post_meta( $product_id, '_wallregi_expiry_date', '1 year' );
+
+			if ( $physical ) {
+				// Ships like a normal product: not virtual, no gift card code, so no expiry date.
+				update_post_meta( $product_id, WALLREGI_PHYSICAL_META, 'yes' );
+				update_post_meta( $product_id, '_virtual', 'no' );
+			} else {
+				update_post_meta( $product_id, '_virtual', 'yes' );
+				update_post_meta( $product_id, '_wallregi_expiry_date', '1 year' );
+			}
 
 			$image_id = self::sample_image_id();
 			if ( $image_id ) {
 				set_post_thumbnail( $product_id, $image_id );
 			}
 
-			update_option( self::SAMPLE_OPTION, (int) $product_id, false );
+			update_option( self::sample_option( $type ), (int) $product_id, false );
+
+			/**
+			 * Fires after the setup wizard creates a sample gift card product.
+			 *
+			 * @param int    $product_id Product ID.
+			 * @param string $type       virtual|physical.
+			 */
+			do_action( 'wallregi_setup_wizard_sample_created', (int) $product_id, $type );
 
 			if ( function_exists( 'wc_delete_product_transients' ) ) {
 				wc_delete_product_transients( $product_id );
@@ -426,11 +544,18 @@ if ( ! class_exists( 'WALLREGI_Setup_Wizard' ) ) {
 				wp_send_json_error( array( 'message' => __( 'Please activate WooCommerce first.', 'wallet-ready-gift-cards-for-woocommerce' ) ) );
 			}
 
-			if ( ! self::create_sample() ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in self::verify().
+			$type = self::clean_type( isset( $_POST['type'] ) ? wp_unslash( $_POST['type'] ) : 'virtual' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- allow-listed in clean_type().
+
+			if ( 'physical' === $type && ! self::physical_available() ) {
+				wp_send_json_error( array( 'message' => __( 'Physical gift cards need GiftRocketWP Pro.', 'wallet-ready-gift-cards-for-woocommerce' ) ) );
+			}
+
+			if ( ! self::create_sample( $type ) ) {
 				wp_send_json_error( array( 'message' => __( 'The sample gift card could not be created. Please try again.', 'wallet-ready-gift-cards-for-woocommerce' ) ) );
 			}
 
-			wp_send_json_success( self::sample_data() );
+			wp_send_json_success( self::sample_data( $type ) );
 		}
 
 		/**
@@ -478,7 +603,10 @@ if ( ! class_exists( 'WALLREGI_Setup_Wizard' ) ) {
 		 */
 		public static function render() {
 			$wc        = self::wc_state();
-			$sample    = self::sample_data();
+			$type      = self::start_type();
+			$sample    = self::sample_data( $type );
+			$physical  = self::physical_available();
+			$cta       = self::physical_cta();
 			$days_left = self::days_left();
 			$steps     = array(
 				1 => __( 'Getting Started', 'wallet-ready-gift-cards-for-woocommerce' ),
@@ -487,7 +615,7 @@ if ( ! class_exists( 'WALLREGI_Setup_Wizard' ) ) {
 			);
 			$amounts   = array( self::money( 25 ), self::money( 50 ), self::money( 100 ) );
 			?>
-			<div class="wrsw" id="wrsw" data-step="1" data-wc="<?php echo esc_attr( $wc ); ?>" data-sample="<?php echo $sample ? 'yes' : 'no'; ?>">
+			<div class="wrsw" id="wrsw" data-step="1" data-wc="<?php echo esc_attr( $wc ); ?>" data-sample="<?php echo $sample ? 'yes' : 'no'; ?>" data-type="<?php echo esc_attr( $type ); ?>">
 
 				<div class="wrsw-brand">
 					<span class="wrsw-brand__name">GiftRocket<span>WP</span></span>
@@ -544,10 +672,46 @@ if ( ! class_exists( 'WALLREGI_Setup_Wizard' ) ) {
 					<!-- Step 2: Sample gift card -->
 					<section class="wrsw-panel" data-panel="2" hidden>
 						<div class="wrsw-panel__text">
+							<fieldset class="wrsw-kinds" data-types>
+								<legend class="wrsw-kinds__legend"><?php esc_html_e( 'Which gift card do you want to sell?', 'wallet-ready-gift-cards-for-woocommerce' ); ?></legend>
+								<label class="wrsw-kind">
+									<input type="radio" name="wrsw_type" value="virtual" <?php checked( 'virtual', $type ); ?> />
+									<span class="wrsw-kind__icon"><?php self::icon( 'mail' ); ?></span>
+									<span class="wrsw-kind__body">
+										<strong><?php esc_html_e( 'Virtual gift card', 'wallet-ready-gift-cards-for-woocommerce' ); ?></strong>
+										<em><?php esc_html_e( 'Code, PDF and wallet pass sent by email', 'wallet-ready-gift-cards-for-woocommerce' ); ?></em>
+									</span>
+									<span class="wrsw-kind__check"><?php self::icon( 'check' ); ?></span>
+								</label>
+								<label class="wrsw-kind<?php echo $physical ? '' : ' is-locked'; ?>">
+									<input type="radio" name="wrsw_type" value="physical" <?php checked( 'physical', $type ); ?> <?php disabled( ! $physical ); ?> />
+									<span class="wrsw-kind__icon"><?php self::icon( 'box' ); ?></span>
+									<span class="wrsw-kind__body">
+										<strong>
+											<?php esc_html_e( 'Physical gift card', 'wallet-ready-gift-cards-for-woocommerce' ); ?>
+											<?php if ( ! $physical ) : ?>
+												<span class="wrsw-kind__pro"><?php esc_html_e( 'Pro', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
+											<?php endif; ?>
+										</strong>
+										<em><?php esc_html_e( 'A printed card shipped to the recipient', 'wallet-ready-gift-cards-for-woocommerce' ); ?></em>
+									</span>
+									<span class="wrsw-kind__check"><?php self::icon( 'check' ); ?></span>
+								</label>
+								<?php if ( ! $physical ) : ?>
+									<p class="wrsw-kinds__note">
+										<?php esc_html_e( 'Physical gift cards (delivery date, greeting cards, gift wrapping) come with GiftRocketWP Pro.', 'wallet-ready-gift-cards-for-woocommerce' ); ?>
+										<a href="<?php echo esc_url( $cta['url'] ); ?>"<?php echo $cta['external'] ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>><?php echo esc_html( $cta['label'] ); ?> &rarr;</a>
+									</p>
+								<?php endif; ?>
+							</fieldset>
+
 							<div data-sample-show="no">
-								<span class="wrsw-tile wrsw-tile--violet"><?php self::icon( 'gift' ); ?></span>
-								<h2 class="wrsw-title"><?php esc_html_e( 'Create your first gift card', 'wallet-ready-gift-cards-for-woocommerce' ); ?></h2>
-								<p class="wrsw-lead"><?php esc_html_e( 'We\'ll add a ready-made sample gift card product as a draft, so you can see how a gift card is put together. Customers will not see it until you publish it.', 'wallet-ready-gift-cards-for-woocommerce' ); ?></p>
+								<h2 class="wrsw-title">
+									<span data-type-show="virtual"><?php esc_html_e( 'Create your first gift card', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
+									<span data-type-show="physical"><?php esc_html_e( 'Create your first physical gift card', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
+								</h2>
+								<p class="wrsw-lead" data-type-show="virtual"><?php esc_html_e( 'We\'ll add a ready-made sample gift card product as a draft, so you can see how a gift card is put together. Customers will not see it until you publish it.', 'wallet-ready-gift-cards-for-woocommerce' ); ?></p>
+								<p class="wrsw-lead" data-type-show="physical"><?php esc_html_e( 'We\'ll add a ready-made sample physical gift card as a draft. You pack and ship it like any other product. Customers will not see it until you publish it.', 'wallet-ready-gift-cards-for-woocommerce' ); ?></p>
 								<ul class="wrsw-list">
 									<li><?php self::icon( 'tick' ); ?>
 										<?php
@@ -555,8 +719,10 @@ if ( ! class_exists( 'WALLREGI_Setup_Wizard' ) ) {
 										echo esc_html( sprintf( __( 'Amounts: %s, or any amount the customer types', 'wallet-ready-gift-cards-for-woocommerce' ), implode( ', ', $amounts ) ) );
 										?>
 									</li>
-									<li><?php self::icon( 'tick' ); ?><?php esc_html_e( 'A ready gift card design and a PDF for the recipient', 'wallet-ready-gift-cards-for-woocommerce' ); ?></li>
-									<li><?php self::icon( 'tick' ); ?><?php esc_html_e( 'Valid for 1 year', 'wallet-ready-gift-cards-for-woocommerce' ); ?></li>
+									<li data-type-show="virtual"><?php self::icon( 'tick' ); ?><?php esc_html_e( 'A ready gift card design and a PDF for the recipient', 'wallet-ready-gift-cards-for-woocommerce' ); ?></li>
+									<li data-type-show="virtual"><?php self::icon( 'tick' ); ?><?php esc_html_e( 'Valid for 1 year', 'wallet-ready-gift-cards-for-woocommerce' ); ?></li>
+									<li data-type-show="physical"><?php self::icon( 'tick' ); ?><?php esc_html_e( 'Ships to the recipient: needs shipping, no gift card code', 'wallet-ready-gift-cards-for-woocommerce' ); ?></li>
+									<li data-type-show="physical"><?php self::icon( 'tick' ); ?><?php esc_html_e( 'The buyer picks a delivery date and adds a message', 'wallet-ready-gift-cards-for-woocommerce' ); ?></li>
 									<li><?php self::icon( 'tick' ); ?><?php esc_html_e( 'Saved as a draft: edit, publish or delete it any time', 'wallet-ready-gift-cards-for-woocommerce' ); ?></li>
 								</ul>
 								<button type="button" class="wrsw-btn wrsw-btn--primary wrsw-btn--lg" data-action="sample">
@@ -569,7 +735,8 @@ if ( ! class_exists( 'WALLREGI_Setup_Wizard' ) ) {
 								<div class="wrsw-success">
 									<span class="wrsw-success__icon"><?php self::icon( 'check' ); ?></span>
 									<div>
-										<strong><?php esc_html_e( 'Your sample gift card is ready (draft)', 'wallet-ready-gift-cards-for-woocommerce' ); ?></strong>
+										<strong data-type-show="virtual"><?php esc_html_e( 'Your sample gift card is ready (draft)', 'wallet-ready-gift-cards-for-woocommerce' ); ?></strong>
+										<strong data-type-show="physical"><?php esc_html_e( 'Your sample physical gift card is ready (draft)', 'wallet-ready-gift-cards-for-woocommerce' ); ?></strong>
 										<span data-sample-title><?php echo $sample ? esc_html( $sample['title'] ) : ''; ?></span>
 									</div>
 								</div>
@@ -577,9 +744,23 @@ if ( ! class_exists( 'WALLREGI_Setup_Wizard' ) ) {
 								<p class="wrsw-lead"><?php esc_html_e( 'Every gift card is a normal WooCommerce product with the "Gift Card" product type. We added yours under Products as a draft. Here\'s where each part was set:', 'wallet-ready-gift-cards-for-woocommerce' ); ?></p>
 								<ol class="wrsw-guide-steps" data-guide-steps>
 									<li data-stage="1"><span>1</span><div><strong><?php esc_html_e( 'Add a product', 'wallet-ready-gift-cards-for-woocommerce' ); ?></strong><em><?php esc_html_e( 'Products → Add new. Give the gift card a name and an image.', 'wallet-ready-gift-cards-for-woocommerce' ); ?></em></div></li>
-									<li data-stage="2"><span>2</span><div><strong><?php esc_html_e( 'Choose "Gift Card"', 'wallet-ready-gift-cards-for-woocommerce' ); ?></strong><em><?php esc_html_e( 'In Product data, pick the Gift Card product type.', 'wallet-ready-gift-cards-for-woocommerce' ); ?></em></div></li>
-									<li data-stage="3"><span>3</span><div><strong><?php esc_html_e( 'Set amounts and expiry', 'wallet-ready-gift-cards-for-woocommerce' ); ?></strong><em><?php esc_html_e( 'Add preset amounts, allow custom amounts and pick how long cards stay valid.', 'wallet-ready-gift-cards-for-woocommerce' ); ?></em></div></li>
-									<li data-stage="4"><span>4</span><div><strong><?php esc_html_e( 'Publish', 'wallet-ready-gift-cards-for-woocommerce' ); ?></strong><em><?php esc_html_e( 'Click Publish. Buyers fill in the recipient and the card is emailed after payment.', 'wallet-ready-gift-cards-for-woocommerce' ); ?></em></div></li>
+									<li data-stage="2"><span>2</span><div>
+										<strong data-type-show="virtual"><?php esc_html_e( 'Choose "Gift Card"', 'wallet-ready-gift-cards-for-woocommerce' ); ?></strong>
+										<em data-type-show="virtual"><?php esc_html_e( 'In Product data, pick the Gift Card product type.', 'wallet-ready-gift-cards-for-woocommerce' ); ?></em>
+										<strong data-type-show="physical"><?php esc_html_e( 'Choose "Gift Card" and tick Physical', 'wallet-ready-gift-cards-for-woocommerce' ); ?></strong>
+										<em data-type-show="physical"><?php esc_html_e( 'In Product data, pick the Gift Card product type and tick Physical so it ships.', 'wallet-ready-gift-cards-for-woocommerce' ); ?></em>
+									</div></li>
+									<li data-stage="3"><span>3</span><div>
+										<strong data-type-show="virtual"><?php esc_html_e( 'Set amounts and expiry', 'wallet-ready-gift-cards-for-woocommerce' ); ?></strong>
+										<em data-type-show="virtual"><?php esc_html_e( 'Add preset amounts, allow custom amounts and pick how long cards stay valid.', 'wallet-ready-gift-cards-for-woocommerce' ); ?></em>
+										<strong data-type-show="physical"><?php esc_html_e( 'Set amounts and gift options', 'wallet-ready-gift-cards-for-woocommerce' ); ?></strong>
+										<em data-type-show="physical"><?php esc_html_e( 'Add preset amounts, the delivery date window, greeting cards and gift wrapping.', 'wallet-ready-gift-cards-for-woocommerce' ); ?></em>
+									</div></li>
+									<li data-stage="4"><span>4</span><div>
+										<strong><?php esc_html_e( 'Publish', 'wallet-ready-gift-cards-for-woocommerce' ); ?></strong>
+										<em data-type-show="virtual"><?php esc_html_e( 'Click Publish. Buyers fill in the recipient and the card is emailed after payment.', 'wallet-ready-gift-cards-for-woocommerce' ); ?></em>
+										<em data-type-show="physical"><?php esc_html_e( 'Click Publish. Buyers enter the shipping address at checkout and you ship the card.', 'wallet-ready-gift-cards-for-woocommerce' ); ?></em>
+									</div></li>
 								</ol>
 								<div class="wrsw-actions-inline">
 									<a class="wrsw-btn wrsw-btn--primary" data-sample-view target="_blank" rel="noopener noreferrer" href="<?php echo $sample ? esc_url( $sample['view'] ) : '#'; ?>"><?php self::icon( 'eye' ); ?><span><?php esc_html_e( 'Preview gift card', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span></a>
@@ -788,9 +969,13 @@ if ( ! class_exists( 'WALLREGI_Setup_Wizard' ) ) {
 								</div>
 								<span class="wrsw-store__input"><?php echo esc_html( '(' . $symbol . ') ' . __( 'Enter Custom Amount', 'wallet-ready-gift-cards-for-woocommerce' ) ); ?></span>
 								<span class="wrsw-store__label"><?php esc_html_e( 'Send a Gift Card', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
-								<div class="wrsw-store__two">
+								<div class="wrsw-store__two" data-type-show="virtual">
 									<span class="wrsw-store__input"><?php esc_html_e( 'Recipient Name', 'wallet-ready-gift-cards-for-woocommerce' ); ?><sup>*</sup></span>
 									<span class="wrsw-store__input"><?php esc_html_e( 'Recipient Email', 'wallet-ready-gift-cards-for-woocommerce' ); ?><sup>*</sup></span>
+								</div>
+								<div class="wrsw-store__two" data-type-show="physical">
+									<span class="wrsw-store__input"><?php esc_html_e( 'Delivery Date', 'wallet-ready-gift-cards-for-woocommerce' ); ?><sup>*</sup></span>
+									<span class="wrsw-store__input"><?php esc_html_e( 'Greeting Card', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
 								</div>
 								<span class="wrsw-store__input wrsw-store__input--area"><?php esc_html_e( 'Greeting/Message', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span>
 								<span class="wrsw-store__input"><?php esc_html_e( 'Sender Name', 'wallet-ready-gift-cards-for-woocommerce' ); ?><sup>*</sup></span>
@@ -821,7 +1006,7 @@ if ( ! class_exists( 'WALLREGI_Setup_Wizard' ) ) {
 							<div class="wrsw-mock__title wrsw-hl" data-hl="1"><span class="wrsw-type"><?php esc_html_e( 'Sample Gift Card', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span><span class="wrsw-caret"></span></div>
 							<div class="wrsw-mock__editor"><i></i><i></i><i></i></div>
 							<div class="wrsw-mock__pd">
-								<div class="wrsw-mock__pdhead"><?php esc_html_e( 'Product data —', 'wallet-ready-gift-cards-for-woocommerce' ); ?> <span class="wrsw-gc-select wrsw-hl" data-hl="2"><?php esc_html_e( 'Gift Card', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span> <span class="wrsw-gc-check is-on"></span><?php esc_html_e( 'Virtual', 'wallet-ready-gift-cards-for-woocommerce' ); ?></div>
+								<div class="wrsw-mock__pdhead"><?php esc_html_e( 'Product data —', 'wallet-ready-gift-cards-for-woocommerce' ); ?> <span class="wrsw-gc-select wrsw-hl" data-hl="2"><?php esc_html_e( 'Gift Card', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span> <span data-type-show="virtual"><span class="wrsw-gc-check is-on"></span><?php esc_html_e( 'Virtual', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span><span data-type-show="physical"><span class="wrsw-gc-check is-on"></span><?php esc_html_e( 'Physical', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span></div>
 								<div class="wrsw-mock__pdbody">
 									<ul class="wrsw-mock__tabs"><li class="is-current"><?php esc_html_e( 'General', 'wallet-ready-gift-cards-for-woocommerce' ); ?></li><li><?php esc_html_e( 'Get more options', 'wallet-ready-gift-cards-for-woocommerce' ); ?></li></ul>
 									<div class="wrsw-mock__pane">
@@ -829,7 +1014,8 @@ if ( ! class_exists( 'WALLREGI_Setup_Wizard' ) ) {
 											<div class="wrsw-gc-row"><label><?php esc_html_e( 'Enable Variation Price', 'wallet-ready-gift-cards-for-woocommerce' ); ?></label><span class="wrsw-gc-check is-on"></span></div>
 											<div class="wrsw-gc-row"><label><?php esc_html_e( 'Enable Manual Price', 'wallet-ready-gift-cards-for-woocommerce' ); ?></label><span class="wrsw-gc-check is-on"></span></div>
 											<div class="wrsw-gc-prices"><span>25</span><span>50</span><span>100</span></div>
-											<div class="wrsw-gc-row"><label><?php esc_html_e( 'Gift Card Expiry Date', 'wallet-ready-gift-cards-for-woocommerce' ); ?></label><span class="wrsw-gc-select"><?php esc_html_e( '1 Year', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span></div>
+											<div class="wrsw-gc-row" data-type-show="virtual"><label><?php esc_html_e( 'Gift Card Expiry Date', 'wallet-ready-gift-cards-for-woocommerce' ); ?></label><span class="wrsw-gc-select"><?php esc_html_e( '1 Year', 'wallet-ready-gift-cards-for-woocommerce' ); ?></span></div>
+											<div class="wrsw-gc-row" data-type-show="physical"><label><?php esc_html_e( 'Show delivery date', 'wallet-ready-gift-cards-for-woocommerce' ); ?></label><span class="wrsw-gc-check is-on"></span></div>
 										</div>
 									</div>
 								</div>
@@ -873,6 +1059,7 @@ if ( ! class_exists( 'WALLREGI_Setup_Wizard' ) ) {
 				'ticket'      => '<path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2.2"/>',
 				'gift'        => '<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12M12 8v13M12 8S10.5 3.5 8 3.8c-2.2.3-2 3.8 4 4.2zM12 8s1.5-4.5 4-4.2c2.2.3 2 3.8-4 4.2z"/>',
 				'sparkle'     => '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>',
+				'box'         => '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/>',
 				'mail'        => '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>',
 				'eye'         => '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
 				'pencil'      => '<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>',

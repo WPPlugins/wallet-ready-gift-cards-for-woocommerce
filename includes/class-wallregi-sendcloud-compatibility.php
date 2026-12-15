@@ -121,7 +121,8 @@ function wallregi_order_is_giftcard_only_without_shipping( $order ) {
 		if ( ! $product || ! is_callable( array( $product, 'get_type' ) ) ) {
 			return false;
 		}
-		if ( 'wxgiftcard' !== $product->get_type() ) {
+		// A physical gift ships, so it counts as a normal product here.
+		if ( 'wxgiftcard' !== $product->get_type() || ( function_exists( 'wallregi_product_is_physical_gift' ) && wallregi_product_is_physical_gift( $product ) ) ) {
 			return false;
 		}
 	}
@@ -149,7 +150,8 @@ function wallregi_cart_is_giftcard_only() {
 		if ( ! $product || ! is_callable( array( $product, 'get_type' ) ) ) {
 			return false;
 		}
-		if ( 'wxgiftcard' !== $product->get_type() ) {
+		// A physical gift ships, so it counts as a normal product here.
+		if ( 'wxgiftcard' !== $product->get_type() || ( function_exists( 'wallregi_product_is_physical_gift' ) && wallregi_product_is_physical_gift( $product ) ) ) {
 			return false;
 		}
 	}
@@ -170,7 +172,8 @@ function wallregi_force_giftcard_product_virtual( $product ) {
 	if ( 'wxgiftcard' !== $product->get_type() ) {
 		return;
 	}
-	$product->set_virtual( true );
+	// A physical gift (option added by an extension such as Pro) ships, so it is not virtual.
+	$product->set_virtual( ! ( function_exists( 'wallregi_product_is_physical_gift' ) && wallregi_product_is_physical_gift( $product ) ) );
 }
 
 /**

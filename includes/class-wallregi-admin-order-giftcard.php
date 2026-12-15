@@ -370,7 +370,7 @@ if ( ! class_exists( 'WALLREGI_Admin_Order_Giftcard' ) ) {
 					'success',
 					array(
 						'identifier' => function_exists( 'wallregi_security_redact_code' ) ? wallregi_security_redact_code( $code ) : '',
-						'detail'     => 'order_id=' . (int) $order_id . ';amount=' . (int) $discount,
+						'detail'     => 'order_id=' . (int) $order_id . ';amount=' . wc_format_decimal( $discount, wc_get_price_decimals() ),
 					)
 				);
 			}

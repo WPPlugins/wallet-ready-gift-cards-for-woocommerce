@@ -3,13 +3,23 @@
     class WALLREGI_Product_Wxgiftcard extends WC_Product_Simple {
         /**
          * Load the product and keep it virtual in memory, even if older products
-         * were saved without the virtual checkbox.
+         * were saved without the virtual checkbox. A product marked Physical (by an
+         * extension such as Pro) is the one exception: it ships.
          *
          * @param int|WC_Product|object $product Product to init.
          */
         public function __construct( $product = 0 ) {
             parent::__construct( $product );
-            $this->set_virtual( true );
+            $this->set_virtual( ! $this->wallregi_is_physical_gift() );
+        }
+
+        /**
+         * Whether this gift card product is marked Physical.
+         *
+         * @return bool
+         */
+        public function wallregi_is_physical_gift() {
+            return function_exists( 'wallregi_product_is_physical_gift' ) && wallregi_product_is_physical_gift( $this );
         }
 
         /**
@@ -28,23 +38,24 @@
          * @return bool
          */
         public function get_virtual( $context = 'view' ) {
-            return true;
+            return ! $this->wallregi_is_physical_gift();
         }
 
         /**
          * @return bool
          */
         public function is_virtual() {
-            return apply_filters( 'woocommerce_is_virtual', true, $this ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter.
+            return apply_filters( 'woocommerce_is_virtual', ! $this->wallregi_is_physical_gift(), $this ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter.
         }
 
         /**
          * A mixed cart must still ship physical products. This only drops the gift card line.
+         * A physical gift ships like any other product.
          *
          * @return bool
          */
         public function needs_shipping() {
-            return apply_filters( 'woocommerce_product_needs_shipping', false, $this ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter.
+            return apply_filters( 'woocommerce_product_needs_shipping', $this->wallregi_is_physical_gift(), $this ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter.
         }
 
         public function add_to_cart_url(){

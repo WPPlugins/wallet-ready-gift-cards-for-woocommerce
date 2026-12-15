@@ -83,6 +83,7 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
                         [
                         'namespace'      => self::NAMESPACE,
                         'currencySymbol' => wallregi_get_currency_symbol(),
+                        'decimalSeparator' => function_exists( 'wc_get_price_decimal_separator' ) ? wc_get_price_decimal_separator() : '.',
                         'isCartEditEnabled' => $this->wallregi_is_cart_edit_enabled(),
                         'isCheckoutEditEnabled' => $this->wallregi_is_checkout_edit_enabled(),
                         // WooCommerce renders the discounts slot on the cart page through the checkout scope too, so the
@@ -352,22 +353,27 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
                 );
             }
 
-            $applied_giftcards = WC()->session ? WC()->session->get( 'applied_giftcards', [] ) : [];
-            if ( wallregi_is_giftcard_applied_in_session( $coupon_code ) ) {
-                $this->wallregi_throw_store_api_error( 'giftcard_already_applied', __( 'Gift card already applied.', 'wallet-ready-gift-cards-for-woocommerce' ) );
+            if ( ! WC()->session || ! WC()->cart ) {
+                $this->wallregi_throw_store_api_error( 'giftcard_no_session', __( 'Your cart session has expired. Please reload the page and try again.', 'wallet-ready-gift-cards-for-woocommerce' ) );
             }
 
-            $session_limits = apply_filters( 'wallregi_validate_giftcard_session_limits_before_apply', true, $coupon_code, null );
-            if ( is_wp_error( $session_limits ) ) {
-                $code = $session_limits->get_error_code();
+            $applied_giftcards = WC()->session->get( 'applied_giftcards', [] );
+            if ( ! is_array( $applied_giftcards ) ) {
+                $applied_giftcards = [];
+            }
+
+            // Same checks as the classic apply (balance, expiry, status, already applied, add-on session limits).
+            $valid = wallregi_validate_giftcard_for_session_apply( $coupon_code );
+            if ( is_wp_error( $valid ) ) {
+                $code = (string) $valid->get_error_code();
+                $code = 0 === strpos( $code, 'wallregi_' ) ? substr( $code, 9 ) : $code;
                 $this->wallregi_throw_store_api_error(
-                    $code ? sanitize_key( (string) $code ) : 'giftcard_session_limit',
-                    $session_limits->get_error_message()
+                    $code ? sanitize_key( $code ) : 'giftcard_invalid',
+                    $valid->get_error_message()
                 );
             }
 
             $giftcard = $this->wallregi_database_query_data( $coupon_code );
-            $this->wallregi_validate_giftcard_for_redemption( $giftcard );
             $canonical_code = wallregi_get_canonical_giftcard_number( $coupon_code, $giftcard );
 
             $buyer_ui = (bool) apply_filters( 'wallregi_is_buyer_giftcard_redeem_amount_ui_enabled', false );
@@ -426,6 +432,18 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
                 $this->wallregi_throw_store_api_error(
                     $err_code ? sanitize_key( (string) $err_code ) : 'giftcard_redemption_amount',
                     $amount_totals->get_error_message()
+                );
+            }
+
+            // Same success entry as the classic apply (only when "log successful actions" is on).
+            if ( function_exists( 'wallregi_security_should_log_success' ) && wallregi_security_should_log_success() && function_exists( 'wallregi_security_audit_log' ) ) {
+                wallregi_security_audit_log(
+                    'apply_giftcard_coupon_ajax',
+                    'success',
+                    array(
+                        'identifier' => function_exists( 'wallregi_security_redact_code' ) ? wallregi_security_redact_code( $canonical_code ) : '',
+                        'detail'     => 'store_api',
+                    )
                 );
             }
 
@@ -494,6 +512,15 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
                 );
             }
 
+            // Same rate limit as the classic cart edit (AJAX), so the Store API cannot be used to skip it.
+            $receiver_for_rate = isset( $data['receiver_email'] ) && is_scalar( $data['receiver_email'] ) ? sanitize_email( wp_unslash( (string) $data['receiver_email'] ) ) : '';
+            if ( ! apply_filters( 'wallregi_security_allow_cart_giftcard_update', true, array( 'receiver_email' => $receiver_for_rate ) ) ) {
+                $this->wallregi_throw_store_api_error(
+                    'giftcard_rate_limited',
+                    function_exists( 'wallregi_security_rate_limit_message' ) ? wallregi_security_rate_limit_message() : __( 'Too many attempts. Please try again later.', 'wallet-ready-gift-cards-for-woocommerce' )
+                );
+            }
+
             $cart_item_key = isset( $data['cartItemKey'] ) ? sanitize_text_field( wp_unslash( $data['cartItemKey'] ) ) : '';
             if ( '' === $cart_item_key ) {
                 $this->wallregi_throw_store_api_error( 'missing_cart_item_key', __( 'Cart item key missing.', 'wallet-ready-gift-cards-for-woocommerce' ) );
@@ -505,6 +532,22 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
             }
 
             $giftcard_data = $cart[ $cart_item_key ]['giftcard_data'];
+
+            // A physical gift has no recipient email, phone or send time; its options are checked by the extension.
+            if ( function_exists( 'wallregi_cart_item_is_physical_gift' ) && wallregi_cart_item_is_physical_gift( $cart[ $cart_item_key ] ) ) {
+                $physical = wallregi_update_physical_gift_cart_data( $cart[ $cart_item_key ], wp_unslash( $data ) );
+                if ( is_wp_error( $physical ) ) {
+                    $this->wallregi_throw_store_api_error( 'invalid_physical_gift', $physical->get_error_message() );
+                }
+                $cart[ $cart_item_key ]['giftcard_data'] = $physical;
+                WC()->cart->cart_contents[ $cart_item_key ] = $cart[ $cart_item_key ];
+                wallregi_apply_giftcard_prices_to_cart( WC()->cart );
+                WC()->cart->set_session();
+                WC()->cart->calculate_totals();
+                do_action( 'wallregi_after_giftcard_cart_item_updated', $cart_item_key, $physical, 'store_api' );
+                return;
+            }
+
             $fields        = [
                 'giftcard_price',
                 'receiver_name',
@@ -650,33 +693,6 @@ if ( ! class_exists( 'WALLREGI_Blocks_Integration' ) ) {
 
         private function wallregi_database_query_data( $coupon_code ) {
             return wallregi_get_giftcard_by_number( $coupon_code );
-        }
-
-        private function wallregi_validate_giftcard_for_redemption( $giftcard ) {
-            if ( ! $giftcard ) {
-                $this->wallregi_throw_store_api_error( 'giftcard_not_found', __( 'Gift card not found. Please check the code and try again.', 'wallet-ready-gift-cards-for-woocommerce' ) );
-            }
-
-            if ( $giftcard->current_amount <= 0 ) {
-                $this->wallregi_throw_store_api_error( 'giftcard_empty_balance', __( 'This gift card has no remaining balance.', 'wallet-ready-gift-cards-for-woocommerce' ) );
-            }
-
-            // Valid through the expiry date; 0000-00-00 means no expiry.
-            if ( ! empty( $giftcard->expiry_date ) && '0000-00-00' !== substr( (string) $giftcard->expiry_date, 0, 10 ) && substr( (string) $giftcard->expiry_date, 0, 10 ) < current_time( 'Y-m-d' ) ) {
-                $this->wallregi_throw_store_api_error( 'giftcard_expired', __( 'This gift card has expired.', 'wallet-ready-gift-cards-for-woocommerce' ) );
-            }
-
-            switch ( $giftcard->status ) {
-                case 'cancelled':
-                    $this->wallregi_throw_store_api_error( 'giftcard_cancelled', __( 'This gift card has been cancelled.', 'wallet-ready-gift-cards-for-woocommerce' ) );
-                    break;
-                case 'expired':
-                    $this->wallregi_throw_store_api_error( 'giftcard_expired', __( 'This gift card has expired.', 'wallet-ready-gift-cards-for-woocommerce' ) );
-                    break;
-                case 'used':
-                    $this->wallregi_throw_store_api_error( 'giftcard_used', __( 'This gift card has already been used.', 'wallet-ready-gift-cards-for-woocommerce' ) );
-                    break;
-            }
         }
 
         private function wallregi_get_product_gallery_urls( $product_id ) {

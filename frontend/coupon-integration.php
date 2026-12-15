@@ -116,6 +116,10 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
             // (a retried/resumed order only debits the difference). Classic + Store API (Blocks).
             add_action( 'woocommerce_checkout_order_processed', array( $this, 'wallregi_apply_giftcard_on_classic_checkout' ), 10, 3 );
             add_action( 'woocommerce_store_api_checkout_order_processed', array( $this, 'wallregi_apply_giftcard_on_store_api_checkout' ), 10, 1 );
+            // Blocks checkout of an order the gift card fully pays: empty the cart in the checkout request itself,
+            // like the classic checkout does. Otherwise a late cart update re-prices the cart (the card balance is
+            // already spent) and WooCommerce no longer empties it on the thank-you page.
+            add_action( 'woocommerce_payment_complete', array( $this, 'wallregi_empty_cart_after_store_api_giftcard_paid_order' ), 20, 1 );
 
             // Keep applied gift cards in the session until the order is actually paid (cart emptied),
             // so a failed payment + retry still carries the discount.
@@ -1043,6 +1047,34 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                 }
                 throw new Exception( esc_html( $result->get_error_message() ) );
             }
+        }
+
+        /**
+         * Empty the cart after a Store API (Blocks) checkout whose total the gift card brought to zero.
+         *
+         * WooCommerce empties the cart in this request only for paid gateways; for a zero total it waits for the
+         * thank-you page, where it compares the cart hash. A Blocks cart update sent at the same time re-prices the
+         * cart with the card's new balance, the hash no longer matches, and the cart stays. Classic checkout empties
+         * the cart at once, so do the same here, only for an order built from this cart and paid by gift card.
+         *
+         * @param int $order_id Order ID.
+         * @return void
+         */
+        public function wallregi_empty_cart_after_store_api_giftcard_paid_order( $order_id ) {
+            if ( ! did_action( 'woocommerce_store_api_checkout_order_processed' ) || ! function_exists( 'WC' ) || ! WC()->cart ) {
+                return;
+            }
+            $order = wc_get_order( $order_id );
+            if ( ! $order instanceof WC_Order || 0 < (float) $order->get_total() ) {
+                return;
+            }
+            if ( ! function_exists( 'wallregi_order_get_wallet_redemptions' ) || empty( wallregi_order_get_wallet_redemptions( $order ) ) ) {
+                return;
+            }
+            if ( ! self::wallregi_order_is_from_current_cart( $order ) ) {
+                return;
+            }
+            WC()->cart->empty_cart();
         }
 
         /**

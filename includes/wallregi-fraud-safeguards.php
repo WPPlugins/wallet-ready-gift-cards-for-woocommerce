@@ -314,6 +314,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 			'description' => __( 'When enabled, the plugin will temporarily slow down repeated requests that look like “too many attempts” (from the same IP, user, or recipient email). It also keeps a simple Security log in your database so you can see when actions were blocked. Example: if someone tries 100 gift card codes in a few minutes, most attempts will be blocked.', 'wallet-ready-gift-cards-for-woocommerce' ),
 			'type'        => 'checkbox',
 			'default'     => 'yes',
+			'help_link'   => 'https://youtu.be/GYgS-rzGWgU',
 		),
 		array(
 			'name'        => 'wallregi_security_audit_log_success',
@@ -324,6 +325,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 			'description' => __( 'Optional. If enabled, the Security log will also record “successful” actions (not only blocks). This can grow the log quickly on busy stores. Recommended: keep OFF unless you are investigating an issue. Blocks are always logged.', 'wallet-ready-gift-cards-for-woocommerce' ),
 			'type'        => 'checkbox',
 			'default'     => 'no',
+			'help_link'   => 'https://youtu.be/bvdctpM8KCA',
 		),
 		array(
 			'name'        => 'wallregi_security_audit_retention_days',
@@ -334,6 +336,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 			'description' => __( 'How long to keep the Security log entries before deleting old ones. This cleanup runs automatically once per day (along with gift card expiry checks). Example: 90 means “keep last 90 days”. Use 0 to keep forever (usually not recommended).', 'wallet-ready-gift-cards-for-woocommerce' ),
 			'type'        => 'number',
 			'default'     => 90,
+			'help_link'   => 'https://youtu.be/FJOZ2yxVTVw',
 		),
 		array(
 			'name'        => 'wallregi_security_rate_limit_message',
@@ -345,6 +348,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 			'type'        => 'textarea',
 			'default'     => wallregi_security_default_settings()['security_rate_limit_message'],
 			'rows'        => 3,
+			'help_link'   => 'https://youtu.be/TQ72x9bKXCU',
 		),
 		array(
 			'name'        => 'wallregi_rate_apply_coupon_max',
@@ -355,6 +359,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 			'description' => __( 'Limits how many times someone can try applying gift card codes on cart/checkout within the time window (below). This protects against “guessing” many codes quickly. Applies by IP address and also by logged-in user. Example: max 40 per 1 hour means the 41st attempt is blocked until the window passes.', 'wallet-ready-gift-cards-for-woocommerce' ),
 			'type'        => 'number',
 			'default'     => 40,
+			'help_link'   => 'https://youtu.be/pN1p5M0WHgw',
 		),
 		array(
 			'name'        => 'wallregi_rate_apply_coupon_window',
@@ -365,6 +370,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 			'description' => __( 'The time period used for the “Apply code” limit above. 3600 seconds = 1 hour. Tip: if you increase the max, consider increasing the window too.', 'wallet-ready-gift-cards-for-woocommerce' ),
 			'type'        => 'number',
 			'default'     => 3600,
+			'help_link'   => 'https://youtu.be/pN1p5M0WHgw',
 		),
 		array(
 			'name'        => 'wallregi_rate_apply_query_max',
@@ -375,6 +381,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 			'description' => __( 'Limits how many times a visitor can open a gift card “apply link” (usually from a QR code on the PDF) within the window. This protects against bots repeatedly hitting the link. Example: if max is 20 per hour, the 21st visit will be blocked until later.', 'wallet-ready-gift-cards-for-woocommerce' ),
 			'type'        => 'number',
 			'default'     => 20,
+			'help_link'   => 'https://youtu.be/ckN204IO1gI',
 		),
 		array(
 			'name'        => 'wallregi_rate_apply_query_window',
@@ -385,6 +392,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 			'description' => __( 'The time period used for the QR/link limit above. 3600 seconds = 1 hour.', 'wallet-ready-gift-cards-for-woocommerce' ),
 			'type'        => 'number',
 			'default'     => 3600,
+			'help_link'   => 'https://youtu.be/ckN204IO1gI',
 		),
 		array(
 			'name'        => 'wallregi_rate_giftcard_form_max',
@@ -395,6 +403,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 			'description' => __( 'Limits how many gift card form submissions can be made from the same IP in the window. This helps prevent spammy add-to-cart automation. Example: max 40 per hour means a bot cannot add hundreds of gift cards in minutes.', 'wallet-ready-gift-cards-for-woocommerce' ),
 			'type'        => 'number',
 			'default'     => 40,
+			'help_link'   => 'https://youtu.be/TAL84DOuB_Q',
 		),
 		array(
 			'name'        => 'wallregi_rate_giftcard_form_window',
@@ -405,6 +414,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 			'description' => __( 'The time period used for the gift card form limit above. 3600 seconds = 1 hour.', 'wallet-ready-gift-cards-for-woocommerce' ),
 			'type'        => 'number',
 			'default'     => 3600,
+			'help_link'   => 'https://youtu.be/TAL84DOuB_Q',
 		),
 		array(
 			'name'        => 'wallregi_rate_giftcard_form_email_max',
@@ -415,6 +425,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 			'description' => __( 'Limits how many gift cards can be created to the same recipient email within the window. This helps prevent someone spamming a victim’s inbox. Example: if max is 15 per hour, the 16th gift card to the same email will be blocked.', 'wallet-ready-gift-cards-for-woocommerce' ),
 			'type'        => 'number',
 			'default'     => 15,
+			'help_link'   => 'https://youtu.be/HEXHW8d2g-w',
 		),
 		array(
 			'name'        => 'wallregi_rate_giftcard_form_email_window',
@@ -425,6 +436,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 			'description' => __( 'The time period used for the recipient email limit above. 3600 seconds = 1 hour.', 'wallet-ready-gift-cards-for-woocommerce' ),
 			'type'        => 'number',
 			'default'     => 3600,
+			'help_link'   => 'https://youtu.be/HEXHW8d2g-w',
 		),
 		array(
 			'name'        => 'wallregi_rate_cart_update_max',
@@ -435,6 +447,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 			'description' => __( 'Limits how many times gift card details can be edited in the cart/checkout from the same IP within the window. Also applies a second limit when a recipient email is present (so one email address can’t be updated endlessly). Example: prevents automated scripts from hammering the edit endpoint.', 'wallet-ready-gift-cards-for-woocommerce' ),
 			'type'        => 'number',
 			'default'     => 120,
+			'help_link'   => 'https://youtu.be/pbyM9ifEjng',
 		),
 		array(
 			'name'        => 'wallregi_rate_cart_update_window',
@@ -445,6 +458,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 			'description' => __( 'The time period used for cart edit limits above. 3600 seconds = 1 hour.', 'wallet-ready-gift-cards-for-woocommerce' ),
 			'type'        => 'number',
 			'default'     => 3600,
+			'help_link'   => 'https://youtu.be/pbyM9ifEjng',
 		),
 		array(
 			'name'        => 'wallregi_rate_admin_check_code_max',
@@ -455,6 +469,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 			'description' => __( 'Limits how often an admin user can run the “check if code exists” action (used in manual creation UI). This prevents accidental loops or aggressive scripts in the admin area.', 'wallet-ready-gift-cards-for-woocommerce' ),
 			'type'        => 'number',
 			'default'     => 60,
+			'help_link'   => 'https://youtu.be/3b_XJAoooUY',
 		),
 		array(
 			'name'        => 'wallregi_rate_admin_check_code_window',
@@ -465,6 +480,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 			'description' => __( 'The time period used for the admin “check code” limit above. 300 seconds = 5 minutes.', 'wallet-ready-gift-cards-for-woocommerce' ),
 			'type'        => 'number',
 			'default'     => 300,
+			'help_link'   => 'https://youtu.be/3b_XJAoooUY',
 		),
 		array(
 			'name'        => 'wallregi_rate_admin_manual_save_max',
@@ -475,6 +491,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 			'description' => __( 'Limits how many manual gift cards an admin can create/update in the window. This helps prevent mistakes (e.g. double-clicking or an integration submitting repeatedly). Example: max 30 per 10 minutes.', 'wallet-ready-gift-cards-for-woocommerce' ),
 			'type'        => 'number',
 			'default'     => 30,
+			'help_link'   => 'https://youtu.be/ABQAseiC0po',
 		),
 		array(
 			'name'        => 'wallregi_rate_admin_manual_save_window',
@@ -485,6 +502,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 			'description' => __( 'The time period used for the manual create/update limit above. 600 seconds = 10 minutes.', 'wallet-ready-gift-cards-for-woocommerce' ),
 			'type'        => 'number',
 			'default'     => 600,
+			'help_link'   => 'https://youtu.be/ABQAseiC0po',
 		),
 		array(
 			'name'        => 'wallregi_rate_admin_order_apply_max',
@@ -495,6 +513,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 			'description' => __( 'Limits how often a staff member can apply a gift card when creating or editing an order in wp-admin.', 'wallet-ready-gift-cards-for-woocommerce' ),
 			'type'        => 'number',
 			'default'     => 40,
+			'help_link'   => 'https://youtu.be/vjkYpFcaN5s',
 		),
 		array(
 			'name'        => 'wallregi_rate_admin_order_apply_window',
@@ -505,6 +524,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 			'description' => __( 'The time period used for the admin order gift card apply limit above. 600 seconds = 10 minutes.', 'wallet-ready-gift-cards-for-woocommerce' ),
 			'type'        => 'number',
 			'default'     => 600,
+			'help_link'   => 'https://youtu.be/vjkYpFcaN5s',
 		),
 	);
 
@@ -520,6 +540,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 		'description' => __( 'For stores using the Pro REST API (wc/v3), this limits how many gift card lookups/reads can be made from the same IP in the window. Useful to reduce API abuse if keys are leaked or misused. Example: 120 per hour per IP.', 'wallet-ready-gift-cards-for-woocommerce' ),
 		'type'        => 'number',
 		'default'     => 120,
+		'help_link'   => 'https://youtu.be/TsXDF4wjP8Q',
 	);
 	$extra[] = array(
 		'name'        => 'wallregi_rate_pro_rest_giftcard_window',
@@ -530,6 +551,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 		'description' => __( 'The time period used for the Pro REST limit above. 3600 seconds = 1 hour.', 'wallet-ready-gift-cards-for-woocommerce' ),
 		'type'        => 'number',
 		'default'     => 3600,
+		'help_link'   => 'https://youtu.be/TsXDF4wjP8Q',
 	);
 	$extra[] = array(
 		'name'        => 'wallregi_rate_pro_bulk_validate_max',
@@ -540,6 +562,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 		'description' => __( 'Limits how many times an admin can run “Validate CSV” in the window. This prevents repeated heavy validations (especially on large CSV files).', 'wallet-ready-gift-cards-for-woocommerce' ),
 		'type'        => 'number',
 		'default'     => 30,
+		'help_link'   => 'https://youtu.be/mwqvfEhrDq4',
 	);
 	$extra[] = array(
 		'name'        => 'wallregi_rate_pro_bulk_validate_window',
@@ -550,6 +573,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 		'description' => __( 'The time period used for bulk validate limit above. 600 seconds = 10 minutes.', 'wallet-ready-gift-cards-for-woocommerce' ),
 		'type'        => 'number',
 		'default'     => 600,
+		'help_link'   => 'https://youtu.be/mwqvfEhrDq4',
 	);
 	$extra[] = array(
 		'name'        => 'wallregi_rate_pro_bulk_queue_max',
@@ -560,6 +584,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 		'description' => __( 'Limits how often an admin can click “Start import / Queue import” in the window. This helps prevent duplicate import jobs if someone double-clicks or refreshes.', 'wallet-ready-gift-cards-for-woocommerce' ),
 		'type'        => 'number',
 		'default'     => 15,
+		'help_link'   => 'https://youtu.be/8_nTzofk9UE',
 	);
 	$extra[] = array(
 		'name'        => 'wallregi_rate_pro_bulk_queue_window',
@@ -570,6 +595,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 		'description' => __( 'The time period used for bulk queue limit above. 600 seconds = 10 minutes.', 'wallet-ready-gift-cards-for-woocommerce' ),
 		'type'        => 'number',
 		'default'     => 600,
+		'help_link'   => 'https://youtu.be/8_nTzofk9UE',
 	);
 	$extra[] = array(
 		'name'        => 'wallregi_rate_pro_bulk_status_max',
@@ -580,6 +606,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 		'description' => __( 'While an import is running, the browser checks progress repeatedly. This limit prevents extremely frequent polling (which can slow down your admin). If you see “rate limited” during import, increase this slightly.', 'wallet-ready-gift-cards-for-woocommerce' ),
 		'type'        => 'number',
 		'default'     => 200,
+		'help_link'   => 'https://youtu.be/3Po81IwEd3o',
 	);
 	$extra[] = array(
 		'name'        => 'wallregi_rate_pro_bulk_status_window',
@@ -590,6 +617,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 		'description' => __( 'The time period used for bulk status polling limit above. 300 seconds = 5 minutes.', 'wallet-ready-gift-cards-for-woocommerce' ),
 		'type'        => 'number',
 		'default'     => 300,
+		'help_link'   => 'https://youtu.be/3Po81IwEd3o',
 	);
 	$extra[] = array(
 		'name'        => 'wallregi_rate_pro_upload_ip_max',
@@ -600,6 +628,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 		'description' => __( 'Limits how many image uploads can be attempted from the same IP in the window. This reduces upload abuse and server load. Example: if set to 25 per hour, the 26th upload attempt is blocked.', 'wallet-ready-gift-cards-for-woocommerce' ),
 		'type'        => 'number',
 		'default'     => 25,
+		'help_link'   => 'https://youtu.be/SYv4Ts5o2VU',
 	);
 	$extra[] = array(
 		'name'        => 'wallregi_rate_pro_upload_ip_window',
@@ -610,6 +639,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 		'description' => __( 'The time period used for the buyer upload IP limit above. 3600 seconds = 1 hour.', 'wallet-ready-gift-cards-for-woocommerce' ),
 		'type'        => 'number',
 		'default'     => 3600,
+		'help_link'   => 'https://youtu.be/SYv4Ts5o2VU',
 	);
 	$extra[] = array(
 		'name'        => 'wallregi_rate_pro_upload_uid_max',
@@ -620,6 +650,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 		'description' => __( 'Limits uploads per logged-in customer in the window (in addition to the IP limit). Guests are not counted here. Helpful if many people share an IP (e.g. office/VPN), but you still want to limit each account.', 'wallet-ready-gift-cards-for-woocommerce' ),
 		'type'        => 'number',
 		'default'     => 40,
+		'help_link'   => 'https://youtu.be/3pNgnx1SGIs',
 	);
 	$extra[] = array(
 		'name'        => 'wallregi_rate_pro_upload_uid_window',
@@ -630,6 +661,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 		'description' => __( 'The time period used for the buyer upload user limit above. 3600 seconds = 1 hour.', 'wallet-ready-gift-cards-for-woocommerce' ),
 		'type'        => 'number',
 		'default'     => 3600,
+		'help_link'   => 'https://youtu.be/3pNgnx1SGIs',
 	);
 	$extra[] = array(
 		'name'        => 'wallregi_rate_pro_image_cleanup_max',
@@ -640,6 +672,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 		'description' => __( 'Limits how often an admin can run the “cleanup uploads now” button in the window. This avoids repeated heavy cleanup runs.', 'wallet-ready-gift-cards-for-woocommerce' ),
 		'type'        => 'number',
 		'default'     => 12,
+		'help_link'   => 'https://youtu.be/Fe0Hn7bjZko',
 	);
 	$extra[] = array(
 		'name'        => 'wallregi_rate_pro_image_cleanup_window',
@@ -650,6 +683,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 		'description' => __( 'The time period used for manual cleanup limit above. 600 seconds = 10 minutes.', 'wallet-ready-gift-cards-for-woocommerce' ),
 		'type'        => 'number',
 		'default'     => 600,
+		'help_link'   => 'https://youtu.be/Fe0Hn7bjZko',
 	);
 	$extra[] = array(
 		'name'        => 'wallregi_rate_pro_expiry_unsub_ip_max',
@@ -660,6 +694,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 		'description' => __( 'Limits how many times the public “unsubscribe from reminders” link can be opened from the same IP in the window. This protects the endpoint from being spammed. Example: 60 per hour per IP.', 'wallet-ready-gift-cards-for-woocommerce' ),
 		'type'        => 'number',
 		'default'     => 60,
+		'help_link'   => 'https://youtu.be/ZwoaBYSJdrc',
 	);
 	$extra[] = array(
 		'name'        => 'wallregi_rate_pro_expiry_unsub_ip_window',
@@ -670,6 +705,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 		'description' => __( 'The time period used for the unsubscribe link limit above. 3600 seconds = 1 hour.', 'wallet-ready-gift-cards-for-woocommerce' ),
 		'type'        => 'number',
 		'default'     => 3600,
+		'help_link'   => 'https://youtu.be/ZwoaBYSJdrc',
 	);
 	$extra[] = array(
 		'name'        => 'wallregi_rate_pro_ai_ip_max',
@@ -680,6 +716,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 		'description' => __( 'Limits AI greeting and email copy AJAX requests from the same IP (storefront and admin). Works alongside Pro daily credit limits.', 'wallet-ready-gift-cards-for-woocommerce' ),
 		'type'        => 'number',
 		'default'     => 40,
+		'help_link'   => 'https://youtu.be/gi5hAdR7tLY',
 	);
 	$extra[] = array(
 		'name'        => 'wallregi_rate_pro_ai_ip_window',
@@ -690,6 +727,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 		'description' => __( 'The time period used for the AI IP limit above. 3600 seconds = 1 hour.', 'wallet-ready-gift-cards-for-woocommerce' ),
 		'type'        => 'number',
 		'default'     => 3600,
+		'help_link'   => 'https://youtu.be/gi5hAdR7tLY',
 	);
 	$extra[] = array(
 		'name'        => 'wallregi_rate_pro_ai_admin_uid_max',
@@ -700,6 +738,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 		'description' => __( 'Extra limit for logged-in admins generating email copy in settings. Example: 60 per hour per user.', 'wallet-ready-gift-cards-for-woocommerce' ),
 		'type'        => 'number',
 		'default'     => 60,
+		'help_link'   => 'https://youtu.be/VVCFEQ8JIS8',
 	);
 	$extra[] = array(
 		'name'        => 'wallregi_rate_pro_ai_admin_uid_window',
@@ -710,6 +749,7 @@ function wallregi_security_filter_settings_input_fields( $fields, $data_file ) {
 		'description' => __( 'The time period used for the admin AI user limit above.', 'wallet-ready-gift-cards-for-woocommerce' ),
 		'type'        => 'number',
 		'default'     => 3600,
+		'help_link'   => 'https://youtu.be/VVCFEQ8JIS8',
 	);
 
 	return array_merge( $fields, $extra );

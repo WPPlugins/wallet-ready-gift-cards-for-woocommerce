@@ -127,8 +127,51 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
         /**
          * Enqueue frontend CSS and JS assets
          */
-        public function wallregi_enqueue_assets_for_frontend()
+        /**
+         * Whether this page needs the gift card storefront CSS/JS: product pages, shop and product
+         * category pages (quick view), cart, checkout (incl. order received) and My Account.
+         * Other pages (blog, home, plain pages) skip them. Filter `wallregi_load_frontend_assets`
+         * can turn them on for a custom page.
+         *
+         * @return bool
+         */
+        public function wallregi_frontend_assets_needed()
         {
+            $needed = false;
+            if (function_exists('is_woocommerce')) {
+                $needed = is_woocommerce() || is_cart() || is_checkout() || is_account_page();
+            }
+
+            // A page that shows a product with a shortcode or block ([product_page], Single Product block).
+            if (!$needed && is_singular()) {
+                $wallregi_post = get_post();
+                if ($wallregi_post && !empty($wallregi_post->post_content)) {
+                    $needed = has_shortcode($wallregi_post->post_content, 'product_page')
+                        || has_block('woocommerce/single-product', $wallregi_post)
+                        || has_block('woocommerce/add-to-cart-form', $wallregi_post);
+                }
+            }
+
+            return (bool) apply_filters('wallregi_load_frontend_assets', $needed);
+        }
+
+        /**
+         * Enqueue frontend CSS and JS assets.
+         *
+         * @param bool $force Load even when the page check says no (the gift card form is being shown,
+         *                    e.g. by a page builder). Hooked calls pass the WordPress default ''.
+         */
+        public function wallregi_enqueue_assets_for_frontend($force = false)
+        {
+            static $wallregi_done = false;
+            if ($wallregi_done) {
+                return;
+            }
+            if (true !== $force && !$this->wallregi_frontend_assets_needed()) {
+                return;
+            }
+            $wallregi_done = true;
+
             // Enqueue CSS
             wp_enqueue_style(
                 'wallregi_frontend_style',
@@ -212,7 +255,7 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
             wp_enqueue_script(
                 'wallregi_frontend_edit_cart_script',
                 WALLREGI_PLUGIN_URL . 'frontend/assets/js/frontend-edit-cart.js',
-                ['jquery', 'wp-i18n'],
+                ['jquery', 'wp-i18n', 'wallregi_frontend_script'],
                 $wallregi_frontend_edit_cart_js_ver,
                 true
             );
@@ -228,7 +271,7 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
             wp_enqueue_script(
                 'wallregi_coupon_integration_script',
                 WALLREGI_PLUGIN_URL . 'frontend/assets/js/coupon-integration.js',
-                ['jquery', 'wp-i18n'],
+                ['jquery', 'wp-i18n', 'wallregi_frontend_script'],
                 $wallregi_coupon_js_ver,
                 true
             );
@@ -364,9 +407,9 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
 
             $wallregi_ajax_object = apply_filters('wallregi_frontend_ajax_object', $wallregi_ajax_object, $wallregi_settings);
 
+            // One global for frontend.js, frontend-edit-cart.js and coupon-integration.js: the other two
+            // depend on wallregi_frontend_script, so the object is printed once, before all three.
             wp_localize_script('wallregi_frontend_script', 'wallregi_ajax_object', $wallregi_ajax_object);
-            wp_localize_script('wallregi_frontend_edit_cart_script', 'wallregi_ajax_object', $wallregi_ajax_object);
-            wp_localize_script('wallregi_coupon_integration_script', 'wallregi_ajax_object', $wallregi_ajax_object);
         }
 
         /**
@@ -382,6 +425,8 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
             $template = WALLREGI_PLUGIN_DIR . 'frontend/single-giftcard-content.php';
             if (file_exists($template)) {
                 $rendered = true;
+                // The form can be printed on any page (theme or page builder), so load its CSS/JS here too.
+                $this->wallregi_enqueue_assets_for_frontend(true);
                 include $template;
             }
         }
@@ -472,9 +517,28 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
 
                 $wallregi_settings = wp_parse_args($wallregi_settings, $wallregi_defaults);
 
+                // Physical gift: show the gift details only (no recipient email: it ships). The edit button below
+                // still follows the "Allow editing in cart / at checkout" settings.
+                $wallregi_is_physical_line = function_exists('wallregi_cart_item_is_physical_gift') && wallregi_cart_item_is_physical_gift($cart_item);
+                if ($wallregi_is_physical_line) {
+                    if ('' !== trim((string) ($giftcard['receiver_message'] ?? ''))) {
+                        $item_data[] = array(
+                            'name'    => __('Greeting/Message', 'wallet-ready-gift-cards-for-woocommerce'),
+                            'value'   => $giftcard['receiver_message'],
+                            'display' => nl2br(esc_html((string) $giftcard['receiver_message'])),
+                        );
+                    }
+                    if ((!function_exists('wallregi_get_sender_name_source') || 'none' !== wallregi_get_sender_name_source()) && '' !== trim((string) ($giftcard['sender_name'] ?? ''))) {
+                        $item_data[] = array('name' => __('Sender Name', 'wallet-ready-gift-cards-for-woocommerce'), 'value' => function_exists('wallregi_get_sender_name_cart_display') ? wallregi_get_sender_name_cart_display($giftcard['sender_name']) : $giftcard['sender_name']);
+                    }
+                    $item_data = apply_filters('wallregi_physical_gift_cart_item_rows', $item_data, $giftcard, $cart_item);
+                }
+
                 // Gift card fields
                 $checkout_rcv = isset($giftcard['checkout_receiver_source']) ? $giftcard['checkout_receiver_source'] : '';
-                if (in_array($checkout_rcv, array('billing', 'shipping'), true)) {
+                if ($wallregi_is_physical_line) {
+                    // Rows already added above.
+                } elseif (in_array($checkout_rcv, array('billing', 'shipping'), true)) {
                     $addr_label = ('billing' === $checkout_rcv)
                         ? __('billing address', 'wallet-ready-gift-cards-for-woocommerce')
                         : __('shipping address', 'wallet-ready-gift-cards-for-woocommerce');
@@ -787,7 +851,7 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                             <div class="wallregi_modal_form_contents">
                                 <p class="woocommerce-info wallregi_edit_checkout_receiver_notice" style="display:none;" aria-live="polite"></p>
                                 <div class="wallregi_edit_checkout_receiver_hidden_fields">
-                                <div class="wallregi_modal_form_group">
+                                <div class="wallregi_modal_form_group wallregi_edit_recipient_fields">
                                     <div class="wallregi_form_item">
                                         <label for="edit_receiver_name"><?php echo esc_html($wallregi_settings['name_label']); ?><span class="wallregi_field_required_mark">*</span></label>
                                         <input type="text" id="edit_receiver_name" name="receiver_name" class="wallregi_edit_input" required>
@@ -825,12 +889,14 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                                         <input type="text" id="edit_sender_name" name="sender_name" class="wallregi_edit_input">
                                     </div>
                                     <?php endif; ?>
-                                    <div class="wallregi_form_item">
+                                    <div class="wallregi_form_item wallregi_edit_schedule_item">
                                         <label for="edit_email_schedule"><?php echo esc_html($wallregi_settings['datepicker_label']); ?></label>
                                         <input type="text" id="edit_email_schedule" name="email_schedule" class="wallregi_edit_input wallregi_datetime_picker wallregi_datetime__field">
                                     </div>
                                 </div>
                                 </div>
+                                <?php // Physical gift options (delivery date, greeting card, wrapping, extras), filled by an extension such as Pro. ?>
+                                <div class="wallregi_edit_physical_fields" style="display:none;"></div>
 
                             </div>
                             <div class="wallregi_form_button_items">
@@ -889,6 +955,23 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
 
             if (isset($cart[$cart_item_key]['giftcard_data'])) {
                 $giftcard_data = $cart[$cart_item_key]['giftcard_data'];
+
+                // A physical gift has no recipient email, phone or send time; its options are checked by the extension.
+                if (function_exists('wallregi_cart_item_is_physical_gift') && wallregi_cart_item_is_physical_gift($cart[$cart_item_key])) {
+                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each field is sanitized in wallregi_update_physical_gift_cart_data().
+                    $wallregi_physical_post = wp_unslash($_POST);
+                    $wallregi_physical_result = wallregi_update_physical_gift_cart_data($cart[$cart_item_key], is_array($wallregi_physical_post) ? $wallregi_physical_post : array());
+                    if (is_wp_error($wallregi_physical_result)) {
+                        wp_send_json_error(['message' => $wallregi_physical_result->get_error_message()]);
+                    }
+                    $cart[$cart_item_key]['giftcard_data'] = $wallregi_physical_result;
+                    WC()->cart->cart_contents[$cart_item_key] = $cart[$cart_item_key];
+                    wallregi_apply_giftcard_prices_to_cart(WC()->cart);
+                    WC()->cart->set_session();
+                    WC()->cart->calculate_totals();
+                    do_action('wallregi_after_giftcard_cart_item_updated', $cart_item_key, $wallregi_physical_result, 'ajax');
+                    wp_send_json_success(['message' => __('Gift card updated', 'wallet-ready-gift-cards-for-woocommerce')]);
+                }
 
                 // Define allowed editable fields.
                 $wallregi_fields = [
@@ -1063,6 +1146,35 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                 $giftcard_image = esc_url_raw($giftcard['giftcardImage'] ?? '');
                 $giftcard_heading = sanitize_text_field($giftcard['giftcardHeading'] ?? '');
                 $giftcard_short_desc = sanitize_text_field($giftcard['giftcardShortDesc'] ?? '');
+
+                // Physical gift (option added by an extension such as Pro): it ships, so there is no recipient
+                // email, phone or send time, and no gift card code later. The extension checks its own options.
+                if (function_exists('wallregi_product_is_physical_gift') && wallregi_product_is_physical_gift($product_id)) {
+                    $physical_giftcard_data = $this->wallregi_prepare_physical_gift_cart_data(
+                        $giftcard,
+                        array(
+                            'product_id'          => $product_id,
+                            'giftcard_price'      => $giftcard_price,
+                            'sender_name'         => $sender_name,
+                            'sender_required'     => $sender_name_required,
+                            'receiver_message'    => $receiver_message,
+                            'giftcard_image'      => $giftcard_image,
+                            'giftcard_heading'    => $giftcard_heading,
+                            'giftcard_short_desc' => $giftcard_short_desc,
+                        )
+                    );
+                    if (is_wp_error($physical_giftcard_data)) {
+                        wp_send_json_error(array('message' => $physical_giftcard_data->get_error_message()));
+                    }
+
+                    $cart_item_key = WC()->cart->add_to_cart($product_id, 1, 0, [], ['giftcard_data' => $physical_giftcard_data]);
+                    if (!$cart_item_key) {
+                        wp_send_json_error(array('message' => $this->wallregi_add_to_cart_error_message()));
+                    }
+                    do_action('wallregi_after_giftcard_added_to_cart', $cart_item_key, $physical_giftcard_data, 'ajax_form');
+                    $processed_giftcards[] = $physical_giftcard_data;
+                    continue;
+                }
                 $checkout_receiver_req = isset($giftcard['checkoutReceiverSource']) ? sanitize_text_field($giftcard['checkoutReceiverSource']) : '';
                 $checkout_receiver_req = strtolower(trim($checkout_receiver_req));
                 $delivery_channel = function_exists('wallregi_sanitize_delivery_channel')
@@ -1150,21 +1262,7 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                     do_action('wallregi_after_giftcard_added_to_cart', $cart_item_key, $giftcard_data, 'ajax_form');
                     $processed_giftcards[] = $giftcard_data;
                 } else {
-                    $detail = __('Failed to add one of the Gift Cards to the cart.', 'wallet-ready-gift-cards-for-woocommerce');
-                    $wc_errors = function_exists('wc_get_notices') ? wc_get_notices('error') : array();
-                    if (!empty($wc_errors) && is_array($wc_errors)) {
-                        $parts = array();
-                        foreach ($wc_errors as $notice_row) {
-                            if (is_array($notice_row) && !empty($notice_row['notice'])) {
-                                $parts[] = wp_strip_all_tags(wc_kses_notice((string) $notice_row['notice']));
-                            }
-                        }
-                        if ($parts) {
-                            $detail .= ' ' . implode(' ', array_filter($parts));
-                        }
-                        wc_clear_notices();
-                    }
-                    wp_send_json_error(array('message' => $detail));
+                    wp_send_json_error(array('message' => $this->wallregi_add_to_cart_error_message()));
                 }
             }
 
@@ -1184,6 +1282,137 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                 'giftcards' => $processed_giftcards,
                 'redirect' => wc_get_cart_url(),
             ]);
+        }
+
+        /**
+         * Message for a gift card line that WooCommerce refused to add, with WooCommerce's own reason.
+         *
+         * @return string
+         */
+        private function wallregi_add_to_cart_error_message()
+        {
+            $detail = __('Failed to add one of the Gift Cards to the cart.', 'wallet-ready-gift-cards-for-woocommerce');
+            $wc_errors = function_exists('wc_get_notices') ? wc_get_notices('error') : array();
+            if (!empty($wc_errors) && is_array($wc_errors)) {
+                $parts = array();
+                foreach ($wc_errors as $notice_row) {
+                    if (is_array($notice_row) && !empty($notice_row['notice'])) {
+                        $parts[] = wp_strip_all_tags(wc_kses_notice((string) $notice_row['notice']));
+                    }
+                }
+                if ($parts) {
+                    $detail .= ' ' . implode(' ', array_filter($parts));
+                }
+                wc_clear_notices();
+            }
+            return $detail;
+        }
+
+        /**
+         * Check a physical gift entry from the product form and build its cart data.
+         *
+         * Only the sender name, message and amount are read here; the extension that offers physical gifts
+         * validates its own options (filter `wallregi_validate_physical_gift_entry`) and adds them to the cart
+         * data (filter `wallregi_physical_gift_cart_item_data`). Prices are always re-checked on the server.
+         *
+         * @param array $raw    The form entry as sent by the browser.
+         * @param array $fields Sanitized fields.
+         * @return array|WP_Error Cart data, or error.
+         */
+        private function wallregi_prepare_physical_gift_cart_data($raw, $fields)
+        {
+            if (!wallregi_physical_gifts_enabled()) {
+                return new WP_Error('wallregi_physical_unavailable', __('This gift is not available right now.', 'wallet-ready-gift-cards-for-woocommerce'));
+            }
+
+            $product_id = (int) $fields['product_id'];
+            if ($product_id <= 0 || (float) $fields['giftcard_price'] <= 0 || (!empty($fields['sender_required']) && '' === trim((string) $fields['sender_name']))) {
+                return new WP_Error('wallregi_physical_invalid', __('Missing or invalid gift card fields.', 'wallet-ready-gift-cards-for-woocommerce'));
+            }
+
+            $amount = wallregi_validate_giftcard_purchase_amount($product_id, $fields['giftcard_price']);
+            if (is_wp_error($amount)) {
+                return $amount;
+            }
+
+            $entry = array(
+                'product_id'       => $product_id,
+                'giftcard_price'   => $amount,
+                'sender_name'      => (string) $fields['sender_name'],
+                'receiver_message' => (string) $fields['receiver_message'],
+            );
+            $check = apply_filters('wallregi_validate_physical_gift_entry', null, $entry, is_array($raw) ? $raw : array());
+            if (is_wp_error($check)) {
+                return $check;
+            }
+
+            $giftcard_data = array(
+                'is_physical'         => true,
+                'receiver_name'       => '',
+                'receiver_email'      => '',
+                'receiver_message'    => (string) $fields['receiver_message'],
+                'sender_name'         => (string) $fields['sender_name'],
+                'email_schedule'      => '',
+                'product_id'          => $product_id,
+                'giftcard_price'      => $amount,
+                'giftcard_image'      => (string) $fields['giftcard_image'],
+                'giftcard_heading'    => (string) $fields['giftcard_heading'],
+                'giftcard_short_desc' => (string) $fields['giftcard_short_desc'],
+                'delivery_channel'    => defined('WALLREGI_DELIVERY_CHANNEL_NONE') ? WALLREGI_DELIVERY_CHANNEL_NONE : 'none',
+                'receiver_phone'      => '',
+            );
+
+            $giftcard_data = apply_filters('wallregi_physical_gift_cart_item_data', $giftcard_data, is_array($raw) ? $raw : array());
+            if (!is_array($giftcard_data)) {
+                return new WP_Error('wallregi_physical_invalid', __('Missing or invalid gift card fields.', 'wallet-ready-gift-cards-for-woocommerce'));
+            }
+            $giftcard_data['is_physical'] = true;
+
+            return $giftcard_data;
+        }
+
+        /**
+         * Save a physical gift line: no gift card code, only the gift details for the store to pack and ship.
+         *
+         * @param WC_Order_Item_Product $item          Order line.
+         * @param array                 $giftcard_data Cart gift data.
+         * @param WC_Order              $order         Order.
+         */
+        private function wallregi_add_physical_gift_order_item_meta($item, $giftcard_data, $order)
+        {
+            $sender_name = (string) ($giftcard_data['sender_name'] ?? '');
+            if (function_exists('wallregi_resolve_order_giftcard_sender_name')) {
+                $sender_name = (string) wallregi_resolve_order_giftcard_sender_name($sender_name, $order);
+            }
+            $giftcard_data['sender_name'] = $sender_name;
+
+            $summary = array();
+            if ('' !== trim($sender_name) && (!function_exists('wallregi_get_sender_name_source') || 'none' !== wallregi_get_sender_name_source())) {
+                $summary[] = array(
+                    'key'   => 'sender_name',
+                    'label' => __('Sender Name', 'wallet-ready-gift-cards-for-woocommerce'),
+                    'value' => $sender_name,
+                );
+            }
+            if ('' !== trim((string) ($giftcard_data['receiver_message'] ?? ''))) {
+                $summary[] = array(
+                    'key'   => 'message',
+                    'label' => __('Greeting/Message', 'wallet-ready-gift-cards-for-woocommerce'),
+                    'value' => (string) $giftcard_data['receiver_message'],
+                );
+            }
+
+            /**
+             * Rows shown on the order line (admin, emails, thank-you page). Each row: key, label, value.
+             */
+            $summary = apply_filters('wallregi_physical_gift_order_summary', $summary, $giftcard_data, $item, $order);
+            $summary = array_values(array_filter((array) $summary, 'is_array'));
+
+            $item->add_meta_data(WALLREGI_PHYSICAL_META, 'yes', true);
+            $item->add_meta_data('_wallregi_physical_data', $giftcard_data, true);
+            $item->add_meta_data('_wallregi_physical_summary', $summary, true);
+
+            do_action('wallregi_physical_gift_order_item_meta', $item, $giftcard_data, $order);
         }
 
         /**
@@ -1216,7 +1445,7 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                 if (is_wp_error(wallregi_validate_giftcard_purchase_amount($cart_item['data'], $cart_item['giftcard_data']['giftcard_price']))) {
                     continue;
                 }
-                $cart_item['data']->set_price((float) $cart_item['giftcard_data']['giftcard_price']);
+                $cart_item['data']->set_price(wallregi_giftcard_cart_line_price($cart_item));
                 $cart_contents[$wallregi_key] = $cart_item;
             }
 
@@ -1235,6 +1464,11 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                 if (!empty($product_id)) {
                     $product = wc_get_product($product_id);
                     if (!$product instanceof WC_Product || $product->get_type() !== 'wxgiftcard') {
+                        return;
+                    }
+
+                    if (!empty($giftcard_data['is_physical'])) {
+                        $this->wallregi_add_physical_gift_order_item_meta($item, $giftcard_data, $order);
                         return;
                     }
 
@@ -1487,6 +1721,10 @@ if (!class_exists('WALLREGI_Gift_Card_Frontend')) {
                     $product = wc_get_product($product_id);
                     if (!$product || $product->get_type() !== 'wxgiftcard') {
                         continue;  // Only process if product type is 'wxgiftcard'
+                    }
+
+                    if (function_exists('wallregi_order_item_is_physical_gift') && wallregi_order_item_is_physical_gift($item)) {
+                        continue;  // Physical gift: it ships, no gift card code.
                     }
 
                     $giftcard_coupon_number = $item->get_meta('giftcard_coupon_number', true);
@@ -1935,8 +2173,22 @@ function wallregi_apply_giftcard_prices_to_cart($cart = null)
             continue; // Never reprice non-gift-card products or disallowed amounts.
         }
 
-        $cart_item['data']->set_price((float) $cart_item['giftcard_data']['giftcard_price']);
+        $cart_item['data']->set_price(wallregi_giftcard_cart_line_price($cart_item));
     }
+}
+
+/**
+ * Price of one gift card cart line: the gift card amount, plus anything an extension adds
+ * (for example the options of a physical gift). Extensions must work the extra out on the server.
+ *
+ * @param array $cart_item WooCommerce cart line with giftcard_data.
+ * @return float
+ */
+function wallregi_giftcard_cart_line_price($cart_item)
+{
+    $amount = (float) $cart_item['giftcard_data']['giftcard_price'];
+    $price  = apply_filters('wallregi_giftcard_cart_line_price', $amount, $cart_item);
+    return is_numeric($price) && (float) $price >= 0 ? (float) $price : $amount;
 }
 
 /**

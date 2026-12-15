@@ -61,6 +61,7 @@ return [
             'description' => __('Show the "Have a gift card code?" field on the cart page so customers can apply a gift card.', 'wallet-ready-gift-cards-for-woocommerce'),
             'type'        => 'checkbox',
             'default'     => 'yes',
+            'help_link'   => 'https://youtu.be/h--Ow3BcXNA',
         ],
         [
             'name'        => 'wallregi_giftcard_apply_field_checkout',
@@ -71,6 +72,7 @@ return [
             'description' => __('Show the "Have a gift card code?" field on the checkout page so customers can apply a gift card.', 'wallet-ready-gift-cards-for-woocommerce'),
             'type'        => 'checkbox',
             'default'     => 'yes',
+            'help_link'   => 'https://youtu.be/Am8CAA4LFiY',
         ],
 
         // --- Gift Card Preview: Logo Option ---
@@ -83,6 +85,7 @@ return [
             'description' => __( 'When enabled, the site logo appears inside the gift card frame (before the card image). You can set its alignment and upload a custom logo below.', 'wallet-ready-gift-cards-for-woocommerce' ),
             'type'        => 'checkbox',
             'default'     => 'no',
+            'help_link'   => 'https://youtu.be/ffaDY32Z5_g',
         ],
         [
             'name'        => 'wallregi_card_logo_position',
@@ -99,6 +102,7 @@ return [
                 'center' => __( 'Center', 'wallet-ready-gift-cards-for-woocommerce' ),
                 'right'  => __( 'Right',  'wallet-ready-gift-cards-for-woocommerce' ),
             ],
+            'help_link'   => 'https://youtu.be/Bc4e5gt0L3o',
         ],
         [
             'name'        => 'wallregi_card_custom_logo',
@@ -110,6 +114,7 @@ return [
             'type'        => 'image_upload',
             'default'     => '',
             'depends_on'  => 'wallregi_show_card_logo',
+            'help_link'   => 'https://youtu.be/Mm2G_n9BNLs',
         ],
 
         // --- Gift Card Preview: Date Option ---
@@ -122,6 +127,7 @@ return [
             'description' => __( 'When enabled, today\'s date is displayed inside the card body, before the title (e.g. "Date: dd-mm-yyyy").', 'wallet-ready-gift-cards-for-woocommerce' ),
             'type'        => 'checkbox',
             'default'     => 'no',
+            'help_link'   => 'https://youtu.be/eNrnD5hVVfU',
         ],
         [
             'name'        => 'wallregi_card_date_position',
@@ -138,6 +144,7 @@ return [
                 'center' => __( 'Center', 'wallet-ready-gift-cards-for-woocommerce' ),
                 'right'  => __( 'Right',  'wallet-ready-gift-cards-for-woocommerce' ),
             ],
+            'help_link'   => 'https://youtu.be/TSE5rohNTQk',
         ],
         [
             'name'        => 'wallregi_card_date_label',
@@ -149,6 +156,7 @@ return [
             'type'        => 'text',
             'default'     => 'Date:',
             'depends_on'  => 'wallregi_show_card_date',
+            'help_link'   => 'https://youtu.be/BC4Oil-vQis',
         ],
 
         // Text fields
@@ -254,6 +262,7 @@ return [
                 'full' => __( 'Full card value (default)', 'wallet-ready-gift-cards-for-woocommerce' ),
                 'paid' => __( 'Amount paid', 'wallet-ready-gift-cards-for-woocommerce' ),
             ],
+            'help_link'   => 'https://youtu.be/7wMtJd6e9cY',
         ],
         [
             'name'        => 'wallregi_failed_order_release_hours',
@@ -264,6 +273,7 @@ return [
             'description' => __( 'When a payment fails, the gift card amount stays reserved so the customer can retry. If the order is still unpaid after this many hours, it is cancelled and the amount goes back to the card. 0 = cancel and give it back immediately.', 'wallet-ready-gift-cards-for-woocommerce' ),
             'type'        => 'number',
             'default'     => 24,
+            'help_link'   => 'https://youtu.be/atz867U_Jqg',
         ],
         [
             'name'        => 'wallregi_max_giftcard_qty',
@@ -2364,6 +2374,7 @@ return [
             'checkout'    => __( 'Checkout', 'wallet-ready-gift-cards-for-woocommerce' ),
             'cart'        => __( 'Cart', 'wallet-ready-gift-cards-for-woocommerce' ),
             ],
+            'help_link'   => 'https://youtu.be/UBVovsHIeCQ',
         ],
         [
             'name'        => 'wallregi_pdf_scannable_code_type',
@@ -2384,6 +2395,7 @@ return [
                 ],
                 function_exists( 'wallregi_pdf_pass_link_code_type_choices' ) ? wallregi_pdf_pass_link_code_type_choices() : []
             ),
+            'help_link'   => 'https://youtu.be/sVt-b6nXobI',
         ],
         [
             'name'        => 'wallregi_pdf_barcode_symbology',
@@ -2403,6 +2415,7 @@ return [
                 'I25'     => __( 'Interleaved 2 of 5', 'wallet-ready-gift-cards-for-woocommerce' ),
                 'CODABAR' => 'Codabar',
             ],
+            'help_link'   => 'https://youtu.be/IlFZP9fRcgg',
         ],
         [
             'name'        => 'wallregi_pdf_show_placeholder_scannable_product',
@@ -2417,6 +2430,7 @@ return [
                 'no'  => __( 'No', 'wallet-ready-gift-cards-for-woocommerce' ),
                 'yes' => __( 'Yes', 'wallet-ready-gift-cards-for-woocommerce' ),
             ],
+            'help_link'   => 'https://youtu.be/b0WFPDDv-PY',
         ],
 
     ],

@@ -168,7 +168,7 @@ $wallregi_giftcard_fields = [
         'label' => __('PDF Thumbnail', 'wallet-ready-gift-cards-for-woocommerce'),
         'type'  => 'hidden',
         'value' => $wallregi_gift_card['giftcard_image'] ?? '',
-        'desc'  => __('Choose the preferred date to send the gift card email to the recipient.', 'wallet-ready-gift-cards-for-woocommerce'),
+        'desc'  => __('Image shown on the gift card PDF.', 'wallet-ready-gift-cards-for-woocommerce'),
         'class' => 'wallregi_input wallregi_pdf_thumbnail',
     ],
     'wallregi_preferred_date_time' => [
@@ -188,6 +188,47 @@ $wallregi_giftcard_fields = [
         'class' => 'wallregi_input wallregi_send_email',
     ],
 ];
+
+// Edit screen only: let staff cancel a card (for example one spent in a physical shop) without deleting it.
+// Used and Expired follow the balance and expiry date, so the choice here is only Active or Cancelled.
+if (!empty($wallregi_gift_card['id'])) {
+    // phpcs:ignore
+    $wallregi_status_labels = [
+        'active'    => __('Active', 'wallet-ready-gift-cards-for-woocommerce'),
+        'used'      => __('Used', 'wallet-ready-gift-cards-for-woocommerce'),
+        'expired'   => __('Expired', 'wallet-ready-gift-cards-for-woocommerce'),
+        'cancelled' => __('Cancelled', 'wallet-ready-gift-cards-for-woocommerce'),
+    ];
+    // phpcs:ignore
+    $wallregi_saved_status = !empty($wallregi_gift_card['status']) ? (string) $wallregi_gift_card['status'] : 'active';
+    // phpcs:ignore
+    $wallregi_status_field = [
+        'wallregi_giftcard_status' => [
+            'label'   => __('Status', 'wallet-ready-gift-cards-for-woocommerce'),
+            'type'    => 'select',
+            'value'   => 'cancelled' === $wallregi_saved_status ? 'cancelled' : 'active',
+            'options' => [
+                'active'    => __('Active: can be redeemed', 'wallet-ready-gift-cards-for-woocommerce'),
+                'cancelled' => __('Cancelled: cannot be redeemed', 'wallet-ready-gift-cards-for-woocommerce'),
+            ],
+            'desc'    => sprintf(
+                /* translators: %s: current gift card status, such as Used */
+                __('Current status: %s. Choose Cancelled to stop this card from being used, without deleting it. A card with a balance of 0 is marked Used, and a card past its expiry date is marked Expired, automatically.', 'wallet-ready-gift-cards-for-woocommerce'),
+                $wallregi_status_labels[$wallregi_saved_status] ?? $wallregi_saved_status
+            ),
+            'class'   => 'wallregi_input wallregi_giftcard_status',
+        ],
+    ];
+    // phpcs:ignore
+    $wallregi_status_position = array_search('wallregi_giftcard_expiry_date', array_keys($wallregi_giftcard_fields), true);
+    if (false === $wallregi_status_position) {
+        $wallregi_giftcard_fields = array_merge($wallregi_giftcard_fields, $wallregi_status_field);
+    } else {
+        $wallregi_giftcard_fields = array_slice($wallregi_giftcard_fields, 0, $wallregi_status_position + 1, true)
+            + $wallregi_status_field
+            + array_slice($wallregi_giftcard_fields, $wallregi_status_position + 1, null, true);
+    }
+}
 
 
 

@@ -268,6 +268,11 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
 
             wp_nonce_field('save_giftcard_expiry_date', 'wallregi_expiry_date_nonce');
 
+            // "Custom" is a choice in the same list. It turns on the custom expiry (period or fixed date) below;
+            // the four preset periods hide it. Saved as before: _wallregi_enable_custom_expiry_date = yes/no.
+            $wallregi_is_custom_expiry = ('yes' === $enable_custom_expiry_date);
+            $wallregi_expiry_mode      = !empty($manual_expiry_date) ? 'date' : 'period';
+
             woocommerce_wp_select(array(
                 'id' => 'wallregi_expiry_date',
                 'label' => __('Gift Card Expiry Date', 'wallet-ready-gift-cards-for-woocommerce'),
@@ -275,70 +280,64 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                     '1 month' => __('1 Month', 'wallet-ready-gift-cards-for-woocommerce'),
                     '3 months' => __('3 Months', 'wallet-ready-gift-cards-for-woocommerce'),
                     '6 months' => __('6 Months', 'wallet-ready-gift-cards-for-woocommerce'),
-                    '1 year' => __('1 Year', 'wallet-ready-gift-cards-for-woocommerce')
+                    '1 year' => __('1 Year', 'wallet-ready-gift-cards-for-woocommerce'),
+                    'custom' => __('Custom expiry date', 'wallet-ready-gift-cards-for-woocommerce'),
                 ),
-                'value' => $selected_expiry
-            ));
-
-            // Enable Custom Expiry Date checkbox
-            woocommerce_wp_checkbox(array(
-                'id' => 'wallregi_enable_custom_expiry_date',
-                'label' => __('Enable Custom Expiry Date', 'wallet-ready-gift-cards-for-woocommerce'),
-                'value' => $enable_custom_expiry_date === 'yes' ? 'yes' : 'no',
+                'value' => $wallregi_is_custom_expiry ? 'custom' : $selected_expiry
             ));
 
             ?>
-                    <div class="wallregi_expiry_date_wrapper">
-                        <div class="wallregi_flexbox_top">
-                            <div class="row_label_item">
-                                <label for="wallregi_expiry_duration"><?php esc_html_e('Custom Expiry Date Options', 'wallet-ready-gift-cards-for-woocommerce'); ?></label> 
-                            </div>
-                            <div class="wallregi_flexbox_contents">
+                    <div class="wallregi_expiry_date_wrapper"<?php echo $wallregi_is_custom_expiry ? '' : ' style="display:none;"'; ?>>
+                        <p class="form-field wallregi_custom_expiry_mode_field">
+                            <label><?php esc_html_e('Custom expiry', 'wallet-ready-gift-cards-for-woocommerce'); ?></label>
+                            <span class="wallregi_expiry_modes">
+                                <label class="wallregi_expiry_mode">
+                                    <input type="radio" name="wallregi_custom_expiry_mode" value="period" <?php checked('period', $wallregi_expiry_mode); ?> />
+                                    <?php esc_html_e('After a period', 'wallet-ready-gift-cards-for-woocommerce'); ?>
+                                </label>
+                                <label class="wallregi_expiry_mode">
+                                    <input type="radio" name="wallregi_custom_expiry_mode" value="date" <?php checked('date', $wallregi_expiry_mode); ?> />
+                                    <?php esc_html_e('On a fixed date', 'wallet-ready-gift-cards-for-woocommerce'); ?>
+                                </label>
+                            </span>
+                        </p>
+
+                        <p class="form-field wallregi_expiry_mode_panel wallregi_expiry_period_field" data-mode="period"<?php echo 'period' === $wallregi_expiry_mode ? '' : ' style="display:none;"'; ?>>
+                            <label for="wallregi_expiry_value"><?php esc_html_e('Expires after', 'wallet-ready-gift-cards-for-woocommerce'); ?></label>
+                            <span class="wallregi_expiry_control">
+                            <input type="number" class="short" min="1" step="1" name="wallregi_expiry_value" id="wallregi_expiry_value" value="<?php echo esc_attr($expiry_value); ?>" placeholder="12" />
+                            <select name="wallregi_expiry_duration" id="wallregi_expiry_duration">
                                 <?php
+                                foreach (array(
+                                    'days'   => __('Days', 'wallet-ready-gift-cards-for-woocommerce'),
+                                    'weeks'  => __('Weeks', 'wallet-ready-gift-cards-for-woocommerce'),
+                                    'months' => __('Months', 'wallet-ready-gift-cards-for-woocommerce'),
+                                    'years'  => __('Years', 'wallet-ready-gift-cards-for-woocommerce'),
+                                ) as $wallregi_unit => $wallregi_unit_label) :
+                                    ?>
+                                    <option value="<?php echo esc_attr($wallregi_unit); ?>" <?php selected($wallregi_unit, $expiry_duration ? $expiry_duration : 'months'); ?>><?php echo esc_html($wallregi_unit_label); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <span class="description"><?php esc_html_e('Counted from the day the gift card is bought.', 'wallet-ready-gift-cards-for-woocommerce'); ?></span>
+                            </span>
+                        </p>
 
-                                // Expiry Value (number)
-                                woocommerce_wp_text_input(array(
-                                    'id' => 'wallregi_expiry_value',
-                                    'label' => __('Expiry Value', 'wallet-ready-gift-cards-for-woocommerce'),
-                                    'type' => 'number',
-                                    'value' => $expiry_value,
-                                    'custom_attributes' => array('min' => '1'),
-                                ));
-
-                                // Expiry Duration (select)
-                                woocommerce_wp_select(array(
-                                    'id' => 'wallregi_expiry_duration',
-                                    'label' => __('Expiry Duration', 'wallet-ready-gift-cards-for-woocommerce'),
-                                    'value' => $expiry_duration,
-                                    'options' => array(
-                                        'days' => __('Days', 'wallet-ready-gift-cards-for-woocommerce'),
-                                        'weeks' => __('Weeks', 'wallet-ready-gift-cards-for-woocommerce'),
-                                        'months' => __('Months', 'wallet-ready-gift-cards-for-woocommerce'),
-                                        'years' => __('Years', 'wallet-ready-gift-cards-for-woocommerce'),
-                                    ),
-                                ));
-
-                                ?>
-                            </div>
-                        </div>
-                        <div class="wallregi_seperator"><span> -- <?php esc_html_e('OR', 'wallet-ready-gift-cards-for-woocommerce'); ?> -- </span></div>
-
-                        <p class="form-field wallregi_manual_expiry_date_field">
+                        <p class="form-field wallregi_expiry_mode_panel wallregi_manual_expiry_date_field" data-mode="date"<?php echo 'date' === $wallregi_expiry_mode ? '' : ' style="display:none;"'; ?>>
                             <label for="wallregi_manual_expiry_date"><?php esc_html_e('Manual Expiry Date', 'wallet-ready-gift-cards-for-woocommerce'); ?></label>
+                            <span class="wallregi_expiry_control">
                             <input type="date"
                                 class="short"
                                 name="wallregi_manual_expiry_date"
                                 id="wallregi_manual_expiry_date"
                                 value="<?php echo esc_attr($manual_expiry_date); ?>"
                                 min="<?php echo esc_attr($today); ?>"
-                                         
                                 />
-
-                            <button type="button" class="button" id="clear_manual_expiry_date" style="margin-left:10px;">
+                            <button type="button" class="button" id="clear_manual_expiry_date">
                                 <?php esc_html_e('Clear', 'wallet-ready-gift-cards-for-woocommerce'); ?>
                             </button>
+                            <span class="description"><?php esc_html_e('Every gift card from this product expires on this date.', 'wallet-ready-gift-cards-for-woocommerce'); ?></span>
+                            </span>
                         </p>
-
                     </div>
 
                 <?php
@@ -751,7 +750,8 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                 return;
             }
 
-            $product->set_virtual(true);
+            // A physical gift (option added by an extension such as Pro) ships, so it is not virtual.
+            $product->set_virtual(!(function_exists('wallregi_product_is_physical_gift') && wallregi_product_is_physical_gift($product)));
         }
 
         /**
@@ -781,7 +781,8 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                 }
             }
 
-            update_post_meta($post_id, '_virtual', 'yes');
+            // A physical gift (option added by an extension such as Pro) ships, so it is not virtual.
+            update_post_meta($post_id, '_virtual', (function_exists('wallregi_product_is_physical_gift') && wallregi_product_is_physical_gift($post_id)) ? 'no' : 'yes');
         }
 
         public function wallregi_save_giftcard_settings_data($post_id)
@@ -855,34 +856,36 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                 update_post_meta($post_id, '_wallregi_enable_manual_price', 'no');
             }
 
-            // Save expiry date options
-            if (isset($_POST['wallregi_expiry_date'])) {
-                update_post_meta($post_id, '_wallregi_expiry_date', sanitize_text_field(wp_unslash($_POST['wallregi_expiry_date'])));
+            // Save expiry date options. "custom" is not a period: it turns on the custom expiry and keeps the
+            // saved preset period as it was (used as the fallback). The old checkbox is still accepted.
+            $wallregi_posted_expiry = isset($_POST['wallregi_expiry_date']) ? sanitize_text_field(wp_unslash($_POST['wallregi_expiry_date'])) : '';
+            $wallregi_custom_expiry = ('custom' === $wallregi_posted_expiry) || isset($_POST['wallregi_enable_custom_expiry_date']);
+            if ('' !== $wallregi_posted_expiry && 'custom' !== $wallregi_posted_expiry) {
+                update_post_meta($post_id, '_wallregi_expiry_date', $wallregi_posted_expiry);
             }
+            update_post_meta($post_id, '_wallregi_enable_custom_expiry_date', $wallregi_custom_expiry ? 'yes' : 'no');
 
-            // Save custom expiry date checkbox
-            if (isset($_POST['wallregi_enable_custom_expiry_date'])) {
-                update_post_meta($post_id, '_wallregi_enable_custom_expiry_date', 'yes');
-            } else {
-                update_post_meta($post_id, '_wallregi_enable_custom_expiry_date', 'no');
-            }
+            // Custom expiry is either a period or a fixed date: clear the one that is not used.
+            $wallregi_expiry_mode = isset($_POST['wallregi_custom_expiry_mode']) ? sanitize_key(wp_unslash($_POST['wallregi_custom_expiry_mode'])) : '';
+            $wallregi_keep_manual = !($wallregi_custom_expiry && 'period' === $wallregi_expiry_mode);
+            $wallregi_keep_period = !($wallregi_custom_expiry && 'date' === $wallregi_expiry_mode);
 
             // Save expiry value (number)
-            if (!empty($_POST['wallregi_expiry_value'])) {
+            if ($wallregi_keep_period && !empty($_POST['wallregi_expiry_value'])) {
                 update_post_meta($post_id, '_wallregi_expiry_value', intval(wp_unslash($_POST['wallregi_expiry_value'])));
             } else {
                 delete_post_meta($post_id, '_wallregi_expiry_value');
             }
 
             // Save expiry duration (select)
-            if (!empty($_POST['wallregi_expiry_duration'])) {
+            if ($wallregi_keep_period && !empty($_POST['wallregi_expiry_duration'])) {
                 update_post_meta($post_id, '_wallregi_expiry_duration', sanitize_text_field(wp_unslash($_POST['wallregi_expiry_duration'])));
             } else {
                 delete_post_meta($post_id, '_wallregi_expiry_duration');
             }
 
             // Save manual expiry date (text input - date format)
-            if (!empty($_POST['wallregi_manual_expiry_date'])) {
+            if ($wallregi_keep_manual && !empty($_POST['wallregi_manual_expiry_date'])) {
                 update_post_meta($post_id, '_wallregi_manual_expiry_date', sanitize_text_field(wp_unslash($_POST['wallregi_manual_expiry_date'])));
             } else {
                 delete_post_meta($post_id, '_wallregi_manual_expiry_date');
@@ -981,7 +984,7 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
             );
 
             // Backend CSS For Admin Dashboard
-            wp_enqueue_style('wallregi_wp_admin_style', WALLREGI_PLUGIN_URL . 'backend/assets/css/backend.css', [], WALLREGI_VERSION, 'all');
+            wp_enqueue_style('wallregi_wp_admin_style', WALLREGI_PLUGIN_URL . 'backend/assets/css/backend.css', [], wallregi_asset_version('backend/assets/css/backend.css'), 'all');
             wp_enqueue_style('wallregi_dashboard_option_style', WALLREGI_PLUGIN_URL . 'backend/assets/css/dashboard.css', [], wallregi_asset_version('backend/assets/css/dashboard.css'), 'all');
             // Features page styles
             wp_enqueue_style('wallregi_features_style', WALLREGI_PLUGIN_URL . 'backend/assets/css/features.css', [], WALLREGI_VERSION, 'all');
@@ -998,7 +1001,7 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
             );
 
             // Backend Scripts For Admin Dashboard
-            wp_enqueue_script('wallregi_wp_admin_script', WALLREGI_PLUGIN_URL . 'backend/assets/js/backend.js', array('jquery'), WALLREGI_VERSION, true);
+            wp_enqueue_script('wallregi_wp_admin_script', WALLREGI_PLUGIN_URL . 'backend/assets/js/backend.js', array('jquery'), wallregi_asset_version('backend/assets/js/backend.js'), true);
             wp_enqueue_script('wallregi_dashboard_option_script', WALLREGI_PLUGIN_URL . 'backend/assets/js/dashboard.js', [], wallregi_asset_version('backend/assets/js/dashboard.js'), true);
             wp_enqueue_script('wallregi_dashboard_email_settings', WALLREGI_PLUGIN_URL . 'backend/assets/js/dashboard-email-settings.js', [], WALLREGI_VERSION, true);
             wp_enqueue_script('wallregi_manual_giftcard_settings', WALLREGI_PLUGIN_URL . 'backend/assets/js/manual-giftcard.js', [], wallregi_asset_version('backend/assets/js/manual-giftcard.js'), true);
@@ -1585,6 +1588,21 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                         $new_status = 'used';
                     }
 
+                    // Status chosen on the edit screen: Active or Cancelled (allow-list). Without it, keep the rules above.
+                    $requested_status = isset($_POST['giftcard_status']) ? sanitize_key(wp_unslash($_POST['giftcard_status'])) : '';
+                    if ('cancelled' === $requested_status) {
+                        $new_status = 'cancelled';
+                    } elseif ('active' === $requested_status && 'cancelled' === $existing_status) {
+                        // Re-activate: the balance and expiry date decide what the card is now.
+                        if ($current_amount <= 0) {
+                            $new_status = 'used';
+                        } elseif (!$expiry_in_future) {
+                            $new_status = 'expired';
+                        } else {
+                            $new_status = 'active';
+                        }
+                    }
+
                     // Prepare data for updating the gift card table
                     // Do not reset `total_redeem` here — preserve existing redeemed history
                     $giftcard_data = [
@@ -1657,7 +1675,7 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                                 'admin_manual_giftcard_save',
                                 'success',
                                 array(
-                                    'detail' => 'update',
+                                    'detail' => $new_status !== $existing_status ? 'update;status=' . $existing_status . '>' . $new_status : 'update',
                                     'identifier' => function_exists('wallregi_security_redact_code') ? wallregi_security_redact_code((string) $giftcard_number) : '',
                                 )
                             );
@@ -1699,13 +1717,15 @@ if (!class_exists('WALLREGI_Gift_Card_Backend')) {
                 return;
             }
 
-            // Check if the gift card number exists in the database
+            // Check the code the way it is saved (upper case, spaces as dashes), and the typed form too.
+            $normalized_number = function_exists('wallregi_normalize_giftcard_number') ? wallregi_normalize_giftcard_number($giftcard_number) : $giftcard_number;
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
-            $existing_giftcard = $wpdb->get_var(
+            $existing_giftcard = (int) $wpdb->get_var(
                 $wpdb->prepare(
-                    'SELECT COUNT(*) FROM %i WHERE `giftcard_number` = %s',
+                    'SELECT COUNT(*) FROM %i WHERE `giftcard_number` IN (%s, %s)',
                     wallregi_giftcard_db_table_name(),
-                    $giftcard_number
+                    $giftcard_number,
+                    $normalized_number
                 )
             );
 

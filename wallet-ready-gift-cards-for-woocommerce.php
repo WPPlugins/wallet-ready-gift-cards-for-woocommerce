@@ -11,7 +11,7 @@
  * Requires at least:  6.5
  * Requires PHP:       8.1
  * Tested up to:       7.2
- * Version:            1.2.1
+ * Version:            1.2.2
  */
 
 // Exit if accessed directly
@@ -24,7 +24,7 @@ if (!defined('WALLREGI_PLUGIN_FILE')) {
 }
 
 if (!defined('WALLREGI_VERSION')) {
-    define('WALLREGI_VERSION', '1.2.1');
+    define('WALLREGI_VERSION', '1.2.2');
 }
 
 if (!defined('WALLREGI_PLUGIN_DIR')) {
@@ -58,6 +58,7 @@ require_once plugin_dir_path(__FILE__) . 'includes/database-functions.php';
 require_once plugin_dir_path(__FILE__) . 'includes/wallregi-sms-contract.php';
 require_once plugin_dir_path(__FILE__) . 'includes/wallregi-giftcard-phone.php';
 require_once plugin_dir_path(__FILE__) . 'includes/wallregi-sender-name.php';
+require_once plugin_dir_path(__FILE__) . 'includes/wallregi-physical-gift.php';
 require_once plugin_dir_path(__FILE__) . 'includes/wallregi-phone-input.php';
 require_once plugin_dir_path(__FILE__) . 'includes/wallregi-admin-menu.php';
 require_once plugin_dir_path(__FILE__) . 'includes/wallregi-wallet-provider.php';
@@ -259,11 +260,16 @@ if (wallregi_is_woocommerce_active()) {
     }
 
     add_action('wp_footer', function () {
-        $post_content = get_post_field('post_content', get_queried_object_id());
-        $is_block_cart = is_cart() && has_block('woocommerce/cart', $post_content);
-        $is_block_checkout = is_checkout() && has_block('woocommerce/checkout', $post_content);
+        // Block cart/checkout: the block can be in the page or in the block theme template, so use the
+        // same check as the gift card apply field (WooCommerce CartCheckoutUtils, page content as fallback).
+        if (function_exists('wallregi_is_wc_cart_checkout_block_template')) {
+            $is_block_page = (is_cart() || is_checkout()) && wallregi_is_wc_cart_checkout_block_template();
+        } else {
+            $post_content = get_post_field('post_content', get_queried_object_id());
+            $is_block_page = (is_cart() && has_block('woocommerce/cart', $post_content)) || (is_checkout() && has_block('woocommerce/checkout', $post_content));
+        }
 
-        if (!$is_block_cart && !$is_block_checkout) {
+        if (!$is_block_page) {
             return;
         }
 
@@ -342,7 +348,7 @@ if (wallregi_is_woocommerce_active()) {
                     <div class="wallregi_modal_form_contents">
                             <p class="woocommerce-info wallregi_edit_checkout_receiver_notice" style="display:none;" aria-live="polite"></p>
                             <div class="wallregi_edit_checkout_receiver_hidden_fields">
-                            <div class="wallregi_modal_form_group">
+                            <div class="wallregi_modal_form_group wallregi_edit_recipient_fields">
                                 <div class="wallregi_form_item">
                                     <label for="edit_receiver_name"><?php echo esc_html($wallregi_settings['name_label']); ?><span class="wallregi_field_required_mark">*</span></label>
                                     <input type="text" id="edit_receiver_name" name="receiver_name" class="wallregi_edit_input" required>
@@ -380,12 +386,14 @@ if (wallregi_is_woocommerce_active()) {
                                 <input type="text" id="edit_sender_name" name="sender_name" class="wallregi_edit_input">
                             </div>
                             <?php endif; ?>
-                            <div class="wallregi_form_item">
+                            <div class="wallregi_form_item wallregi_edit_schedule_item">
                                 <label for="edit_email_schedule"><?php echo esc_html($wallregi_settings['datepicker_label']); ?></label>
                                 <input type="text" id="edit_email_schedule" name="email_schedule" class="wallregi_edit_input wallregi_datetime_picker wallregi_datetime__field">
                             </div>
                         </div>
                         </div>
+                        <?php // Physical gift options (delivery date, greeting card, wrapping, extras), filled by an extension such as Pro. ?>
+                        <div class="wallregi_edit_physical_fields" style="display:none;"></div>
 
                     </div>
                     <div class="wallregi_form_button_items">
@@ -448,7 +456,8 @@ if (wallregi_is_woocommerce_active()) {
             . " \$('.options_group.pricing').removeClass('hidden').show();"
             . " \$('#_virtual').parent().show();"
             . " \$('#general_product_data').show();"
-            . " \$('#_virtual').prop('checked', true);"
+            // A physical gift (option added by an extension such as Pro) is not virtual.
+            . " if (!\$('#_wallregi_physical').is(':checked')) { \$('#_virtual').prop('checked', true); }"
             . " \$('.woocommerce_options_panel').not('#general_product_data').hide();"
             . ' }'
             . ' });'
@@ -491,14 +500,48 @@ if (wallregi_is_woocommerce_active()) {
         <?php
     }
 
+    /**
+     * Encrypt a secret (API key) for storage.
+     *
+     * Uses a new random IV each time; the IV is stored with the encrypted value
+     * ("v2:" + base64(IV + cipher)), so the same key never gives the same stored text.
+     *
+     * @param string $password Plain value.
+     * @return string Encrypted value, or '' on failure.
+     */
     function wallregi_encrypt_password($password)
     {
-        $iv = substr(AUTH_SALT, 0, 16);
-        return base64_encode(openssl_encrypt($password, 'AES-256-CBC', AUTH_KEY, 0, $iv));
+        $iv_length = openssl_cipher_iv_length('AES-256-CBC');
+        $iv        = random_bytes($iv_length);
+        $cipher    = openssl_encrypt((string) $password, 'AES-256-CBC', AUTH_KEY, OPENSSL_RAW_DATA, $iv);
+        if (false === $cipher) {
+            return '';
+        }
+        return 'v2:' . base64_encode($iv . $cipher);
     }
 
+    /**
+     * Decrypt a value from wallregi_encrypt_password().
+     *
+     * Also reads values saved by older versions (fixed IV from AUTH_SALT), so keys
+     * saved before this change keep working.
+     *
+     * @param string $encrypted Stored value.
+     * @return string|false Plain value, or false on failure.
+     */
     function wallregi_decrypt_password($encrypted)
     {
+        $encrypted = (string) $encrypted;
+        if (0 === strpos($encrypted, 'v2:')) {
+            $raw       = base64_decode(substr($encrypted, 3), true);
+            $iv_length = openssl_cipher_iv_length('AES-256-CBC');
+            if (false === $raw || strlen($raw) <= $iv_length) {
+                return false;
+            }
+            return openssl_decrypt(substr($raw, $iv_length), 'AES-256-CBC', AUTH_KEY, OPENSSL_RAW_DATA, substr($raw, 0, $iv_length));
+        }
+
+        // Older format: fixed IV.
         $iv = substr(AUTH_SALT, 0, 16);
         return openssl_decrypt(base64_decode($encrypted), 'AES-256-CBC', AUTH_KEY, 0, $iv);
     }

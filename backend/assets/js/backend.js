@@ -240,30 +240,28 @@ jQuery(function ($) {
 
 jQuery(document).ready(function ($) {
 
-    // Toggle custom expiry wrapper
+    // Custom expiry: shown only when "Custom expiry date" is chosen in the expiry list,
+    // then either the period fields or the fixed date field, never both.
     function toggleExpiryDateWrapper() {
-        var checkbox = document.getElementById('wallregi_enable_custom_expiry_date');
+        var select = document.getElementById('wallregi_expiry_date');
         var wrapper = document.querySelector('.wallregi_expiry_date_wrapper');
-        if (checkbox && wrapper) {
-            wrapper.style.display = checkbox.checked ? 'block' : 'none';
+        if (!select || !wrapper) {
+            return;
         }
+        wrapper.style.display = select.value === 'custom' ? 'block' : 'none';
+
+        var checked = wrapper.querySelector('input[name="wallregi_custom_expiry_mode"]:checked');
+        var mode = checked ? checked.value : 'period';
+        wrapper.querySelectorAll('.wallregi_expiry_mode_panel').forEach(function (panel) {
+            panel.style.display = panel.getAttribute('data-mode') === mode ? '' : 'none';
+        });
     }
 
-    // Uncheck the custom expiry checkbox when a select option is changed
-    $('#wallregi_expiry_date').on('change', function () {
-        if (this.value !== '') {
-            $('#wallregi_enable_custom_expiry_date').prop('checked', false).trigger('change');
-            toggleExpiryDateWrapper();
-        }
-    });
+    $('#wallregi_expiry_date').on('change', toggleExpiryDateWrapper);
+    $(document).on('change', 'input[name="wallregi_custom_expiry_mode"]', toggleExpiryDateWrapper);
 
     // Run on load
     toggleExpiryDateWrapper();
-
-    // Bind checkbox change
-    $('#wallregi_enable_custom_expiry_date').on('change', function () {
-        toggleExpiryDateWrapper();
-    });
 
     // Toggle Custom PDF Layout panel
     function toggleCustomPdfPanel() {
@@ -298,7 +296,8 @@ jQuery(document).ready(function ($) {
         $('.options_group.pricing').removeClass('hidden').show();
         $('#_virtual').parent().show();
         $('#general_product_data').show();
-        $('#_virtual').prop('checked', true);
+        // A physical gift (option added by an extension such as Pro) is not virtual.
+        if (!$('#_wallregi_physical').is(':checked')) { $('#_virtual').prop('checked', true); }
         $('.woocommerce_options_panel').not('#general_product_data').hide();
         $('.form-field._sale_price_field').hide();
     }
@@ -312,7 +311,8 @@ jQuery(document).ready(function ($) {
             $('.options_group.pricing').removeClass('hidden').show();
             $('#_virtual').parent().show();
             $('#general_product_data').show();
-            $('#_virtual').prop('checked', true);
+            // A physical gift (option added by an extension such as Pro) is not virtual.
+            if (!$('#_wallregi_physical').is(':checked')) { $('#_virtual').prop('checked', true); }
             $('.woocommerce_options_panel').not('#general_product_data').hide();
             $('.form-field._sale_price_field').hide();
         } else {

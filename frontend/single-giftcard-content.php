@@ -89,6 +89,16 @@ $wallregi_checkout_receiver_address = function_exists( 'wallregi_get_product_che
 	? wallregi_get_product_checkout_receiver_source( (int) $wallregi_product_id )
 	: '';
 
+// Physical gift (option added by an extension such as Pro): it ships, so the recipient email and send time are
+// left out (the design gallery stays: the buyer picks the card to ship) and the extension adds its own fields.
+// Without the extension it cannot be bought.
+$wallregi_is_physical          = function_exists( 'wallregi_product_is_physical_gift' ) && wallregi_product_is_physical_gift( $wallregi_product );
+$wallregi_physical_unavailable = $wallregi_is_physical && ! wallregi_physical_gifts_enabled();
+if ( $wallregi_is_physical ) {
+	$wallregi_checkout_receiver_address = '';
+	$wallregi_enable_email_schedule     = 'no';
+}
+
 // Initialize product variables
 $wallregi_product_image   = null;
 $wallregi_product_gallery = [];
@@ -152,6 +162,11 @@ do_action('wallregi_woocommerce_before_main_content');
 
 <div id="product-<?php echo esc_attr( $wallregi_product_id ); ?>" <?php wc_product_class( '', $wallregi_product ); ?>>
         <section class="wallregi_giftcard_section" id="wallregi_giftcard_products">
+            <?php if ( $wallregi_physical_unavailable ) : ?>
+            <div class="wallregi_section_container">
+                <p class="woocommerce-info wallregi_physical_unavailable"><?php esc_html_e( 'This gift is not available right now.', 'wallet-ready-gift-cards-for-woocommerce' ); ?></p>
+            </div>
+            <?php else : ?>
             <div class="wallregi_section_container">
                 <form action="#" method="post" id="wallregi_giftcardForm" class="wallregi_single__giftcard_form">
                     <div id="wallregi_giftcard_accordion">
@@ -296,6 +311,11 @@ do_action('wallregi_woocommerce_before_main_content');
                                                     <?php
                                                     //phpcs:ignore
                                                     do_action( 'wallregi_gift_card_allowed_form_item', (int) $wallregi_product_id ); ?>
+                                                    <?php if ( $wallregi_is_physical ) : ?>
+                                                    <input type="hidden" name="wallregi_is_physical[]" value="1" />
+                                                    <input type="hidden" name="receiver_name[]" value="" />
+                                                    <input type="hidden" name="receiver_email[]" value="" />
+                                                    <?php else : ?>
                                                     <div class="wallregi_form__item">
                                                         <div class="wallregi_input_box">
                                                             <span class="wallregi_placeholder__text"><?php echo esc_html($wallregi_settings['name_label']); ?> <span>*</span></span>
@@ -333,6 +353,7 @@ do_action('wallregi_woocommerce_before_main_content');
                                                      */
                                                     do_action( 'wallregi_after_giftcard_receiver_email_field', (int) $wallregi_product_id );
                                                     ?>
+                                                    <?php endif; ?>
                                                     <?php 
                                                     //phpcs:ignore
                                                         do_action( 'wallregi_gift_card_allowed_form_item_info', (int) $wallregi_product_id ); 
@@ -402,6 +423,16 @@ do_action('wallregi_woocommerce_before_main_content');
                                                     <?php endif; ?>
                                                     <?php do_action('wallregi_after_sender_name_field', (int) $wallregi_product_id); ?>
                                                     </div>
+                                                    <?php
+                                                    if ( $wallregi_is_physical ) {
+                                                        /**
+                                                         * Physical gift options (delivery date, greeting card, wrapping, extras), added by an extension.
+                                                         *
+                                                         * @param int $wallregi_product_id Gift card product ID.
+                                                         */
+                                                        do_action( 'wallregi_physical_gift_fields', (int) $wallregi_product_id );
+                                                    }
+                                                    ?>
                                                     <div class="showErrorMgs" style="display:none"></div>
 
                                                     <input type="hidden" name="product_id[]" value="<?php echo esc_attr($wallregi_product_id); ?>" />
@@ -460,6 +491,7 @@ do_action('wallregi_woocommerce_before_main_content');
                 </button>
 
             </div>
+            <?php endif; ?>
 
         </section>
     </div>

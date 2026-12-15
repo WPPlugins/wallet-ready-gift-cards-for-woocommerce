@@ -10,20 +10,18 @@ global $wpdb;
 $wallregi_status_list = ['active', 'used', 'expired', 'cancelled'];
 $wallregi_table = wallregi_giftcard_db_table_name();
 
+// Only the number of cards is needed here (pagination and "N items"), so count in the database.
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom gift card table.
-$wallregi_gift_cards = $wpdb->get_results(
+$wallregi_total_items = (int) $wpdb->get_var(
     $wpdb->prepare(
-        'SELECT * FROM %i WHERE `status` IN (%s,%s,%s,%s)',
+        'SELECT COUNT(*) FROM %i WHERE `status` IN (%s,%s,%s,%s)',
         $wallregi_table,
         $wallregi_status_list[0],
         $wallregi_status_list[1],
         $wallregi_status_list[2],
         $wallregi_status_list[3]
-    ),
-    ARRAY_A
+    )
 );
-
-$wallregi_all_items = $wallregi_gift_cards;
 
 // Delivery method column only when SMS delivery exists (SMS extension or GiftToWallet SMS).
 $wallregi_show_delivery_column = function_exists( 'wallregi_admin_show_delivery_column' ) && wallregi_admin_show_delivery_column();
@@ -41,7 +39,7 @@ if (isset($_GET['_wpnonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($
 }
 
 // Calculate total pages
-$wallregi_total_pages = ($per_page > 0) ? ceil(count($wallregi_all_items) / $per_page) : 1;
+$wallregi_total_pages = ($per_page > 0) ? ceil($wallregi_total_items / $per_page) : 1;
 
 
 // Modify main query with LIMIT and OFFSET
@@ -125,7 +123,7 @@ $wallregi_gift_cards = $wpdb->get_results(
                     </p>
     
                     <div class="tablenav-pages one-page">
-                        <span class="displaying-num"><?php echo count($wallregi_all_items); esc_html_e(' items', 'wallet-ready-gift-cards-for-woocommerce');?> </span>
+                        <span class="displaying-num"><?php echo esc_html( (string) $wallregi_total_items ); esc_html_e(' items', 'wallet-ready-gift-cards-for-woocommerce');?> </span>
                     </div>
                 </div>
             </div> 

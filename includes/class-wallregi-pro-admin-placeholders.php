@@ -30,6 +30,72 @@ if (!class_exists('WALLREGI_Pro_Admin_Placeholders')) {
 			add_action('admin_menu', array(__CLASS__, 'wallregi_style_wp_admin_submenu_labels'), 999);
 			add_action('wallregi_after_giftcard_product_admin_fields', array(__CLASS__, 'wallregi_render_product_fields'), 5);
 			add_action('admin_enqueue_scripts', array(__CLASS__, 'wallregi_enqueue_styles'));
+			add_filter('product_type_options', array(__CLASS__, 'wallregi_add_locked_physical_option'), 20);
+			add_action('admin_enqueue_scripts', array(__CLASS__, 'wallregi_lock_physical_option_script'), 100);
+		}
+
+		/**
+		 * Whether the "Physical" checkbox should be shown locked (Pro has not turned physical gifts on).
+		 *
+		 * @return bool
+		 */
+		private static function wallregi_physical_is_locked()
+		{
+			return !(function_exists('wallregi_physical_gifts_enabled') && wallregi_physical_gifts_enabled());
+		}
+
+		/**
+		 * Locked "Physical" checkbox next to "Virtual" on Gift Card products, as a Pro preview.
+		 *
+		 * Always shown unticked: the option key does not match the real `_wallregi_physical` meta.
+		 * The checkbox id is not the meta key either and nothing saves it, so ticking it (even by
+		 * editing the page) changes nothing.
+		 *
+		 * @param array $options Product type options.
+		 * @return array
+		 */
+		public static function wallregi_add_locked_physical_option($options)
+		{
+			if (!is_array($options) || !self::wallregi_physical_is_locked() || isset($options['wallregi_physical']) || isset($options['wallregi_physical_locked'])) {
+				return $options;
+			}
+
+			$options['wallregi_physical_locked'] = array(
+				'id'            => 'wallregi_physical_locked',
+				'wrapper_class' => 'show_if_wxgiftcard wallregi-physical-locked',
+				'label'         => __('Physical', 'wallet-ready-gift-cards-for-woocommerce'),
+				'description'   => __('Ship a printed gift card instead of emailing a gift card code. Available in GiftRocketWP Pro.', 'wallet-ready-gift-cards-for-woocommerce'),
+				'default'       => 'no',
+			);
+
+			return $options;
+		}
+
+		/**
+		 * Disable the locked "Physical" checkbox and add the Pro badge on the product edit screen.
+		 *
+		 * @param string $hook Admin hook suffix.
+		 */
+		public static function wallregi_lock_physical_option_script($hook)
+		{
+			if (!in_array($hook, array('post.php', 'post-new.php'), true) || !self::wallregi_physical_is_locked()) {
+				return;
+			}
+			$screen = function_exists('get_current_screen') ? get_current_screen() : null;
+			if (!$screen || 'product' !== $screen->post_type || !wp_script_is('jquery', 'registered')) {
+				return;
+			}
+
+			$badge = '<a class="wallregi-label pro" href="' . esc_url(self::wallregi_get_cta_url()) . '" target="_blank" rel="noopener">' . esc_html__('Pro', 'wallet-ready-gift-cards-for-woocommerce') . '</a>';
+
+			wp_enqueue_script('jquery');
+			wp_add_inline_script(
+				'jquery',
+				'jQuery(function($){var $box=$("#wallregi_physical_locked");if(!$box.length){return;}'
+				. '$box.prop("disabled",true).removeAttr("name");'
+				. '$box.closest("label").css({opacity:0.75,cursor:"not-allowed"}).append(" "+' . wp_json_encode($badge) . ');'
+				. '});'
+			);
 		}
 
 		/**
@@ -216,6 +282,7 @@ if (!class_exists('WALLREGI_Pro_Admin_Placeholders')) {
 						'sec_key' => 'wallregi_pro_placeholders_checkout',
 						'disabled' => true,
 						'default' => 'no',
+						'help_link' => 'https://youtu.be/E5BMy7wuRxQ',
 					),
 					array(
 						'name' => 'wallregi_pro_ph_partial_redeem',
@@ -228,6 +295,7 @@ if (!class_exists('WALLREGI_Pro_Admin_Placeholders')) {
 						'sec_key' => 'wallregi_pro_placeholders_checkout',
 						'disabled' => true,
 						'default' => 'no',
+						'help_link' => 'https://youtu.be/expRbyCtYmk',
 					),
 					array(
 						'name' => 'wallregi_pro_ph_rest_api',
