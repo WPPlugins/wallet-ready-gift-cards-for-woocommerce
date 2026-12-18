@@ -5,7 +5,7 @@ Tags: gift cards, woocommerce gift cards, physical gift cards, gift certificates
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -349,15 +349,19 @@ Until a language pack is available for your locale, use WPML, Loco Translate, Po
 
 == Changelog ==
 
+= 1.2.3 (December 15, 2026) =
+
+* New: Status field when you edit a gift card. Choose Cancelled to stop a card from being redeemed (for example one spent in your physical shop) without deleting it, and Active to allow it again.
+* Fix: You can now set a gift card's current balance to 0 when editing it. The card is then marked Used.
+* Fix: Gift cards created in the dashboard now use the custom PDF layout (HTML/CSS) of the gift card product chosen for them. Before, only cards bought through an order used it.
+* Update: Without GiftRocketWP Pro, gift card products show the Physical option as a locked Pro preview.
+
 = 1.2.2 (December 15, 2026) =
 
 * New: Physical gift cards. With GiftRocketWP Pro, a gift card product can be a printed card that you pack and ship, with a delivery date, greeting card, gift wrapping and extras. No code, email, PDF or wallet pass is sent for a physical card.
 * New: The setup wizard lets you choose a virtual or a physical sample gift card.
 * New: Buyers can edit physical gift details in the Cart and at Checkout, also with Cart and Checkout Blocks.
 * New: Video tutorial links (YouTube icon) next to each setting in General Settings, Fraud and abuse safeguards and Pro integrations.
-* New: Status field when you edit a gift card. Choose Cancelled to stop a card from being redeemed (for example one spent in your physical shop) without deleting it, and Active to allow it again.
-* Fix: You can now set a gift card's current balance to 0 when editing it. The card is then marked Used.
-* Fix: Gift cards created in the dashboard now use the custom PDF layout (HTML/CSS) of the gift card product chosen for them. Before, only cards bought through an order used it.
 * Fix: Blocks Checkout now empties the cart when a gift card pays the whole order.
 * Fix: Cart edit limits and checks now also apply to Cart and Checkout Blocks.
 * Fix: The Edit button no longer sits inside the product link in the Blocks Cart.
