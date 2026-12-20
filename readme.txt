@@ -5,7 +5,7 @@ Tags: gift cards, woocommerce gift cards, physical gift cards, gift certificates
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.3
+Stable tag: 1.2.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -159,6 +159,7 @@ Pro features include:
 * **Gift card balance top-up** — Let customers recharge existing gift cards using dedicated top-up products or the `[wallregi_topup]` shortcode.
 * **Checkout gift card editing** — Edit gift card details at checkout using supported checkout methods.
 * **Advanced balance and transaction lookup** — Display gift card balance and transaction history with `[wallregi_transactions]`.
+* **Wrong card number lock** — After a set number of wrong gift card numbers from one visitor, the balance checker, the top-up form and the cart / checkout gift card field are locked and show a countdown. The rest of the checkout keeps working. Set the number of tries and the lock time, and unlock a customer who contacts support, under Customer Portal & Transactions Settings → Rate limiting.
 * **Greeting message presets** — Offer predefined greeting options for customers.
 * **Partial redemption** — Choose how much of a gift card balance to apply to an order.
 * **Advanced order rules** — Configure gift card limits and combined redemption rules.
@@ -276,6 +277,10 @@ The free version supports up to 500 rows per file. GiftRocketWP Pro supports up 
 = Can I create and manage gift cards from the WordPress admin? =
 
 Yes. The GiftRocketWP dashboard lets store owners search, filter, issue, edit, and manage gift cards and their balances.
+
+= Can I stop people from guessing gift card numbers? =
+
+The free plugin limits how often gift card codes can be tried and keeps a Security log. **GiftRocketWP Pro** adds a lock: after a set number of wrong gift card numbers, the visitor is locked out of the balance checker, the top-up form and the cart / checkout gift card field for the time you choose, with a countdown. You can unlock a customer from the Pro settings.
 
 = Can customers check their gift card balance? =
 

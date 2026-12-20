@@ -74,6 +74,115 @@ if ( ! function_exists( 'wallregi_supports_gtw_external_cards' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wallregi_giftcard_apply_lockout' ) ) {
+	/**
+	 * Lock on the cart / checkout gift card field for the current visitor, after too many wrong codes.
+	 * The core plugin keeps no lock itself; an add-on (Pro, GiftToWallet) returns its lock through the filter.
+	 *
+	 * @return array{left: int, total: int} Seconds until the field opens again (0 = not locked) and lock length.
+	 */
+	function wallregi_giftcard_apply_lockout() {
+		/**
+		 * Lock on the gift card apply field (cart, checkout, QR links, Store API).
+		 *
+		 * @param array{left: int, total: int} $lock Default: not locked.
+		 */
+		$lock  = apply_filters( 'wallregi_giftcard_apply_lockout', [ 'left' => 0, 'total' => 0 ] );
+		$left  = is_array( $lock ) ? max( 0, (int) ( $lock['left'] ?? 0 ) ) : 0;
+		$total = is_array( $lock ) ? max( 0, (int) ( $lock['total'] ?? 0 ) ) : 0;
+
+		return [
+			'left'  => $left,
+			'total' => max( $total, $left ),
+		];
+	}
+}
+
+if ( ! function_exists( 'wallregi_giftcard_apply_lockout_message' ) ) {
+	/**
+	 * Message for a blocked apply request.
+	 *
+	 * @param array{left: int, total: int}|null $lock Lock from wallregi_giftcard_apply_lockout().
+	 * @return string
+	 */
+	function wallregi_giftcard_apply_lockout_message( $lock = null ) {
+		$lock    = is_array( $lock ) ? $lock : wallregi_giftcard_apply_lockout();
+		$minutes = max( 1, (int) ceil( max( (int) $lock['total'], (int) $lock['left'] ) / MINUTE_IN_SECONDS ) );
+
+		return sprintf(
+			/* translators: %d: lockout length in minutes */
+			_n( 'Maximum number of attempts reached. Please try again after %d minute.', 'Maximum number of attempts reached. Please try again after %d minutes.', $minutes, 'wallet-ready-gift-cards-for-woocommerce' ),
+			$minutes
+		);
+	}
+}
+
+if ( ! function_exists( 'wallregi_giftcard_apply_lockout_html' ) ) {
+	/**
+	 * Notice shown instead of "Have a gift card code? Use it here" while the visitor is locked out.
+	 * The rest of the cart / checkout keeps working; only applying a gift card code is blocked.
+	 *
+	 * @param array{left: int, total: int}|null $lock Lock from wallregi_giftcard_apply_lockout().
+	 * @return string HTML, or '' when not locked.
+	 */
+	function wallregi_giftcard_apply_lockout_html( $lock = null ) {
+		$lock = is_array( $lock ) ? $lock : wallregi_giftcard_apply_lockout();
+		$left = (int) $lock['left'];
+		if ( $left <= 0 ) {
+			return '';
+		}
+		$total = max( $left, (int) $lock['total'] );
+		$time  = str_pad( (string) floor( $left / MINUTE_IN_SECONDS ), 2, '0', STR_PAD_LEFT ) . ':' . str_pad( (string) ( $left % MINUTE_IN_SECONDS ), 2, '0', STR_PAD_LEFT );
+
+		ob_start();
+		?>
+		<div class="wallregi-apply-lockout" role="alert" data-seconds-left="<?php echo esc_attr( (string) $left ); ?>" data-total-seconds="<?php echo esc_attr( (string) $total ); ?>">
+			<span class="wallregi-apply-lockout__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path><circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none"></circle></svg></span>
+			<span class="wallregi-apply-lockout__body">
+				<strong class="wallregi-apply-lockout__title"><?php esc_html_e( 'Too many failed attempts', 'wallet-ready-gift-cards-for-woocommerce' ); ?></strong>
+				<span class="wallregi-apply-lockout__text"><?php echo esc_html( wallregi_giftcard_apply_lockout_message( $lock ) ); ?></span>
+				<span class="wallregi-apply-lockout__next"><?php esc_html_e( 'Next attempt in:', 'wallet-ready-gift-cards-for-woocommerce' ); ?> <span class="wallregi-apply-lockout__time"><?php echo esc_html( $time ); ?></span></span>
+			</span>
+		</div>
+		<?php
+		$html = (string) ob_get_clean();
+
+		/**
+		 * HTML of the notice shown instead of the gift card apply field while the visitor is locked out.
+		 *
+		 * @param string $html  Notice HTML.
+		 * @param int    $left  Seconds until the field opens again.
+		 * @param int    $total Lock length in seconds.
+		 */
+		return (string) apply_filters( 'wallregi_giftcard_apply_lockout_html', $html, $left, $total );
+	}
+}
+
+if ( ! function_exists( 'wallregi_giftcard_apply_note_failure' ) ) {
+	/**
+	 * Tell lock providers about a failed apply. Only a code that matches no gift card counts (guessing);
+	 * a real card that is expired, used or empty does not.
+	 *
+	 * @param \WP_Error $error   Error from wallregi_validate_giftcard_for_session_apply().
+	 * @param string    $code    Code the visitor entered.
+	 * @param string    $context Where: cart, checkout, store_api, query, preview.
+	 * @return void
+	 */
+	function wallregi_giftcard_apply_note_failure( $error, $code, $context ) {
+		if ( ! is_wp_error( $error ) || 'wallregi_giftcard_not_found' !== $error->get_error_code() ) {
+			return;
+		}
+
+		/**
+		 * A gift card code that matches no card was entered in the cart / checkout apply field.
+		 *
+		 * @param string $code    Code entered (not stored by the core plugin).
+		 * @param string $context cart, checkout, store_api, query or preview.
+		 */
+		do_action( 'wallregi_giftcard_apply_wrong_code', (string) $code, sanitize_key( (string) $context ) );
+	}
+}
+
 if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
 
     class WALLREGI_GiftCard_Coupon_Integration {
@@ -179,9 +288,15 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
             $pending_query_code = ( function_exists( 'WC' ) && WC()->session ) ? WC()->session->get( 'wallregi_pending_giftcard_apply_from_query', '' ) : '';
             $has_pending_query  = is_string( $pending_query_code ) && '' !== trim( $pending_query_code );
 
+            // Locked out after too many wrong codes: show the countdown instead of the link (the script brings the link back at 0).
+            $apply_lock_html = $show_apply_field ? wallregi_giftcard_apply_lockout_html() : '';
+            if ( '' !== $apply_lock_html ) {
+                echo $apply_lock_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in wallregi_giftcard_apply_lockout_html().
+            }
+
             if ( $show_apply_field ) :
             ?>
-            <div class="woocommerce-info" id="wallregi_giftcard_notice">
+            <div class="woocommerce-info" id="wallregi_giftcard_notice"<?php echo '' !== $apply_lock_html ? ' style="display:none;"' : ''; ?>>
                 <a href="javascript:void(0)" id="wallregi_toggle_form"><?php esc_html_e( 'Have a gift card code? Use it here', 'wallet-ready-gift-cards-for-woocommerce' ); ?></a>
             </div>
             <?php endif; ?>
@@ -231,6 +346,16 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
             check_ajax_referer('wallregi_apply_coupon_nonce', 'security');
 
             $coupon_code = sanitize_text_field(wp_unslash($_POST['coupon_code'] ?? ''));
+
+            // Locked out after too many wrong codes (lock kept by an add-on): block only the gift card apply.
+            $apply_lock = wallregi_giftcard_apply_lockout();
+            if ( $apply_lock['left'] > 0 ) {
+                wp_send_json_error( array(
+                    'message'      => wallregi_giftcard_apply_lockout_message( $apply_lock ),
+                    'blocked'      => true,
+                    'lockout_html' => wallregi_giftcard_apply_lockout_html( $apply_lock ),
+                ) );
+            }
             if ( ! apply_filters( 'wallregi_security_allow_apply_giftcard_coupon_ajax', true, array( 'code' => $coupon_code ) ) ) {
                 wp_send_json_error( array( 'message' => wallregi_security_rate_limit_message() ) );
             }
@@ -242,6 +367,17 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
 
             $valid = wallregi_validate_giftcard_for_session_apply( $coupon_code );
             if ( is_wp_error( $valid ) ) {
+                $apply_context = isset( $_POST['context'] ) && 'checkout' === sanitize_key( wp_unslash( $_POST['context'] ) ) ? 'checkout' : 'cart';
+                wallregi_giftcard_apply_note_failure( $valid, $coupon_code, $apply_context );
+                $apply_lock = wallregi_giftcard_apply_lockout();
+                if ( $apply_lock['left'] > 0 ) {
+                    // This wrong code started the lock: send the countdown with the error.
+                    wp_send_json_error( [
+                        'message'      => $valid->get_error_message(),
+                        'blocked'      => true,
+                        'lockout_html' => wallregi_giftcard_apply_lockout_html( $apply_lock ),
+                    ] );
+                }
                 wp_send_json_error( [ 'message' => $valid->get_error_message() ] );
             }
 
@@ -362,8 +498,16 @@ if ( ! class_exists( 'WALLREGI_GiftCard_Coupon_Integration' ) ) {
                 exit;
             }
 
+            $apply_lock = wallregi_giftcard_apply_lockout();
+            if ( $apply_lock['left'] > 0 ) {
+                wc_add_notice( wallregi_giftcard_apply_lockout_message( $apply_lock ), 'error' );
+                wp_safe_redirect( remove_query_arg( 'wallregi_apply_giftcard' ) );
+                exit;
+            }
+
             $check = wallregi_validate_giftcard_for_session_apply( $code );
             if ( is_wp_error( $check ) ) {
+                wallregi_giftcard_apply_note_failure( $check, $code, 'query' );
                 wc_add_notice( $check->get_error_message(), 'error' );
                 wp_safe_redirect( remove_query_arg( 'wallregi_apply_giftcard' ) );
                 exit;

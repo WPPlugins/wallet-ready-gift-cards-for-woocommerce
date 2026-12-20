@@ -50,6 +50,24 @@
 
         const el = wp.element.createElement;
         const useState = wp.element.useState;
+        const useEffect = wp.element.useEffect;
+
+        function padTime(n) {
+            return (n < 10 ? '0' : '') + n;
+        }
+
+        // Lock data from a failed apply (Store API error or preview error), or null.
+        function lockFromError(error) {
+            var data = error && error.data ? error.data : null;
+            if (!data || !(Number(data.lockSeconds) > 0)) {
+                return null;
+            }
+            return {
+                left: Number(data.lockSeconds),
+                total: Number(data.lockTotal) || Number(data.lockSeconds),
+                message: data.lockMessage || (error && error.message) || ''
+            };
+        }
         const useSelect = wp.data && wp.data.useSelect ? wp.data.useSelect : null;
         const __ = wp.i18n && wp.i18n.__ ? wp.i18n.__ : function (text) { return text; };
 
@@ -110,7 +128,16 @@
                     var defaultFail = (typeof wp !== 'undefined' && wp.i18n && typeof wp.i18n.__ === 'function')
                         ? wp.i18n.__('Preview failed', 'wallet-ready-gift-cards-for-woocommerce')
                         : 'Preview failed';
-                    throw new Error((json.data && json.data.message) ? json.data.message : defaultFail);
+                    var previewError = new Error((json.data && json.data.message) ? json.data.message : defaultFail);
+                    // Locked out after too many wrong codes: pass the lock on so the field shows the countdown.
+                    if (json.data && json.data.lockSeconds) {
+                        previewError.data = {
+                            lockSeconds: json.data.lockSeconds,
+                            lockTotal: json.data.lockTotal,
+                            lockMessage: json.data.lockMessage
+                        };
+                    }
+                    throw previewError;
                 }
                 return json.data;
             });
@@ -326,6 +353,55 @@
             var maxGiftcards = Number(settings.maxGiftcardsPerOrder) || 0;
             var atSessionLimit = maxGiftcards > 0 && appliedGiftcards.length >= maxGiftcards;
 
+            // Lock after too many wrong codes: the field turns into a countdown; the rest of the checkout keeps working.
+            var initialLock = settings.applyLock || {};
+            var stateLock = useState(function () {
+                return Number(initialLock.left) > 0
+                    ? { until: Date.now() + Number(initialLock.left) * 1000, message: initialLock.message || '' }
+                    : null;
+            });
+            var lock = stateLock[0];
+            var setLock = stateLock[1];
+            var stateNow = useState(Date.now());
+            var now = stateNow[0];
+            var setNow = stateNow[1];
+            var serverLock = extensionData.applyLock || null;
+            var serverLockLeft = serverLock ? Number(serverLock.left) || 0 : 0;
+
+            function startLock(l) {
+                setLock({ until: Date.now() + l.left * 1000, message: l.message || '' });
+                setNow(Date.now());
+                setIsOpen(false);
+                setMessage('');
+                setIsError(false);
+            }
+
+            useEffect(function () {
+                if (serverLockLeft > 0) {
+                    setLock({ until: Date.now() + serverLockLeft * 1000, message: serverLock.message || '' });
+                    setNow(Date.now());
+                }
+            }, [serverLockLeft]);
+
+            var lockLeft = lock ? Math.max(0, Math.round((lock.until - now) / 1000)) : 0;
+
+            useEffect(function () {
+                if (!lock) {
+                    return undefined;
+                }
+                var timer = setInterval(function () {
+                    var t = Date.now();
+                    setNow(t);
+                    if (t >= lock.until) {
+                        clearInterval(timer);
+                        setLock(null);
+                    }
+                }, 1000);
+                return function () {
+                    clearInterval(timer);
+                };
+            }, [lock]);
+
             function applyGiftcard(event) {
                 event.preventDefault();
 
@@ -359,6 +435,11 @@
                             });
                         })
                         .catch(function (error) {
+                            var previewLock = lockFromError(error);
+                            if (previewLock) {
+                                startLock(previewLock);
+                                return;
+                            }
                             setMessage(getErrorMessage(error));
                             setIsError(true);
                         })
@@ -381,6 +462,12 @@
                     setIsOpen(false);
                     setIsError(false);
                 }).catch(function (error) {
+                    var applyLock = lockFromError(error);
+                    if (applyLock) {
+                        setCode('');
+                        startLock(applyLock);
+                        return;
+                    }
                     setMessage(getErrorMessage(error));
                     setIsError(true);
                 }).finally(function () {
@@ -419,10 +506,33 @@
                 return null;
             }
 
+            var isLocked = applyEnabled && lockLeft > 0;
+
             return el(
                 'div',
                 { className: 'wallregi-block-giftcard-redemption wc-block-components-totals-wrapper' },
-                applyEnabled && el(
+                isLocked && el(
+                    'div',
+                    { className: 'wallregi-apply-lockout', role: 'alert' },
+                    el('span', {
+                        className: 'wallregi-apply-lockout__icon',
+                        'aria-hidden': 'true',
+                        dangerouslySetInnerHTML: { __html: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path><circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none"></circle></svg>' }
+                    }),
+                    el(
+                        'span',
+                        { className: 'wallregi-apply-lockout__body' },
+                        el('strong', { className: 'wallregi-apply-lockout__title' }, labels.lockTitle || __('Too many failed attempts', 'wallet-ready-gift-cards-for-woocommerce')),
+                        lock && lock.message && el('span', { className: 'wallregi-apply-lockout__text' }, lock.message),
+                        el(
+                            'span',
+                            { className: 'wallregi-apply-lockout__next' },
+                            (labels.lockNext || __('Next attempt in:', 'wallet-ready-gift-cards-for-woocommerce')) + ' ',
+                            el('span', { className: 'wallregi-apply-lockout__time' }, padTime(Math.floor(lockLeft / 60)) + ':' + padTime(lockLeft % 60))
+                        )
+                    )
+                ),
+                applyEnabled && !isLocked && el(
                     'button',
                     {
                         type: 'button',
@@ -431,7 +541,7 @@
                     },
                     labels.toggle || __('Have a gift card code? Use it here', 'wallet-ready-gift-cards-for-woocommerce')
                 ),
-                applyEnabled && isOpen && el(
+                applyEnabled && !isLocked && isOpen && el(
                     'form',
                     { className: 'wallregi-block-giftcard-form', onSubmit: applyGiftcard },
                     el('input', {

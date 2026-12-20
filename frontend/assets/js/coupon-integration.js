@@ -47,6 +47,82 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
+  // Lock after too many wrong codes: the "Have a gift card code?" link turns into a countdown.
+  // At zero the link comes back (no reload, so checkout fields keep what the customer typed).
+  function wallregiPad(n) {
+    return (n < 10 ? '0' : '') + n;
+  }
+
+  function wallregiStartApplyLockTimer(box) {
+    if (!box || box._wallregiTimer) {
+      return;
+    }
+    var endAt = Date.now() + (parseInt(box.getAttribute('data-seconds-left'), 10) || 0) * 1000;
+    var timeEl = box.querySelector('.wallregi-apply-lockout__time');
+    function tick() {
+      var left = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+      if (timeEl) {
+        timeEl.textContent = wallregiPad(Math.floor(left / 60)) + ':' + wallregiPad(left % 60);
+      }
+      if (left <= 0) {
+        clearInterval(box._wallregiTimer);
+        if (box.parentNode) {
+          box.parentNode.removeChild(box);
+        }
+        var notice = document.getElementById('wallregi_giftcard_notice');
+        if (notice) {
+          notice.style.display = '';
+        }
+      }
+    }
+    box._wallregiTimer = setInterval(tick, 1000);
+    tick();
+  }
+
+  function wallregiShowApplyLock(html) {
+    var notice = document.getElementById('wallregi_giftcard_notice');
+    var old = document.querySelectorAll('.wallregi-apply-lockout[data-seconds-left]');
+    for (var i = 0; i < old.length; i++) {
+      if (old[i]._wallregiTimer) {
+        clearInterval(old[i]._wallregiTimer);
+      }
+      if (old[i].parentNode) {
+        old[i].parentNode.removeChild(old[i]);
+      }
+    }
+    var tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    var box = tmp.querySelector('.wallregi-apply-lockout');
+    if (!box) {
+      return false;
+    }
+    var anchor = notice || form;
+    if (!anchor || !anchor.parentNode) {
+      return false;
+    }
+    anchor.parentNode.insertBefore(box, anchor);
+    if (notice) {
+      notice.style.display = 'none';
+    }
+    if (form) {
+      form.style.display = 'none';
+    }
+    if (inputField) {
+      inputField.value = '';
+    }
+    setErrorHtml('');
+    wallregiStartApplyLockTimer(box);
+    return true;
+  }
+
+  (function () {
+    // Only the classic notice (the block cart draws its own box without data-seconds-left and runs its own timer).
+    var boxes = document.querySelectorAll('.wallregi-apply-lockout[data-seconds-left]');
+    for (var i = 0; i < boxes.length; i++) {
+      wallregiStartApplyLockTimer(boxes[i]);
+    }
+  })();
+
   function openRedeemModal(preview, couponCode, modalOpts) {
     modalOpts = modalOpts || {};
     if (!modal) {
@@ -240,6 +316,7 @@ document.addEventListener('DOMContentLoaded', function () {
       action: 'wallregi_apply_giftcard_coupon',
       security: wallregi_ajax_object.apply_coupon_nonce,
       coupon_code: couponCode,
+      context: document.body && document.body.classList.contains('woocommerce-checkout') ? 'checkout' : 'cart',
     });
     if (redeemAmount !== null && redeemAmount !== undefined) {
       params.set('redeem_amount', String(redeemAmount));
@@ -268,6 +345,12 @@ document.addEventListener('DOMContentLoaded', function () {
               ? wp.i18n.__('Something went wrong.', 'wallet-ready-gift-cards-for-woocommerce')
               : 'Something went wrong.');
           const msg = (json.data && json.data.message) ? json.data.message : fallbackMsg;
+          if (json.data && json.data.lockout_html && !modalFeedback && wallregiShowApplyLock(json.data.lockout_html)) {
+            if (fromQueryFlowContext) {
+              wallregiDismissPendingQueryApply();
+            }
+            return;
+          }
           if (modalFeedback && typeof modalFeedback.onModalError === 'function') {
             modalFeedback.onModalError(msg);
           } else {

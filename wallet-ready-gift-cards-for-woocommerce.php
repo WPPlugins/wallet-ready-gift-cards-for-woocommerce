@@ -11,7 +11,7 @@
  * Requires at least:  6.5
  * Requires PHP:       8.1
  * Tested up to:       7.2
- * Version:            1.2.3
+ * Version:            1.2.4
  */
 
 // Exit if accessed directly
@@ -24,7 +24,7 @@ if (!defined('WALLREGI_PLUGIN_FILE')) {
 }
 
 if (!defined('WALLREGI_VERSION')) {
-    define('WALLREGI_VERSION', '1.2.3');
+    define('WALLREGI_VERSION', '1.2.4');
 }
 
 if (!defined('WALLREGI_PLUGIN_DIR')) {

@@ -18,3 +18,50 @@
 	margin-inline-start: 0.5em;
 	margin-inline-end: 0;
 }
+
+/* Gift card apply field locked after too many wrong codes (cart / checkout). Colours via the variables below. */
+.wallregi-apply-lockout {
+  --wallregi-apply-lock-accent: #4a3b33;
+  --wallregi-apply-lock-bg: #f8f6f3;
+  --wallregi-apply-lock-text: #3c3c3c;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0 0 1.5em;
+  padding: 14px 16px;
+  border-left: 4px solid var(--wallregi-apply-lock-accent);
+  border-radius: 6px;
+  background: var(--wallregi-apply-lock-bg);
+  color: var(--wallregi-apply-lock-text);
+  line-height: 1.5;
+  text-align: start;
+}
+.wallregi-apply-lockout__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--wallregi-apply-lock-accent);
+  color: #fff;
+}
+.wallregi-apply-lockout__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.wallregi-apply-lockout__title {
+  font-weight: 700;
+}
+.wallregi-apply-lockout__time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.wallregi-block-giftcard-redemption .wallregi-apply-lockout {
+  margin: 0 0 12px;
+}
